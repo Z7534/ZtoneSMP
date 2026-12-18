@@ -8,7 +8,7 @@ folia-supported: true
 load: POSTWORLD
 
 authors: [ Z7534 ]
-softdepend: [ Vault, PlaceholderAPI, ProtocolLib, WorldGuard, floodgate, StoneSMPCore, Multiverse-Core ]
+softdepend: [ Vault, PlaceholderAPI, ProtocolLib, floodgate, StoneSMPCore, Multiverse-Core ]
 
 commands:
   ztonesmp:
@@ -37,28 +37,6 @@ commands:
     description: Entfernt herumliegende Items auf dem Boden
     usage: /clearlag <clear|time|reload>
     permission: clearlag.admin
-
-  sit:
-    description: Setzt dich auf den aktuellen Block
-    usage: /sit
-    aliases: [ gsit, stonesit ]
-  lay:
-    description: Legt dich auf den aktuellen Block (zählt als Schlafen ohne Respawn-Punkt)
-    usage: /lay
-    aliases: [ glay, layback, glayback ]
-  legsup:
-    description: Legt dich mit hochgestreckten Beinen auf den aktuellen Block
-    usage: /legsup
-    aliases: [ glegsup ]
-  spin:
-    description: Lässt dich auf der Stelle im Kreis drehen (Spin-Animation)
-    usage: /spin
-    aliases: [ gspin, stonespin ]
-  stonesitreload:
-    description: Lädt die StoneSit-Konfiguration neu
-    usage: /stonesitreload
-    aliases: [ gsitreload, gsitrl, stonesitrl ]
-    permission: stonesit.reload
 
   dragonegg:
     description: Verwaltet das DragonEgg-Modul (Bypass, Reload)
@@ -204,114 +182,6 @@ permissions:
 
   clearlag.admin:
     description: Erlaubt Zugriff auf alle /clearlag Admin-Befehle
-    default: op
-
-  stonesit.*:
-    description: Voller Zugriff auf alle StoneSit-Funktionen
-    default: op
-    children:
-      stonesit.sit.*: true
-      stonesit.pose.*: true
-      stonesit.playersit.*: true
-      stonesit.entitysit.*: true
-      stonesit.kick.*: true
-      stonesit.bypass.*: true
-      stonesit.reload: true
-      stonesit.admin: true
-  stonesit.admin:
-    description: Admin-Zugriff auf StoneSit inkl. Schutz vor Sneak-Abwurf und Kicken
-    default: op
-    children:
-      stonesit.bypass.sneakeject: true
-      stonesit.bypass.kick: true
-      stonesit.entitysit.*: true
-      stonesit.reload: true
-  stonesit.sit.*:
-    description: Alle Block-Sit Berechtigungen
-    default: true
-    children:
-      stonesit.sit: true
-      stonesit.sitclick: true
-  stonesit.sit:
-    description: Erlaubt die Nutzung von /sit (/gsit)
-    default: true
-  stonesit.sitclick:
-    description: Erlaubt das Hinsetzen per Rechtsklick auf Stufen/Treppen/Teppiche
-    default: true
-  stonesit.pose.*:
-    description: Alle Pose-Berechtigungen (/lay & /legsup & /spin)
-    default: true
-    children:
-      stonesit.lay: true
-      stonesit.legsup: true
-      stonesit.spin: true
-  stonesit.lay:
-    description: Erlaubt die Nutzung von /lay (/glay, /layback, /glayback)
-    default: true
-  stonesit.legsup:
-    description: Erlaubt die Nutzung von /legsup (/glegsup)
-    default: true
-  stonesit.spin:
-    description: Erlaubt die Nutzung von /spin (/gspin, /stonespin)
-    default: true
-  stonesit.playersit.*:
-    description: Alle PlayerSit Berechtigungen
-    default: true
-    children:
-      stonesit.playersit: true
-  stonesit.playersit:
-    description: Erlaubt das Setzen auf andere Spieler per Rechtsklick
-    default: true
-  stonesit.entitysit.*:
-    description: Alle EntitySit Berechtigungen
-    default: true
-    children:
-      stonesit.entitysit: true
-  stonesit.entitysit:
-    description: Erlaubt das Setzen auf Entities per Rechtsklick
-    default: true
-  stonesit.kick.*:
-    description: Erlaubt das Kicken sitzender/liegender Spieler von Blöcken
-    default: op
-    children:
-      stonesit.kick.sit: true
-      stonesit.kick.pose: true
-  stonesit.kick.sit:
-    description: Erlaubt das Kicken eines sitzenden Spielers von seinem Block
-    default: op
-  stonesit.kick.pose:
-    description: Erlaubt das Kicken eines liegenden Spielers (/lay, /legsup) von seinem Block
-    default: op
-  stonesit.bypass.*:
-    description: Umgeht alle StoneSit-Einschränkungen und schützt vor Sneak-Abwurf vom Kopf
-    default: op
-    children:
-      stonesit.bypass.sneakeject: true
-      stonesit.bypass.kick: true
-      stonesit.entitysit.*: true
-      stonesit.bypass.command: true
-      stonesit.bypass.world: true
-      stonesit.bypass.region: true
-  stonesit.bypass.sneakeject:
-    description: Verhindert global oder für einen bestimmten Kopf das Abwerfen vom Kopf
-    default: op
-  stonesit.bypass.onsit:
-    description: Verhindert, dass sich andere Spieler auf deinen Kopf setzen können
-    default: false
-  stonesit.bypass.kick:
-    description: Verhindert, dass man als Admin von Köpfen, Teppichen, Blöcken oder Entities gekickt werden kann
-    default: op
-  stonesit.bypass.command:
-    description: Umgeht die Command-Blacklist während des Sitzens/Liegens
-    default: op
-  stonesit.bypass.world:
-    description: Umgeht die World-Blacklist/Whitelist
-    default: op
-  stonesit.bypass.region:
-    description: Umgeht Regions-Einschränkungen beim Sitzen/Liegen
-    default: op
-  stonesit.reload:
-    description: Erlaubt das Neuladen der StoneSit-Konfiguration (/stonesitreload)
     default: op
 
   dragonegg.admin:

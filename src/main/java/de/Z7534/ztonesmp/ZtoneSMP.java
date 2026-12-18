@@ -17,7 +17,6 @@ import de.Z7534.ztonesmp.dragonegg.DragonEggModule;
 import de.Z7534.ztonesmp.listeners.ModuleCommandFilterListener;
 import de.Z7534.ztonesmp.managers.DatabaseBackupManager;
 import de.Z7534.ztonesmp.playrewards.PlayReward;
-import de.Z7534.ztonesmp.stonesit.StoneSitModule;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
@@ -46,18 +45,12 @@ public final class ZtoneSMP extends JavaPlugin {
     private Deathchest deathchest;
     private DragonEggModule dragonEgg;
     private PlayReward playReward;
-    private StoneSitModule stoneSit;
 
     private ModuleCommandFilterListener moduleCommandFilterListener;
 
     @Override
     public void onLoad() {
         instance = this;
-        try {
-            de.Z7534.ztonesmp.stonesit.hook.WorldGuardHook.registerSitFlag();
-        } catch (Throwable t) {
-            getLogger().warning("WorldGuard-Flag 'sit' konnte nicht registriert werden: " + t.getMessage());
-        }
     }
 
     @Override
@@ -85,7 +78,6 @@ public final class ZtoneSMP extends JavaPlugin {
         boolean deathchestEnabled = configManager.isDeathchestEnabled();
         boolean dragoneggEnabled = configManager.isDragoneggEnabled();
         boolean playrewardsEnabled = configManager.isPlayrewardsEnabled();
-        boolean stonesitEnabled = configManager.isStonesitEnabled();
 
         getLogger().info("----------------------------------------");
         getLogger().info("  Module Status:");
@@ -94,7 +86,6 @@ public final class ZtoneSMP extends JavaPlugin {
         getLogger().info("  - Deathchest:  " + (deathchestEnabled ? "Aktiviert" : "Deaktiviert"));
         getLogger().info("  - DragonEgg:   " + (dragoneggEnabled ? "Aktiviert" : "Deaktiviert"));
         getLogger().info("  - PlayRewards: " + (playrewardsEnabled ? "Aktiviert" : "Deaktiviert"));
-        getLogger().info("  - StoneSit:    " + (stonesitEnabled ? "Aktiviert" : "Deaktiviert"));
         getLogger().info("----------------------------------------");
 
         if (clansystemEnabled) {
@@ -208,16 +199,6 @@ public final class ZtoneSMP extends JavaPlugin {
             }
         }
 
-        if (stonesitEnabled) {
-            try {
-                this.stoneSit = new StoneSitModule(this);
-                this.stoneSit.onEnable();
-            } catch (Throwable t) {
-                handleModuleInitError("StoneSit", t);
-                this.stoneSit = null;
-            }
-        }
-
         PluginCommand mainCmd = getCommand("ztonesmp");
         if (mainCmd != null) {
             ZtoneSMPCommand executor = new ZtoneSMPCommand(this);
@@ -239,14 +220,6 @@ public final class ZtoneSMP extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (stoneSit != null) {
-            try {
-                stoneSit.onDisable();
-            } catch (Throwable t) {
-                getLogger().warning("Fehler beim Deaktivieren von StoneSit: " + t.getMessage());
-            }
-        }
-
         if (dragonEgg != null) {
             try {
                 dragonEgg.onDisable();
@@ -355,9 +328,6 @@ public final class ZtoneSMP extends JavaPlugin {
             moduleCommandFilterListener.recalculateDisabledCommands();
         }
 
-        if (stoneSit != null && configManager.isStonesitEnabled()) {
-            stoneSit.reload();
-        }
         if (dragonEgg != null && configManager.isDragoneggEnabled()) {
             dragonEgg.reload();
         }
@@ -469,10 +439,6 @@ public final class ZtoneSMP extends JavaPlugin {
 
     public PlayReward getPlayReward() {
         return playReward;
-    }
-
-    public StoneSitModule getStoneSit() {
-        return stoneSit;
     }
 
     public ModuleCommandFilterListener getModuleCommandFilterListener() {

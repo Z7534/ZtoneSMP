@@ -14,7 +14,6 @@
 #  - Deathchest:  plugins/ZtoneSMP/deathchest/ (config.yml)
 #  - DragonEgg:   plugins/ZtoneSMP/dragonegg/ (config.yml)
 #  - PlayRewards: plugins/ZtoneSMP/playrewards/ (config.yml, rewards/)
-#  - StoneSit:    plugins/ZtoneSMP/stonesit/ (config.yml)
 # ==============================================================================
 
 # ==============================================================================
@@ -45,11 +44,6 @@ modules:
   # Befehle: /playrewards, /pr, /playreward
   # Detaillierte Config: plugins/ZtoneSMP/playrewards/
   playrewards: true
-
-  # StoneSit: Performantes Sit-, Pose- & PlayerSit-Modul
-  # Befehle: /sit, /lay, /legsup, /spin, /stonesitreload
-  # Detaillierte Config: plugins/ZtoneSMP/stonesit/
-  stonesit: true
 
 # ==============================================================================
 #                      DATENBANK-KONFIGURATION

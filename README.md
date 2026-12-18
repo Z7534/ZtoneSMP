@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.1.2).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.2.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -19,19 +19,20 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 11. [Changelog v1.1.0](#10-changelog-v110)
 12. [Changelog v1.1.1](#11-changelog-v111)
 13. [Changelog v1.1.2](#12-changelog-v112)
+14. [Changelog v1.2.0](#13-changelog-v120)
 
 ---
 
 ## 🧩 Übersicht & Module
 
-Alle 6 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktivieren oder deaktivieren. Deaktivierte Module werden über den `ModuleCommandFilterListener` automatisch aus Chat und Tab-Completion ausgeblendet:
+Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktivieren oder deaktivieren. Deaktivierte Module werden über den `ModuleCommandFilterListener` automatisch aus Chat und Tab-Completion ausgeblendet:
 
 * **Clansystem:** Clans, Ränge, Allianzen, Homes, Warps, Clan-Truhe, Clan-Kills, Clankasse/Bank (Vault), automatisches Steuersystem & ProtocolLib-Team-Glow (alle Features ab Erstellung freigeschaltet).
 * **ClearLag:** Folia-konforme Boden-Item-Bereinigung (pro geladenem Chunk per `RegionScheduler`), Countdown-Warnungen und PlaceholderAPI-Support.
 * **DeathChest:** Todesdoppelkisten bei **jedem** Spielertod (ohne PvPManager) – bei PvP-Kill mit zeitlichem Killer-Schutz, bei PvE-Tod sofort für alle offen, inkl. TextDisplay-Hologramm, Restart-Persistenz und Welt-Steuerung.
 * **DragonEgg:** Gilt für **jedes Vanilla-Drachenei** (`Material.DRAGON_EGG`) – permanenter Glow (für alle Spieler sichtbar, gekoppelt mit Clan-Glow) und strikte Container-/Bundle-/Shulkerbox-/Hopper-/Entity-Sperre (Droppen, Platzieren als Block & Landen in der Deathchest erlaubt).
 * **PlayRewards:** Tägliche Belohnungen, Spielzeit-Belohnungen und Login-Streaks mit GUIs, AFK-Erkennung und optionalem Floodgate-Hook.
-* **StoneSit:** Performantes Sit-, Lay-, LegsUp-, Spin- & PlayerSit-Modul mit optionalem WorldGuard-Hook (`sit`-Flag) und vollständigem Folia-Threading (`EntityScheduler` + `teleportAsync`).
+* **StoneSit:** *Wurde ab Version 1.2.0 als eigenständiges Folia-26.2-Plugin (`StonesitSMP`) ausgelagert.*
 
 ---
 
@@ -168,7 +169,7 @@ Alle 6 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.1.2.jar`.
+Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.2.0.jar`.
 
 ---
 
@@ -200,3 +201,11 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.1.2.jar`.
 * **Versionierung:** Plugin auf Version `1.1.2` (`+0.0.1` Patch) angehoben.
 * **StoneSit `/lay`-Kopf-Fix (`StoneSitPose.java`):**
   * Fehlerhafte Kopfrotation in `updateDirection()` für Liegeposen (`LAY`, `LEGS_UP`) entfernt und NPC-Rotation beim Spawn auf `yaw = 0f, pitch = 0f` sowie `ClientboundRotateHeadPacket(0)` fixiert – der Kopf schaut beim Liegen nun immer sauber gerade nach oben ohne wegzubuggen.
+
+---
+
+## 13. Changelog v1.2.0
+
+### 📦 Auslagerung von StoneSit als eigenständiges Folia-Plugin (`StonesitSMP`)
+* **Versionierung:** Plugin auf Version `1.2.0` (`+0.1.0` Minor) angehoben.
+* **StoneSit extrahiert:** Das StoneSit-Modul wurde vollständig aus ZtoneSMP entfernt und als eigenständiges Folia-26.2-Plugin **StonesitSMP** veröffentlicht.

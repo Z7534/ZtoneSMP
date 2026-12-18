@@ -79,7 +79,6 @@ public class ConfigManager {
     private boolean deathchestEnabled = true;
     private boolean dragoneggEnabled = true;
     private boolean playrewardsEnabled = true;
-    private boolean stonesitEnabled = true;
 
     // Datenbank-Backups (aus globaler config.yml)
     private boolean backupEnabled = true;
@@ -161,7 +160,6 @@ public class ConfigManager {
         this.deathchestEnabled = globalConfig.getBoolean("modules.deathchest", true);
         this.dragoneggEnabled = globalConfig.getBoolean("modules.dragonegg", true);
         this.playrewardsEnabled = globalConfig.getBoolean("modules.playrewards", true);
-        this.stonesitEnabled = globalConfig.getBoolean("modules.stonesit", true);
 
         this.backupEnabled = globalConfig.getBoolean("database-backup.enabled", true);
         this.backupIntervalMinutes = Math.max(1, globalConfig.getInt("database-backup.interval-minutes", 5));
@@ -394,7 +392,6 @@ public class ConfigManager {
     public boolean isDeathchestEnabled() { return deathchestEnabled; }
     public boolean isDragoneggEnabled() { return dragoneggEnabled; }
     public boolean isPlayrewardsEnabled() { return playrewardsEnabled; }
-    public boolean isStonesitEnabled() { return stonesitEnabled; }
 
     public boolean isBackupEnabled() { return backupEnabled; }
     public int getBackupIntervalMinutes() { return backupIntervalMinutes; }

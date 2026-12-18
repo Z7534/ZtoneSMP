@@ -61,16 +61,6 @@ public class ModuleCommandFilterListener implements Listener {
             }, "§cDas ClearLag-Modul ist auf diesem Server deaktiviert.", pluginPrefix);
         }
 
-        if (!cfg.isStonesitEnabled()) {
-            registerDisabled(new String[]{
-                    "sit", "gsit", "stonesit",
-                    "lay", "glay", "layback", "glayback",
-                    "legsup", "glegsup",
-                    "spin", "gspin", "stonespin",
-                    "stonesitreload", "gsitreload", "gsitrl", "stonesitrl"
-            }, "§cDas StoneSit-Modul ist auf diesem Server deaktiviert.", pluginPrefix);
-        }
-
         if (!cfg.isDragoneggEnabled()) {
             registerDisabled(new String[]{
                     "dragonegg"
