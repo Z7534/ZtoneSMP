@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.2.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.3.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -20,6 +20,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 12. [Changelog v1.1.1](#11-changelog-v111)
 13. [Changelog v1.1.2](#12-changelog-v112)
 14. [Changelog v1.2.0](#13-changelog-v120)
+15. [Changelog v1.3.0](#14-changelog-v130)
 
 ---
 
@@ -169,7 +170,7 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.2.0.jar`.
+Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.0.jar`.
 
 ---
 
@@ -209,3 +210,13 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.2.0.jar`.
 ### 📦 Auslagerung von StoneSit als eigenständiges Folia-Plugin (`StonesitSMP`)
 * **Versionierung:** Plugin auf Version `1.2.0` (`+0.1.0` Minor) angehoben.
 * **StoneSit extrahiert:** Das StoneSit-Modul wurde vollständig aus ZtoneSMP entfernt und als eigenständiges Folia-26.2-Plugin **StonesitSMP** veröffentlicht.
+
+---
+
+## 14. Changelog v1.3.0
+
+### 🛠️ Admin-Status, GitHub-Update-Checker & JUnit-Tests
+* **Versionierung:** Plugin auf Version `1.3.0` (`+0.1.0` Minor) angehoben.
+* **Neuer Diagnose-Befehl (`/ztonesmp status`):** Zeigt Admins aktive/inaktive Module, Datenbank-Typ & HikariCP-Pool-Auslastung, letztes Backup sowie erkannte Hooks.
+* **Automatischer GitHub-Update-Checker (Folia-nativ):** Prüft beim Start über `AsyncScheduler` auf neue Releases (`Z7534/ZtoneSMP`) und benachrichtigt Admins (`ztonesmp.admin`) über `EntityScheduler`.
+* **Automatisierte JUnit-5-Tests (`CoreLogicTest`):** Laufen automatisch bei jedem Build.

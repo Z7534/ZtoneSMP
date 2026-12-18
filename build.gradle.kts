@@ -39,6 +39,10 @@ dependencies {
     implementation("org.mariadb.jdbc:mariadb-java-client:3.5.1") {
         exclude(group = "com.github.waffle", module = "waffle-jna")
     }
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("io.papermc.paper:paper-api:26.2.build.+")
 }
 
 java {
@@ -81,6 +85,10 @@ tasks {
     shadowJar {
         archiveClassifier.set("")
         relocate("com.zaxxer.hikari", "de.Z7534.ztonesmp.libs.hikari")
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     build {

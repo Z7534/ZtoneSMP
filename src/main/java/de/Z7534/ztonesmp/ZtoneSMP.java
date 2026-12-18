@@ -209,6 +209,8 @@ public final class ZtoneSMP extends JavaPlugin {
         this.moduleCommandFilterListener = new ModuleCommandFilterListener(this);
         Bukkit.getPluginManager().registerEvents(this.moduleCommandFilterListener, this);
 
+        new de.Z7534.ztonesmp.util.GitHubUpdateChecker(this, "Z7534", "ZtoneSMP", "ztonesmp.admin").start();
+
         getLogger().info("ZtoneSMP erfolgreich aktiviert!");
     }
 
