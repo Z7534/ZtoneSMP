@@ -1,0 +1,1547 @@
+# ==============================================================================
+# PlayReward - Tägliche Login-Streak Belohnungen
+# Streak-Reset: Wenn ein Tag ohne Login vergeht (sofern kein Streak-Saver greift).
+# Wöchentlicher Saver-Reset: Montags um 00:00 Uhr (Europe/Berlin).
+# Schlangenlinien-Weg (19 Slots pro Seite):
+# Start oben links -> ganz runter -> 2 nach rechts -> ganz hoch -> 2 nach rechts -> ganz runter -> 2 nach rechts -> ganz hoch!
+# Automatische Paginierung auf Seite 2 ab 20 Belohnungen!
+# Icons: Basic-Kopf (Holztruhe), Besonderer Kopf (Goldener Stern), Epischer Kopf (Krone)
+# Bereits eingelöste Belohnungen erhalten automatisch den grünen Haken-Kopf!
+# ==============================================================================
+
+title: "<gradient:#55FF55:#00AA00><bold>Tägliche Streak</bold></gradient>"
+frame_glass: "LIME_STAINED_GLASS_PANE"
+
+streaks:
+  1:
+    slot: -1
+    name: "<green><bold>Tag 1: Der Start</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Deine Reise beginnt heute!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 250 Steine"
+      - " <aqua>+ bread 10"
+    commands:
+      - "steine give %player% 250"
+      - "give %player% bread 10"
+
+  2:
+    slot: -1
+    name: "<green><bold>Tag 2: Dranbleiben</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>2 Tage in Folge online!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 500 Steine"
+      - " <aqua>+ torch 16"
+    commands:
+      - "steine give %player% 500"
+      - "give %player% torch 16"
+
+  3:
+    slot: -1
+    name: "<green><bold>Tag 3: Regelmäßigkeit</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Drei Tage hintereinander aktiv!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 1.000 Steine"
+      - " <aqua>+ iron_ingot 4"
+    commands:
+      - "steine give %player% 1000"
+      - "give %player% iron_ingot 4"
+
+  4:
+    slot: -1
+    name: "<green><bold>Tag 4: Willensstärke</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Vier Tage treu dabei!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 1.500 Steine"
+      - " <aqua>+ cooked_porkchop 8"
+    commands:
+      - "steine give %player% 1500"
+      - "give %player% cooked_porkchop 8"
+
+  5:
+    slot: -1
+    name: "<green><bold>Tag 5: Gewohnheit</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Die Streak wird zur festen Routine."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 2.000 Steine"
+      - " <aqua>+ experience_bottle 32"
+    commands:
+      - "steine give %player% 2000"
+      - "give %player% experience_bottle 32 "
+
+  6:
+    slot: -1
+    name: "<green><bold>Tag 6: Vorfreude</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Morgen wartet der Wochen-Meilenstein!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 3.000 Steine"
+      - " <aqua>+ gold_ingot 8"
+    commands:
+      - "steine give %player% 3000"
+      - "give %player% gold_ingot 8"
+
+  7:
+    slot: -1
+    name: "<green><bold>Tag 7: 1 Woche Meilenstein</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Eine ganze Woche voller Hingabe!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 5.000 Steine"
+      - " <aqua>+ diamond_block 1"
+    commands:
+      - "steine give %player% 5000"
+      - "give %player% diamond_block 1"
+
+  8:
+    slot: -1
+    name: "<green><bold>Tag 8: Neuer Schwung</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Auf in die zweite Woche!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 5.500 Steine"
+      - " <aqua>+ iron_ingot 16"
+    commands:
+      - "steine give %player% 5500"
+      - "give %player% iron_ingot 16"
+
+  9:
+    slot: -1
+    name: "<green><bold>Tag 9: Standhaft</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Neun Tage kontinuierliche Präsenz."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 6.000 Steine"
+      - " <aqua>+ experience_bottle 48"
+    commands:
+      - "steine give %player% 6000"
+      - "give %player% experience_bottle 48"
+
+  10:
+    slot: -1
+    name: "<green><bold>Tag 10: Zweistellig!</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ 10 Tage Serie erreicht!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 7.500 Steine"
+      - " <aqua>+ diamond 2"
+    commands:
+      - "steine give %player% 7500"
+      - "give %player% diamond 2"
+
+  11:
+    slot: -1
+    name: "<green><bold>Tag 11: Treuer Begleiter</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Elf Tage echte Vereinstreue."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 8.500 Steine"
+      - " <aqua>+ gold_ingot 12"
+    commands:
+      - "steine give %player% 8500"
+      - "give %player% gold_ingot 12"
+
+  12:
+    slot: -1
+    name: "<green><bold>Tag 12: Eingespielt</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zwölf Tage ohne Unterbrechung!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 10.000 Steine"
+      - " <aqua>+ diamond 4"
+    commands:
+      - "steine give %player% 10000"
+      - "give %player% diamond 4"
+
+  13:
+    slot: -1
+    name: "<green><bold>Tag 13: Fast zwei Wochen</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Noch ein Tag bis zum Meilenstein!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 12.000 Steine"
+      - " <aqua>+ experience_bottle 20"
+    commands:
+      - "steine give %player% 12000"
+      - "give %player% experience_bottle 20"
+
+  14:
+    slot: -1
+    name: "<green><bold>Tag 14: Zwei Wochen Treue</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Zwei Wochen ununterbrochen online!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 15.000 Steine"
+      - " <aqua>+ emerald_block 4"
+    commands:
+      - "steine give %player% 15000"
+      - "give %player% emerald_block 4"
+
+  15:
+    slot: -1
+    name: "<green><bold>Tag 15: Halbmonats-Held</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Über die Halbzeit des Monats hinaus!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 17.500 Steine"
+      - " <aqua>+ diamond_pickaxe 1"
+    commands:
+      - "steine give %player% 17500"
+      - "give %player% diamond_pickaxe 1"
+
+  16:
+    slot: -1
+    name: "<green><bold>Tag 16: Elite-Serie</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Sechzehn Tage stark am Ball!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 20.000 Steine"
+      - " <aqua>+ diamond_block 2"
+    commands:
+      - "steine give %player% 20000"
+      - "give %player% diamond_block 2"
+
+  17:
+    slot: -1
+    name: "<green><bold>Tag 17: Unerreicht</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebzehn Tage treue Gefolgschaft."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 22.500 Steine"
+      - " <aqua>+ netherite_scrap 1"
+    commands:
+      - "steine give %player% 22500"
+      - "give %player% netherite_scrap 1"
+
+  18:
+    slot: -1
+    name: "<green><bold>Tag 18: Standhaftigkeit</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Achtzehn Tage Kontinuität."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 25.000 Steine"
+      - " <aqua>+ netherite_scrap 1"
+    commands:
+      - "steine give %player% 25000"
+      - "give %player% netherite_scrap 1"
+
+  19:
+    slot: -1
+    name: "<green><bold>Tag 19: Vorabend</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Letzte Stufe auf Seite 1!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 27.500 Steine"
+      - " <aqua>+ diamond_block 3"
+    commands:
+      - "steine give %player% 27500"
+      - "give %player% diamond_block 3"
+
+  20:
+    slot: -1
+    name: "<green><bold>Tag 20: Zwanzig Tage Treue</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ 20 Tage in Folge aktiv. Wahre Ausdauer!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 30.000 Steine"
+      - " <aqua>+ netherite_scrap 2"
+    commands:
+      - "steine give %player% 30000"
+      - "give %player% netherite_scrap 2"
+
+  21:
+    slot: -1
+    name: "<green><bold>Tag 21: Drei Wochen Meister</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Drei komplette Wochen geschafft!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 35.000 Steine"
+      - " <aqua>+ netherite_scrap 2"
+    commands:
+      - "steine give %player% 35000"
+      - "give %player% netherite_scrap 2"
+
+  22:
+    slot: -1
+    name: "<green><bold>Tag 22: Fels in der Brandung</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zweiundzwanzig Tage online."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 40.000 Steine"
+      - " <aqua>+ emerald_block 8"
+    commands:
+      - "steine give %player% 40000"
+      - "give %player% emerald_block 8"
+
+  23:
+    slot: -1
+    name: "<green><bold>Tag 23: Eisener Wille</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Dreiundzwanzig Tage Disziplin."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 45.000 Steine"
+      - " <aqua>+ netherite_ingot 1"
+    commands:
+      - "steine give %player% 45000"
+      - "give %player% netherite_ingot 1"
+
+  24:
+    slot: -1
+    name: "<green><bold>Tag 24: Auf der Zielgeraden</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Fast der ganze Monat!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 50.000 Steine"
+      - " <aqua>+ netherite_ingot 1"
+    commands:
+      - "steine give %player% 50000"
+      - "give %player% netherite_ingot 1"
+
+  25:
+    slot: -1
+    name: "<green><bold>Tag 25: Silber-Jubiläum</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ Ein Vierteljahrhundert an Tagen (25 Tage)!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 75.000 Steine"
+      - " <aqua>+ netherite_block 1"
+    commands:
+      - "steine give %player% 75000"
+      - "give %player% netherite_block 1"
+  26:
+    slot: -1
+    name: "<green><bold>Tag 26: Über das Jubiläum hinaus</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Das Silber-Jubiläum ist geschafft, weiter geht's!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 77.500 Steine"
+      - " <aqua>+ diamond_block 4"
+    commands:
+      - "steine give %player% 77500"
+      - "give %player% diamond_block 4"
+
+  27:
+    slot: -1
+    name: "<green><bold>Tag 27: Unaufhaltsam</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebenundzwanzig Tage, nichts hält dich auf."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 80.000 Steine"
+      - " <aqua>+ experience_bottle 64"
+    commands:
+      - "steine give %player% 80000"
+      - "give %player% experience_bottle 64"
+
+  28:
+    slot: -1
+    name: "<green><bold>Tag 28: Vier Wochen Ausdauer</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Vier volle Wochen am Stück!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 85.000 Steine"
+      - " <light_purple>+ Streak-Spitzhacke"
+      - "   <dark_gray>(Netherite, Effizienz V, Glück III, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 85000"
+      - 'minecraft:give %player% netherite_pickaxe[custom_name={text:"Streak-Spitzhacke",color:"aqua",bold:true,italic:false},lore=[{text:"Belohnung für 28 Tage Streak",color:"gray",italic:false}],enchantments={efficiency:5,fortune:3,unbreaking:3,mending:1}] 1'
+
+  29:
+    slot: -1
+    name: "<green><bold>Tag 29: Kurz vor dem Monat</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Morgen ist ein ganzer Monat voll!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 87.500 Steine"
+      - " <aqua>+ golden_apple 8"
+    commands:
+      - "steine give %player% 87500"
+      - "give %player% golden_apple 8"
+
+  30:
+    slot: -1
+    name: "<gold><bold>Tag 30: Ein ganzer Monat</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 30 Tage ohne einen einzigen Ausfall!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 95.000 Steine"
+      - " <aqua>+ netherite_block 1"
+      - " <aqua>+ enchanted_golden_apple 3"
+    commands:
+      - "steine give %player% 95000"
+      - "give %player% netherite_block 1"
+      - "give %player% enchanted_golden_apple 3"
+
+  31:
+    slot: -1
+    name: "<green><bold>Tag 31: Der zweite Monat beginnt</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Auf in Monat Nummer zwei!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 97.500 Steine"
+      - " <aqua>+ netherite_ingot 2"
+    commands:
+      - "steine give %player% 97500"
+      - "give %player% netherite_ingot 2"
+
+  32:
+    slot: -1
+    name: "<green><bold>Tag 32: Smaragdglanz</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zweiunddreißig Tage, dein Einsatz glänzt."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 100.000 Steine"
+      - " <aqua>+ emerald_block 16"
+    commands:
+      - "steine give %player% 100000"
+      - "give %player% emerald_block 16"
+
+  33:
+    slot: -1
+    name: "<green><bold>Tag 33: Sammler</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Platz für all deine Schätze."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 102.500 Steine"
+      - " <aqua>+ shulker_box 1"
+    commands:
+      - "steine give %player% 102500"
+      - "give %player% shulker_box 1"
+
+  34:
+    slot: -1
+    name: "<green><bold>Tag 34: Diamantenfest</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Vierunddreißig Tage, hart wie Diamant."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 105.000 Steine"
+      - " <aqua>+ diamond_block 6"
+    commands:
+      - "steine give %player% 105000"
+      - "give %player% diamond_block 6"
+
+  35:
+    slot: -1
+    name: "<green><bold>Tag 35: Fünf Wochen Klinge</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Fünf Wochen, Zeit für eine eigene Waffe!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 110.000 Steine"
+      - " <light_purple>+ Klinge der Beständigkeit"
+      - "   <dark_gray>(Netherite, Schärfe V, Plünderung III, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 110000"
+      - 'minecraft:give %player% netherite_sword[custom_name={text:"Klinge der Beständigkeit",color:"red",bold:true,italic:false},lore=[{text:"Belohnung für 35 Tage Streak",color:"gray",italic:false}],enchantments={sharpness:5,looting:3,sweeping_edge:3,unbreaking:3,mending:1}] 1'
+
+  36:
+    slot: -1
+    name: "<green><bold>Tag 36: Unsterblich</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Deine Streak stirbt einfach nicht."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 112.500 Steine"
+      - " <aqua>+ totem_of_undying 1"
+    commands:
+      - "steine give %player% 112500"
+      - "give %player% totem_of_undying 1"
+
+  37:
+    slot: -1
+    name: "<green><bold>Tag 37: Erfahrungsschatz</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebenunddreißig Tage voller Erfahrung."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 115.000 Steine"
+      - " <aqua>+ experience_bottle 128"
+    commands:
+      - "steine give %player% 115000"
+      - "give %player% experience_bottle 128"
+
+  38:
+    slot: -1
+    name: "<green><bold>Tag 38: Nether-Veteran</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Achtunddreißig Tage, geschmiedet wie Netherit."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 117.500 Steine"
+      - " <aqua>+ netherite_ingot 3"
+    commands:
+      - "steine give %player% 117500"
+      - "give %player% netherite_ingot 3"
+
+  39:
+    slot: -1
+    name: "<green><bold>Tag 39: Goldene Zeiten</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Morgen wartet die 40!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 120.000 Steine"
+      - " <aqua>+ enchanted_golden_apple 1"
+    commands:
+      - "steine give %player% 120000"
+      - "give %player% enchanted_golden_apple 1"
+
+  40:
+    slot: -1
+    name: "<gold><bold>Tag 40: Himmelsstürmer</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 40 Tage, deine Streak hebt ab!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 127.500 Steine"
+      - " <aqua>+ netherite_block 2"
+      - " <light_purple>+ Schwingen der Treue"
+      - "   <dark_gray>(Elytra, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 127500"
+      - "give %player% netherite_block 2"
+      - 'minecraft:give %player% elytra[custom_name={text:"Schwingen der Treue",color:"light_purple",bold:true,italic:false},lore=[{text:"Belohnung für 40 Tage Streak",color:"gray",italic:false}],enchantments={unbreaking:3,mending:1}] 1'
+
+  41:
+    slot: -1
+    name: "<green><bold>Tag 41: Höhenflug</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Einundvierzig Tage, immer weiter nach oben."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 130.000 Steine"
+      - " <aqua>+ diamond_block 8"
+    commands:
+      - "steine give %player% 130000"
+      - "give %player% diamond_block 8"
+
+  42:
+    slot: -1
+    name: "<green><bold>Tag 42: Sechs Wochen Panzer</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Sechs Wochen, die Antwort auf alles!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 135.000 Steine"
+      - " <light_purple>+ Brustpanzer der Treue"
+      - "   <dark_gray>(Netherite, Schutz IV, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 135000"
+      - 'minecraft:give %player% netherite_chestplate[custom_name={text:"Brustpanzer der Treue",color:"gold",bold:true,italic:false},lore=[{text:"Belohnung für 42 Tage Streak",color:"gray",italic:false}],enchantments={protection:4,unbreaking:3,mending:1}] 1'
+
+  43:
+    slot: -1
+    name: "<green><bold>Tag 43: Lagermeister</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Noch mehr Platz für deine Beute."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 137.500 Steine"
+      - " <aqua>+ shulker_box 2"
+    commands:
+      - "steine give %player% 137500"
+      - "give %player% shulker_box 2"
+
+  44:
+    slot: -1
+    name: "<green><bold>Tag 44: Doppeltes Leben</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Vierundvierzig Tage, doppelt abgesichert."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 140.000 Steine"
+      - " <aqua>+ totem_of_undying 2"
+    commands:
+      - "steine give %player% 140000"
+      - "give %player% totem_of_undying 2"
+
+  45:
+    slot: -1
+    name: "<green><bold>Tag 45: Anderthalb Monate</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ 45 Tage, ein echtes Werkzeug für echte Profis!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 145.000 Steine"
+      - " <light_purple>+ Axt des Durchhaltens"
+      - "   <dark_gray>(Netherite, Effizienz V, Schärfe V, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 145000"
+      - 'minecraft:give %player% netherite_axe[custom_name={text:"Axt des Durchhaltens",color:"dark_green",bold:true,italic:false},lore=[{text:"Belohnung für 45 Tage Streak",color:"gray",italic:false}],enchantments={efficiency:5,sharpness:5,unbreaking:3,mending:1}] 1'
+
+  46:
+    slot: -1
+    name: "<green><bold>Tag 46: Schmiedemeister</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Sechsundvierzig Tage im Feuer geschmiedet."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 147.500 Steine"
+      - " <aqua>+ netherite_ingot 4"
+    commands:
+      - "steine give %player% 147500"
+      - "give %player% netherite_ingot 4"
+
+  47:
+    slot: -1
+    name: "<green><bold>Tag 47: Goldener Schutz</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebenundvierzig Tage voller Stärke."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 150.000 Steine"
+      - " <aqua>+ enchanted_golden_apple 2"
+    commands:
+      - "steine give %player% 150000"
+      - "give %player% enchanted_golden_apple 2"
+
+  48:
+    slot: -1
+    name: "<green><bold>Tag 48: Leuchtfeuer</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Deine Streak leuchtet weit über den Server."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 152.500 Steine"
+      - " <aqua>+ beacon 1"
+    commands:
+      - "steine give %player% 152500"
+      - "give %player% beacon 1"
+
+  49:
+    slot: -1
+    name: "<green><bold>Tag 49: Sieben mal Sieben</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Sieben Wochen, morgen kommt die 50!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 157.500 Steine"
+      - " <light_purple>+ Helm der Ausdauer"
+      - "   <dark_gray>(Netherite, Schutz IV, Atmung III, Wasseraffinität, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 157500"
+      - 'minecraft:give %player% netherite_helmet[custom_name={text:"Helm der Ausdauer",color:"gold",bold:true,italic:false},lore=[{text:"Belohnung für 49 Tage Streak",color:"gray",italic:false}],enchantments={protection:4,respiration:3,aqua_affinity:1,unbreaking:3,mending:1}] 1'
+
+  50:
+    slot: -1
+    name: "<gold><bold>Tag 50: Halbes Hundert</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 50 Tage in Folge! Du bist eine Legende im Werden."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 165.000 Steine"
+      - " <aqua>+ netherite_block 3"
+      - " <light_purple>+ Dreizack des Jubiläums"
+      - "   <dark_gray>(Treue III, Harpune V, Entladung, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 165000"
+      - "give %player% netherite_block 3"
+      - 'minecraft:give %player% trident[custom_name={text:"Dreizack des Jubiläums",color:"dark_aqua",bold:true,italic:false},lore=[{text:"Belohnung für 50 Tage Streak",color:"gray",italic:false}],enchantments={loyalty:3,impaling:5,channeling:1,unbreaking:3,mending:1}] 1'
+
+  51:
+    slot: -1
+    name: "<green><bold>Tag 51: Jenseits der 50</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Die 50 ist geknackt, und du machst weiter!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 167.500 Steine"
+      - " <aqua>+ diamond_block 12"
+    commands:
+      - "steine give %player% 167500"
+      - "give %player% diamond_block 12"
+
+  52:
+    slot: -1
+    name: "<green><bold>Tag 52: Dreifach geschützt</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zweiundfünfzig Tage, nichts kann dich stoppen."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 170.000 Steine"
+      - " <aqua>+ totem_of_undying 3"
+    commands:
+      - "steine give %player% 170000"
+      - "give %player% totem_of_undying 3"
+
+  53:
+    slot: -1
+    name: "<green><bold>Tag 53: Weisheit der Tage</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Dreiundfünfzig Tage gesammelte Erfahrung."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 172.500 Steine"
+      - " <aqua>+ experience_bottle 192"
+    commands:
+      - "steine give %player% 172500"
+      - "give %player% experience_bottle 192"
+
+  54:
+    slot: -1
+    name: "<green><bold>Tag 54: Netherit-Herz</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Vierundfünfzig Tage, unzerstörbar."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 175.000 Steine"
+      - " <aqua>+ netherite_ingot 6"
+    commands:
+      - "steine give %player% 175000"
+      - "give %player% netherite_ingot 6"
+
+  55:
+    slot: -1
+    name: "<green><bold>Tag 55: Schnapszahl</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ 55 Tage, Schnapszahl erreicht!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 180.000 Steine"
+      - " <light_purple>+ Beinschutz der Hingabe"
+      - "   <dark_gray>(Netherite, Schutz IV, Huschen III, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 180000"
+      - 'minecraft:give %player% netherite_leggings[custom_name={text:"Beinschutz der Hingabe",color:"gold",bold:true,italic:false},lore=[{text:"Belohnung für 55 Tage Streak",color:"gray",italic:false}],enchantments={protection:4,swift_sneak:3,unbreaking:3,mending:1}] 1'
+
+  56:
+    slot: -1
+    name: "<green><bold>Tag 56: Acht Wochen Wanderer</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Acht Wochen, das Set ist komplett!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 185.000 Steine"
+      - " <light_purple>+ Stiefel des langen Weges"
+      - "   <dark_gray>(Netherite, Schutz IV, Federfall IV, Wasserläufer III, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 185000"
+      - 'minecraft:give %player% netherite_boots[custom_name={text:"Stiefel des langen Weges",color:"gold",bold:true,italic:false},lore=[{text:"Belohnung für 56 Tage Streak",color:"gray",italic:false}],enchantments={protection:4,feather_falling:4,depth_strider:3,unbreaking:3,mending:1}] 1'
+
+  57:
+    slot: -1
+    name: "<green><bold>Tag 57: Götterspeise</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebenundfünfzig Tage, ein Festmahl für dich."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 187.500 Steine"
+      - " <aqua>+ enchanted_golden_apple 4"
+    commands:
+      - "steine give %player% 187500"
+      - "give %player% enchanted_golden_apple 4"
+
+  58:
+    slot: -1
+    name: "<green><bold>Tag 58: Leuchtturm</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Du bist ein Vorbild für alle anderen."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 190.000 Steine"
+      - " <aqua>+ beacon 1"
+      - " <aqua>+ diamond_block 8"
+    commands:
+      - "steine give %player% 190000"
+      - "give %player% beacon 1"
+      - "give %player% diamond_block 8"
+
+  59:
+    slot: -1
+    name: "<green><bold>Tag 59: Die Ruhe vor dem Sturm</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Morgen sind zwei volle Monate erreicht!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 195.000 Steine"
+      - " <aqua>+ netherite_block 4"
+    commands:
+      - "steine give %player% 195000"
+      - "give %player% netherite_block 4"
+
+  60:
+    slot: -1
+    name: "<gold><bold>Tag 60: Zwei Monate Legende</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 60 Tage ohne Pause! Du bist offiziell eine Legende."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 200.000 Steine"
+      - " <aqua>+ netherite_block 5"
+      - " <light_purple>+ Hammer der Legende"
+      - "   <dark_gray>(Streitkolben, Dichte V, Windstoß III, Haltbarkeit III, Reparatur)"
+      - " <light_purple>+ Stern der Legende <dark_gray>(Trophäe)"
+    commands:
+      - "steine give %player% 200000"
+      - "give %player% netherite_block 5"
+      - 'minecraft:give %player% mace[custom_name={text:"Hammer der Legende",color:"gold",bold:true,italic:false},lore=[{text:"Belohnung für 60 Tage Streak",color:"gray",italic:false}],enchantments={density:5,wind_burst:3,unbreaking:3,mending:1}] 1'
+      - 'minecraft:give %player% nether_star[custom_name={text:"Stern der Legende",color:"yellow",bold:true,italic:false},lore=[{text:"60 Tage Streak, unvergessen.",color:"gray",italic:true}],enchantment_glint_override=true] 1'
+  61:
+    slot: -1
+    name: "<green><bold>Tag 61: Neues Kapitel</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Der dritte Monat beginnt!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 201.000 Steine"
+      - " <aqua>+ golden_carrot 32"
+    commands:
+      - "steine give %player% 201000"
+      - "give %player% golden_carrot 32"
+
+  62:
+    slot: -1
+    name: "<green><bold>Tag 62: Weitermachen</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zweiundsechzig Tage, kein Ende in Sicht."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 202.000 Steine"
+      - " <aqua>+ ender_pearl 16"
+    commands:
+      - "steine give %player% 202000"
+      - "give %player% ender_pearl 16"
+
+  63:
+    slot: -1
+    name: "<green><bold>Tag 63: Neun Wochen</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Neun volle Wochen am Stück!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 204.500 Steine"
+      - " <aqua>+ diamond_block 2"
+    commands:
+      - "steine give %player% 204500"
+      - "give %player% diamond_block 2"
+
+  64:
+    slot: -1
+    name: "<green><bold>Tag 64: Ein voller Stack</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>64 Tage, so viel wie ein ganzer Stack!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 205.500 Steine"
+      - " <aqua>+ experience_bottle 64"
+    commands:
+      - "steine give %player% 205500"
+      - "give %player% experience_bottle 64"
+
+  65:
+    slot: -1
+    name: "<green><bold>Tag 65: Eisenhart</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Fünfundsechzig Tage, hart wie Eisen."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 206.500 Steine"
+      - " <aqua>+ iron_block 8"
+    commands:
+      - "steine give %player% 206500"
+      - "give %player% iron_block 8"
+
+  66:
+    slot: -1
+    name: "<green><bold>Tag 66: Namhaft</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Gib deinen Begleitern einen Namen."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 207.500 Steine"
+      - " <aqua>+ name_tag 2"
+    commands:
+      - "steine give %player% 207500"
+      - "give %player% name_tag 2"
+
+  67:
+    slot: -1
+    name: "<green><bold>Tag 67: Goldrichtig</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebenundsechzig Tage, goldrichtig."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 208.500 Steine"
+      - " <aqua>+ golden_apple 4"
+    commands:
+      - "steine give %player% 208500"
+      - "give %player% golden_apple 4"
+
+  68:
+    slot: -1
+    name: "<green><bold>Tag 68: Feuerfest</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Achtundsechzig Tage, heiß wie der Nether."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 209.500 Steine"
+      - " <aqua>+ blaze_rod 16"
+    commands:
+      - "steine give %player% 209500"
+      - "give %player% blaze_rod 16"
+
+  69:
+    slot: -1
+    name: "<green><bold>Tag 69: Kurz vor der 70</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Morgen wartet die 70!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 210.500 Steine"
+      - " <aqua>+ obsidian 32"
+    commands:
+      - "steine give %player% 210500"
+      - "give %player% obsidian 32"
+
+  70:
+    slot: -1
+    name: "<gold><bold>Tag 70: Siebzig Tage Ehre</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 70 Tage, zehn volle Wochen!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 215.500 Steine"
+      - " <aqua>+ netherite_ingot 2"
+      - " <light_purple>+ Bogen der Beharrlichkeit"
+      - "   <dark_gray>(Stärke V, Flamme, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 215500"
+      - "give %player% netherite_ingot 2"
+      - 'minecraft:give %player% bow[custom_name={text:"Bogen der Beharrlichkeit",color:"green",bold:true,italic:false},lore=[{text:"Belohnung für 70 Tage Streak",color:"gray",italic:false}],enchantments={power:5,flame:1,unbreaking:3,mending:1}] 1'
+
+  71:
+    slot: -1
+    name: "<green><bold>Tag 71: Gut gestärkt</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Einundsiebzig Tage, Zeit für eine Stärkung."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 216.500 Steine"
+      - " <aqua>+ cooked_beef 32"
+    commands:
+      - "steine give %player% 216500"
+      - "give %player% cooked_beef 32"
+
+  72:
+    slot: -1
+    name: "<green><bold>Tag 72: Feuerwerk</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zweiundsiebzig Tage, ab in die Lüfte!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 217.500 Steine"
+      - " <aqua>+ firework_rocket 32"
+    commands:
+      - "steine give %player% 217500"
+      - "give %player% firework_rocket 32"
+
+  73:
+    slot: -1
+    name: "<green><bold>Tag 73: Handelsmeister</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Dreiundsiebzig Tage, die Dorfbewohner kennen dich."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 218.500 Steine"
+      - " <aqua>+ emerald 32"
+    commands:
+      - "steine give %player% 218500"
+      - "give %player% emerald 32"
+
+  74:
+    slot: -1
+    name: "<green><bold>Tag 74: Schalentier</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Vierundsiebzig Tage, Material für mehr Stauraum."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 219.500 Steine"
+      - " <aqua>+ shulker_shell 4"
+    commands:
+      - "steine give %player% 219500"
+      - "give %player% shulker_shell 4"
+
+  75:
+    slot: -1
+    name: "<green><bold>Tag 75: Dreiviertel-Hundert</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ 75 Tage, drei Viertel des Weges geschafft!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 222.000 Steine"
+      - " <aqua>+ totem_of_undying 1"
+    commands:
+      - "steine give %player% 222000"
+      - "give %player% totem_of_undying 1"
+
+  76:
+    slot: -1
+    name: "<green><bold>Tag 76: Goldgräber</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Sechsundsiebzig Tage, du stößt auf Gold."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 223.000 Steine"
+      - " <aqua>+ gold_block 4"
+    commands:
+      - "steine give %player% 223000"
+      - "give %player% gold_block 4"
+
+  77:
+    slot: -1
+    name: "<green><bold>Tag 77: Doppelte Sieben</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ 77 Tage, elf Wochen und eine Schnapszahl!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 225.500 Steine"
+      - " <light_purple>+ Verzaubertes Buch"
+      - "   <dark_gray>(Reparatur)"
+    commands:
+      - "steine give %player% 225500"
+      - 'minecraft:give %player% enchanted_book[stored_enchantments={mending:1}] 1'
+
+  78:
+    slot: -1
+    name: "<green><bold>Tag 78: Wissensdurst</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Achtundsiebzig Tage, immer mehr Erfahrung."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 226.500 Steine"
+      - " <aqua>+ experience_bottle 32"
+    commands:
+      - "steine give %player% 226500"
+      - "give %player% experience_bottle 32"
+
+  79:
+    slot: -1
+    name: "<green><bold>Tag 79: Rückenwind</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Morgen wartet die 80!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 227.500 Steine"
+      - " <aqua>+ wind_charge 16"
+    commands:
+      - "steine give %player% 227500"
+      - "give %player% wind_charge 16"
+
+  80:
+    slot: -1
+    name: "<gold><bold>Tag 80: Achtzig Tage Treue</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 80 Tage, du gehörst zum Inventar!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 232.500 Steine"
+      - " <aqua>+ netherite_ingot 2"
+      - " <light_purple>+ Armbrust der Standhaftigkeit"
+      - "   <dark_gray>(Schnellladen III, Mehrfachschuss, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 232500"
+      - "give %player% netherite_ingot 2"
+      - 'minecraft:give %player% crossbow[custom_name={text:"Armbrust der Standhaftigkeit",color:"aqua",bold:true,italic:false},lore=[{text:"Belohnung für 80 Tage Streak",color:"gray",italic:false}],enchantments={quick_charge:3,multishot:1,unbreaking:3,mending:1}] 1'
+
+  81:
+    slot: -1
+    name: "<green><bold>Tag 81: Weitsicht</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Einundachtzig Tage, der Blick geht nach vorn."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 233.500 Steine"
+      - " <aqua>+ golden_carrot 64"
+    commands:
+      - "steine give %player% 233500"
+      - "give %player% golden_carrot 64"
+
+  82:
+    slot: -1
+    name: "<green><bold>Tag 82: Zauberkraft</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zweiundachtzig Tage, bereit für den Verzauberungstisch."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 234.500 Steine"
+      - " <aqua>+ lapis_lazuli 64"
+    commands:
+      - "steine give %player% 234500"
+      - "give %player% lapis_lazuli 64"
+
+  83:
+    slot: -1
+    name: "<green><bold>Tag 83: Eiserne Reserve</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Dreiundachtzig Tage, Vorrat für schlechte Zeiten."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 235.500 Steine"
+      - " <aqua>+ iron_block 12"
+    commands:
+      - "steine give %player% 235500"
+      - "give %player% iron_block 12"
+
+  84:
+    slot: -1
+    name: "<green><bold>Tag 84: Zwölf Wochen</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Zwölf Wochen, Zeit für ein Upgrade!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 238.000 Steine"
+      - " <aqua>+ netherite_upgrade_smithing_template 1"
+    commands:
+      - "steine give %player% 238000"
+      - "give %player% netherite_upgrade_smithing_template 1"
+
+  85:
+    slot: -1
+    name: "<green><bold>Tag 85: Erfahrener Veteran</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Fünfundachtzig Tage, du weißt, wie es läuft."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 239.000 Steine"
+      - " <aqua>+ experience_bottle 48"
+    commands:
+      - "steine give %player% 239000"
+      - "give %player% experience_bottle 48"
+
+  86:
+    slot: -1
+    name: "<green><bold>Tag 86: Schlüsselmoment</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Sechsundachtzig Tage, öffne neue Kammern."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 240.000 Steine"
+      - " <aqua>+ trial_key 3"
+    commands:
+      - "steine give %player% 240000"
+      - "give %player% trial_key 3"
+
+  87:
+    slot: -1
+    name: "<green><bold>Tag 87: Smaragdfunkeln</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebenundachtzig Tage voller Glanz."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 241.000 Steine"
+      - " <aqua>+ emerald_block 4"
+    commands:
+      - "steine give %player% 241000"
+      - "give %player% emerald_block 4"
+
+  88:
+    slot: -1
+    name: "<green><bold>Tag 88: Höhenrausch</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Mit Raketen im Gepäck geht's weiter."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 242.000 Steine"
+      - " <aqua>+ firework_rocket 64"
+    commands:
+      - "steine give %player% 242000"
+      - "give %player% firework_rocket 64"
+
+  89:
+    slot: -1
+    name: "<green><bold>Tag 89: Kurz vor der 90</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Morgen wartet die 90!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 243.000 Steine"
+      - " <aqua>+ golden_apple 6"
+    commands:
+      - "steine give %player% 243000"
+      - "give %player% golden_apple 6"
+
+  90:
+    slot: -1
+    name: "<gold><bold>Tag 90: Ein Vierteljahr</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 90 Tage, ein ganzes Quartal ohne Pause!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 248.000 Steine"
+      - " <aqua>+ netherite_ingot 2"
+      - " <light_purple>+ Angel der Geduld"
+      - "   <dark_gray>(Glück des Meeres III, Köder III, Haltbarkeit III, Reparatur)"
+    commands:
+      - "steine give %player% 248000"
+      - "give %player% netherite_ingot 2"
+      - 'minecraft:give %player% fishing_rod[custom_name={text:"Angel der Geduld",color:"blue",bold:true,italic:false},lore=[{text:"Belohnung für 90 Tage Streak",color:"gray",italic:false}],enchantments={luck_of_the_sea:3,lure:3,unbreaking:3,mending:1}] 1'
+
+  91:
+    slot: -1
+    name: "<green><bold>Tag 91: Dreizehn Wochen</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Dreizehn Wochen, die Pechzahl kann dir nichts!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 250.500 Steine"
+      - " <aqua>+ shulker_box 1"
+    commands:
+      - "steine give %player% 250500"
+      - "give %player% shulker_box 1"
+
+  92:
+    slot: -1
+    name: "<green><bold>Tag 92: Funkelnd</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Zweiundneunzig Tage, es glitzert."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 251.500 Steine"
+      - " <aqua>+ diamond 8"
+    commands:
+      - "steine give %player% 251500"
+      - "give %player% diamond 8"
+
+  93:
+    slot: -1
+    name: "<green><bold>Tag 93: Volle Erfahrung</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Dreiundneunzig Tage gesammeltes Wissen."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 252.500 Steine"
+      - " <aqua>+ experience_bottle 64"
+    commands:
+      - "steine give %player% 252500"
+      - "give %player% experience_bottle 64"
+
+  94:
+    slot: -1
+    name: "<green><bold>Tag 94: Weltenbummler</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Vierundneunzig Tage, die Welt liegt dir zu Füßen."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 253.500 Steine"
+      - " <aqua>+ ender_pearl 16"
+    commands:
+      - "steine give %player% 253500"
+      - "give %player% ender_pearl 16"
+
+  95:
+    slot: -1
+    name: "<green><bold>Tag 95: Goldreserve</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Nur noch fünf Tage bis zur 100!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 254.500 Steine"
+      - " <aqua>+ gold_block 8"
+    commands:
+      - "steine give %player% 254500"
+      - "give %player% gold_block 8"
+
+  96:
+    slot: -1
+    name: "<green><bold>Tag 96: Uralte Schätze</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Sechsundneunzig Tage, tief aus dem Nether."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 255.500 Steine"
+      - " <aqua>+ ancient_debris 2"
+    commands:
+      - "steine give %player% 255500"
+      - "give %player% ancient_debris 2"
+
+  97:
+    slot: -1
+    name: "<green><bold>Tag 97: Proviant</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Siebenundneunzig Tage, gut versorgt ins Finale."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 256.500 Steine"
+      - " <aqua>+ golden_carrot 64"
+    commands:
+      - "steine give %player% 256500"
+      - "give %player% golden_carrot 64"
+
+  98:
+    slot: -1
+    name: "<green><bold>Tag 98: Vierzehn Wochen</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Vierzehn Wochen am Stück!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 259.000 Steine"
+      - " <aqua>+ enchanted_golden_apple 1"
+    commands:
+      - "steine give %player% 259000"
+      - "give %player% enchanted_golden_apple 1"
+
+  99:
+    slot: -1
+    name: "<green><bold>Tag 99: Der letzte Schritt</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<yellow>★ Morgen sind es 100 Tage!"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 261.500 Steine"
+      - " <aqua>+ diamond_block 4"
+    commands:
+      - "steine give %player% 261500"
+      - "give %player% diamond_block 4"
+
+  100:
+    slot: -1
+    name: "<gold><bold>Tag 100: Hundert Tage Legende</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gold>♛ 100 Tage in Folge! Du hast es geschafft."
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 275.000 Steine"
+      - " <aqua>+ netherite_block 2"
+      - " <light_purple>+ Krone der Hundert <dark_gray>(Trophäe)"
+      - "   <dark_gray>(Goldhelm, Schutz IV, Unzerstörbar)"
+    commands:
+      - "steine give %player% 275000"
+      - "give %player% netherite_block 2"
+      - 'minecraft:give %player% golden_helmet[custom_name={text:"Krone der Hundert",color:"gold",bold:true,italic:false},lore=[{text:"100 Tage Streak, unvergessen.",color:"gray",italic:true}],enchantments={protection:4},unbreakable={}] 1'

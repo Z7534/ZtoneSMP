@@ -1,0 +1,298 @@
+# ========================================
+# CLANSYSTEM SMP - NACHRICHTEN
+# ========================================
+# Platzhalter:
+# %clan% - Clan-Name
+# %player% - Spieler-Name
+# %target% - Ziel-Spieler
+# %kills% - Clan-Kills
+# %rank% - Rang-Name
+# %suffix% - Clan-Suffix
+# %ally% - Allianz-Clan
+# %count% - Anzahl
+# %max% - Maximum
+# %time% - Zeit
+
+# Prefix für alle Nachrichten
+prefix: "&b&lᴄʟᴀɴꜱʏꜱᴛᴇᴍ &8>> &r"
+
+# Allgemeine Nachrichten
+general:
+  no-permission: "&cDu hast keine Berechtigung für diesen Befehl!"
+  player-only: "&cDieser Befehl kann nur von Spielern ausgeführt werden!"
+  player-not-found: "&cDer Spieler &e%player% &cwurde nicht gefunden!"
+  invalid-usage: "&cFalsche Verwendung! Nutze: &e%usage%"
+  cooldown: "&cDu musst noch &e%time% &cwarten!"
+  reload-success: "&aKonfiguration wurde neu geladen!"
+
+# Clan-Nachrichten
+clan:
+  # Erstellen
+  created: "&aDu hast den Clan &e%clan% &aerfolgreich erstellt!"
+  already-in-clan: "&cDu bist bereits in einem Clan!"
+  target-already-in-clan: "&cDieser Spieler ist bereits in einem Clan!"
+  name-taken: "&cDieser Clan-Name ist bereits vergeben!"
+  name-too-short: "&cDer Clan-Name ist zu kurz! (Min. %count% Zeichen)"
+  name-too-long: "&cDer Clan-Name ist zu lang! (Max. %count% Zeichen)"
+  name-invalid: "&cDer Clan-Name enthält ungültige Zeichen!"
+  create-cooldown: "&cDu musst noch &e%time% &cwarten, bevor du einen neuen Clan erstellen kannst!"
+  create-failed: "&cDer Clan konnte nicht erstellt werden!"
+  top-usage: "&cNutzung: &e/clan top [kills|kasse]"
+
+  # Beitreten
+  joined: "&aDu bist dem Clan &e%clan% &abeigetreten!"
+  member-joined: "&e%player% &7ist dem Clan beigetreten!"
+  not-open: "&cDieser Clan nimmt keine offenen Beitritte an!"
+  clan-full: "&cDieser Clan ist voll! (%count%/%max%)"
+
+  # Einladungen
+  invited: "&aDu hast &e%player% &ain deinen Clan eingeladen!"
+  invite-received: "&aDu wurdest von &e%player% &ain den Clan &e%clan% &aeingeladen!"
+  invite-accept: "&7Klicke hier oder nutze &e/clan accept &7zum Annehmen."
+  invite-accepted: "&aDu hast die Einladung angenommen!"
+  invite-expired: "&cDie Einladung ist abgelaufen!"
+  already-invited: "&cDieser Spieler wurde bereits eingeladen!"
+  no-pending-invite: "&cDu hast keine ausstehende Einladung!"
+
+  # Bewerbungen
+  applied: "&aDu hast dich beim Clan &e%clan% &abeworben!"
+  application-received: "&e%player% &7hat sich für den Clan beworben!"
+  application-accepted: "&aDeine Bewerbung wurde angenommen!"
+  application-denied: "&cDeine Bewerbung wurde abgelehnt!"
+  application-denied-confirm: "&7Die Bewerbung von &e%player% &7wurde abgelehnt."
+  already-applied: "&cDu hast dich bereits beworben!"
+  no-applications: "&cEs gibt keine ausstehenden Bewerbungen!"
+
+  # Verlassen
+  left: "&7Du hast den Clan &e%clan% &7verlassen."
+  member-left: "&e%player% &7hat den Clan verlassen."
+  cannot-leave-leader: "&cAls Leader musst du zuerst einen Nachfolger bestimmen oder den Clan auflösen!"
+
+  # Kicken
+  kicked: "&cDu wurdest aus dem Clan &e%clan% &cgekickt!"
+  kicked-by: "&e%player% &7wurde von &e%target% &7aus dem Clan gekickt."
+  cannot-kick-self: "&cDu kannst dich nicht selbst kicken!"
+  cannot-kick-leader: "&cDer Clan-Leader kann nicht gekickt werden!"
+  renamed: "&aDer Clan wurde erfolgreich von &e%old% &azu &e%new% &aumbenannt!"
+  renamed-broadcast: "&7Der Clan wurde von &e%player% &7in &e%new% &7umbenannt."
+  cannot-kick-higher: "&cDu kannst keine Spieler mit höherem Rang kicken!"
+
+  # Auflösen
+  disbanded: "&7Der Clan &e%clan% &7wurde aufgelöst."
+  ownership-transferred: "&aDu hast die Eigentümerschaft an &e%player% &aübertragen."
+  ownership-received: "&6&lDu bist jetzt der Eigentümer des Clans &e%clan%&6&l!"
+  disband-confirm: "&cBist du sicher? Klicke erneut zum Bestätigen!"
+
+  # Nicht gefunden
+  not-found: "&cDer Clan &e%clan% &cwurde nicht gefunden!"
+  not-in-clan: "&cDu bist in keinem Clan!"
+  target-not-in-clan: "&c%player% ist in keinem Clan!"
+  target-not-in-your-clan: "&c%player% ist nicht in deinem Clan!"
+  debt-lock: "&cDein Clan ist mit &e-%debt%$ &cim Minus! Clan-Aktionen sind gesperrt, bis die Schulden per &e/clan deposit &cbeglichen wurden!"
+  debt-lock-generic: "&cDein Clan hat Schulden! Diese Aktion ist gesperrt, bis die Schulden beglichen wurden."
+  debt-lock-chest: "&cDein Clan hat Schulden! Die Clan-Truhe ist gesperrt."
+  debt-lock-homes: "&cDein Clan hat Schulden! Clan-Homes sind gesperrt."
+  debt-lock-warps: "&cDein Clan hat Schulden! Clan-Warps sind gesperrt."
+  debt-lock-allies: "&cDein Clan hat Schulden! Allianzen sind gesperrt."
+  debt-lock-settings: "&cDein Clan hat Schulden! Clan-Einstellungen sind gesperrt."
+  debt-cleared: "&aDie Schulden des Clans wurden beglichen! Alle Clan-Aktionen sind wieder freigeschaltet."
+  cannot-withdraw-debt: "&cDein Clan hat Schulden! Du kannst kein Geld abheben."
+  taxes:
+    limit-exceeded: "&cDas Steuer-Limit von maximal &e%max% &cdarf nicht überschritten werden!"
+
+# PvP / Kill-Counter Nachrichten
+pvp:
+  kill-counted: "&a+1 Clan-Kill! &7(Gesamt: &e%kills% Kills&7)"
+
+# Rang-Nachrichten
+rank:
+  set: "&aDer Rang von &e%player% &awurde auf &e%rank% &agesetzt."
+  rank-changed: "&7Dein Rang wurde auf &e%rank% &7geändert."
+  rank-not-found: "&cDer Rang &e%rank% &cwurde nicht gefunden!"
+  name-taken: "&cEin Rang mit dem Namen &e%rank% &cexistiert bereits!"
+  cannot-change-own: "&cDu kannst deinen eigenen Rang nicht ändern!"
+  cannot-change-higher: "&cDu kannst den Rang von Spielern mit höherem oder gleichem Rang nicht ändern!"
+  cannot-set-higher: "&cDu kannst keinen höheren Rang als deinen eigenen vergeben!"
+  rank-created: "&aDer Rang &e%rank% &awurde erstellt."
+  rank-deleted: "&7Der Rang &e%rank% &7wurde gelöscht."
+  rank-renamed: "&aDer Rang wurde in &e%rank% &aumbenannt."
+  cannot-delete-default: "&cDu kannst den Standard-Rang nicht löschen!"
+  cannot-delete-with-members: "&cDu kannst keinen Rang löschen, dem noch Mitglieder zugewiesen sind!"
+  cannot-change-leader: "&cDer Rang des Clan-Leaders kann nicht geändert werden!"
+  already-highest: "&e%player% &chat bereits den höchsten Rang!"
+  already-highest-leader: "&cDer Clan-Leader hat bereits die höchste Stellung!"
+  cannot-demote-leader: "&cDer Clan-Leader kann nicht degradiert werden!"
+  already-lowest: "&e%player% &chat bereits den niedrigsten Rang!"
+
+# Home-Nachrichten
+home:
+  set: "&aDas Clan-Home &e%name% &awurde gesetzt!"
+  deleted: "&7Das Clan-Home &e%name% &7wurde gelöscht."
+  teleported: "&aDu wurdest zum Clan-Home &e%name% &ateleportiert!"
+  not-found: "&cDas Clan-Home &e%name% &cwurde nicht gefunden!"
+  limit-reached: "&cDein Clan hat das Maximum an Homes erreicht! (%count%/%max%)"
+  warmup: "&7Teleport in &e%time% &7Sekunden... Nicht bewegen!"
+  warmup-cancelled: "&cTeleport abgebrochen!"
+  list-header: "&7Clan-Homes (%count%/%max%):"
+  list-entry: "&8- &e%name%"
+  no-homes: "&7Dein Clan hat keine Homes gesetzt."
+  position-updated: "&aDie Position von Home &e%name% &awurde aktualisiert!"
+
+# Glow-Nachrichten
+glow:
+  protocollib-missing: "&cDer Glow-Effekt benötigt das Plugin &eProtocolLib &cauf dem Server, damit er wirklich nur für dein eigenes Team sichtbar ist. Bitte einen Admin, ProtocolLib zu installieren."
+
+# Warp-Nachrichten
+warp:
+  set: "&aDer Clan-Warp &e%name% &awurde gesetzt!"
+  deleted: "&7Der Clan-Warp &e%name% &7wurde gelöscht."
+  teleported: "&aDu wurdest zum Clan-Warp &e%name% &ateleportiert!"
+  not-found: "&cDer Clan-Warp &e%name% &cwurde nicht gefunden!"
+  limit-reached: "&cDein Clan hat das Maximum an Warps erreicht! (%count%/%max%)"
+  no-access: "&cDu hast keinen Zugriff auf diesen Warp!"
+  list-header: "&7Clan-Warps (%count%/%max%):"
+  list-entry: "&8- &e%name%"
+  no-warps: "&7Dein Clan hat keine Warps gesetzt."
+  now-shared: "&aDer Warp &e%name% &aist jetzt für Allianzen freigegeben!"
+  now-unshared: "&7Der Warp &e%name% &7ist nicht mehr für Allianzen freigegeben."
+  position-updated: "&aDie Position von Warp &e%name% &awurde aktualisiert!"
+
+# Chest-Nachrichten
+chest:
+  opened: "&7Clan-Truhe geöffnet."
+  no-access: "&cDu hast keinen Zugriff auf die Clan-Truhe!"
+  no-withdraw-access: "&cDu darfst keine Items aus der Clan-Truhe entnehmen!"
+  deposit: "&e%player% &7hat Items in die Clan-Truhe gelegt."
+  withdraw: "&e%player% &7hat Items aus der Clan-Truhe genommen."
+  load-failed: "&cDie Clan-Truhe konnte nicht geladen werden und ist aus Sicherheitsgründen gesperrt. Bitte kontaktiere einen Admin!"
+
+# Allianz-Nachrichten
+alliance:
+  invite-sent: "&aDu hast dem Clan &e%ally% &aeine Allianz-Anfrage gesendet!"
+  invite-received: "&aDer Clan &e%clan% &amöchte eine Allianz mit euch eingehen!"
+  formed: "&aDie Allianz mit &e%ally% &awurde geschlossen!"
+  broken: "&7Die Allianz mit &e%ally% &7wurde aufgelöst."
+  already-allied: "&cIhr seid bereits mit diesem Clan verbündet!"
+  not-allied: "&cIhr seid nicht mit diesem Clan verbündet!"
+  cannot-ally-self: "&cDu kannst keine Allianz mit deinem eigenen Clan eingehen!"
+  no-pending: "&cEs gibt keine ausstehende Allianz-Anfrage von diesem Clan!"
+  list-header: "&7Alliierte Clans:"
+  list-entry: "&8- &e%ally%"
+  no-allies: "&7Dein Clan hat keine Allianzen."
+
+# Chat-Nachrichten
+chat:
+  # Format fuer den NORMALEN (globalen) Chat - nicht der Clan-/Allianz-Chat!
+  # Platzhalter: %player%, %message%, %suffix% (Clan-Tag), %suffix_spaced%, %suffix_bracketed%, %clan%, %rank%
+  # PlaceholderAPI wird voll unterstuetzt (z. B. %luckperms_prefix%).
+  global-format: "%player% &8>>&r %message%"
+  toggled-on: "&aClan-Chat aktiviert!"
+  toggled-off: "&7Clan-Chat deaktiviert."
+  format: "&8[&aClan&8] &7[%rank%]&r %player% &8>> &f%message%"
+  ally-format: "&8[&bAllianz&8] &7[%suffix%]&r %player% &8>> &f%message%"
+  ally-toggled-on: "&aAllianz-Chat aktiviert!"
+  ally-toggled-off: "&7Allianz-Chat deaktiviert."
+  mode-switched: "&7Chat-Kanal gewechselt zu: &e%mode%"
+
+# GUI-Titel
+gui:
+  main: "&8&l✦ &6Clan-Menü &8&l✦"
+  settings: "&8&l⚙ &7Clan-Einstellungen"
+  members: "&8&l✦ &aClan-Mitglieder"
+  ranks: "&8&l✦ &7Rang-Verwaltung"
+  rank-edit: "&8&l✦ &7Rang bearbeiten: &f%rank%"
+  rank-permissions: "&8&l✦ &7Berechtigungen: &f%rank%"
+  list: "&8&l✦ &bClan-Liste"
+  info: "&8&l✦ &6Clan-Info: &f%clan%"
+  chest: "&8&l✦ &6Clan-Truhe"
+  applications: "&8&l✦ &eBewerbungen"
+  allies: "&8&l✦ &eAllianzen"
+  homes: "&8&l✦ &cClan-Homes"
+  warps: "&8&l✦ &5Clan-Warps"
+  confirm: "&8&l⚠ &7Bestätigung"
+  suffix-edit: "&8&l✦ &7Suffix bearbeiten"
+  icon-picker: "&8&l✦ &7Icon auswählen"
+  bank-transactions: "&8&l✦ &6Clankasse: &eTransaktionen"
+
+# Suffix-Nachrichten
+suffix:
+  set: "&aDer Clan-Suffix wurde auf &r%suffix% &agesetzt."
+  removed: "&7Der Clan-Suffix wurde entfernt."
+  too-long: "&cDer Suffix ist zu lang! (Max. %max% Zeichen)"
+  invalid-color: "&cDieser Farbcode ist nicht erlaubt!"
+  invalid-format: "&cDiese Formatierung ist nicht erlaubt!"
+  blacklisted: "&cDieser Suffix enthält verbotene Wörter!"
+
+# Clan-Farbe / Gradient-Nachrichten
+clan-color:
+  gradient-set: "&aDer Farbverlauf wurde gesetzt! Vorschau: %preview%"
+  gradient-disabled: "&cAktiviere zuerst den Gradient-Modus, bevor du eine Farbe wählst!"
+  invalid-hex: "&cUngültiger Hex-Farbcode! Nutze das Format &f#RRGGBB &c(z.B. #FF00AA)."
+
+# Broadcast-Nachrichten
+broadcast:
+  clan-created: "&6Der Clan &e%clan% &6wurde von &e%player% &6gegründet!"
+  clan-disbanded: "&7Der Clan &e%clan% &7wurde aufgelöst."
+  member-joined: "&e%player% &7ist dem Clan &e%clan% &7beigetreten."
+  member-left: "&e%player% &7hat den Clan &e%clan% &7verlassen."
+  member-kicked: "&e%player% &7wurde aus dem Clan &e%clan% &7gekickt."
+  alliance-formed: "&aDie Clans &e%clan% &aund &e%ally% &ahaben eine Allianz geschlossen!"
+  alliance-broken: "&7Die Allianz zwischen &e%clan% &7und &e%ally% &7wurde aufgelöst."
+
+# Admin-Nachrichten
+admin:
+  clan-deleted: "&aDer Clan &e%clan% &awurde gelöscht."
+  kills-set: "&aDie Kills von &e%clan% &awurden auf &e%kills% &agesetzt."
+  kills-added: "&a%amount% Kills wurden &e%clan% &ahinzugefügt. &7(Gesamt: &e%kills%&7)"
+  kills-removed: "&a%amount% Kills wurden von &e%clan% &aabgezogen. &7(Gesamt: &e%kills%&7)"
+  leader-set: "&a%player% &aist jetzt der Leader von &e%clan%&a."
+  chest-opened: "&7Clan-Truhe von &e%clan% &7geöffnet."
+  settings-opened: "&7Einstellungen von &e%clan% &7geöffnet."
+  bold-enabled: "&aDer Suffix von &e%clan% &aist jetzt &l&afett&r&a. &7(%suffix%&7)"
+  bold-disabled: "&7Der Suffix von &e%clan% &7ist nicht mehr fett. &7(%suffix%&7)"
+  home-teleported: "&aDu wurdest zum Home &e%name% &avon &e%clan% &ateleportiert!"
+  home-not-found: "&cDer Clan &e%clan% &chat kein Home gesetzt!"
+  warp-teleported: "&aDu wurdest zum Warp &e%name% &avon &e%clan% &ateleportiert!"
+  warp-not-found: "&cDer Warp &e%name% &cwurde bei &e%clan% &cnicht gefunden!"
+  promote-leader: "&cDer Clan-Leader hat bereits die höchste Stellung und kann nicht befördert werden!"
+  promote-highest: "&c%player% hat bereits den höchsten Rang (%rank%)!"
+  promote-success: "&a%player% im Clan &e%clan% &awurde auf den Rang &e%rank% &abefördert."
+  demote-leader: "&cDer Clan-Leader kann nicht degradiert werden! Nutze /clanadmin setleader <clan> <spieler>."
+  demote-lowest: "&c%player% hat bereits den niedrigsten Rang (%rank%)!"
+  demote-success: "&a%player% im Clan &e%clan% &awurde auf den Rang &e%rank% &adegradiert."
+  bank-set: "&aDie Clankasse von &e%clan% &awurde auf &e%balance% &agesetzt."
+  bank-give: "&aDer Clankasse von &e%clan% &awurden &e%amount% &ahinzugefügt. &7(Neuer Stand: &e%balance%&7)"
+  bank-take: "&aDer Clankasse von &e%clan% &awurden &e%amount% &aabgezogen. &7(Neuer Stand: &e%balance%&7)"
+  taxes-run-success: "&aSteuereinzug erfolgreich ausgeführt! &7(%count% Clans besteuert, %exempt% in Schonfrist, %total% eingezogen)"
+  taxes-disabled: "&cDas Steuersystem ist aktuell in der Konfiguration deaktiviert!"
+  taxes-limit-exceeded: "&cDas Steuer-Limit von maximal &e%max% &cdarf nicht überschritten werden!"
+  taxes:
+    limit-exceeded: "&cDas Steuer-Limit von maximal &e%max% &cdarf nicht überschritten werden!"
+    taxes-info: "&6&lSteuern-Status:&r\n&7Aktiv: &e%enabled%\n&7Intervall: &e%interval% Tage\n&7Schonfrist: &e%grace% Tage\n&7Letzter Einzug: &e%last_run%\n&7Nächster Einzug: &e%next_run%"
+
+# Clankassen-Nachrichten
+bank:
+  not-available: "&cDas Wirtschaftssystem (Vault) ist aktuell nicht verfügbar!"
+  invalid-amount: "&cBitte gib einen gültigen, positiven Betrag ein!"
+  insufficient-player-funds: "&cDu hast nicht genügend Geld auf deinem Konto!"
+  insufficient-clan-funds: "&cDer Clan hat nicht genügend Geld in der Clankasse!"
+  deposit-success: "&aDu hast &e%amount% &ain die Clankasse eingezahlt! &7(Neuer Kontostand: &e%balance%&7)"
+  withdraw-success: "&aDu hast &e%amount% &aaus der Clankasse abgehoben! &7(Neuer Kontostand: &e%balance%&7)"
+  broadcast-deposit: "&e%player% &7hat &a%amount% &7in die Clankasse eingezahlt."
+  broadcast-withdraw: "&e%player% &7hat &c%amount% &7aus der Clankasse abgehoben."
+  balance-info: "&7Aktuelles Clanguthaben: &e%balance%"
+  error: "&cBei der Geldtransaktion ist ein Fehler aufgetreten!"
+  top-header: "&8&m----------&8[ &6Clangeld Top 10 &8]&m----------"
+  top-entry: "%rank%&e%clan% &8» &a%balance%"
+  top-empty: "&7Es sind noch keine Clans mit Guthaben vorhanden."
+  top-footer: "&8&m---------------------------------------"
+  taxes-deducted: "&6Es wurden &c%amount% &6an Steuern aus der Clankasse abgebucht. &7(Neuer Kontostand: &e%balance%&7)"
+  taxes-exempt-grace: "&7Dein Clan ist noch in der Schonfrist (%days% Tage verbleibend) und von Steuern befreit."
+  taxes-debt-warning: "&c&lACHTUNG: &cDie Clankasse ist im Minus (&e-%debt%$&c)! Clan-Funktionen sind gesperrt, bis der Betrag per &e/clan deposit &causgeglichen wurde."
+  taxes-info-header: "&8&m----------&8[ &6Clan-Steuern &8]&m----------"
+  taxes-info-base: "&7Basissteuer: &e%base_tax%"
+  taxes-info-bracket: "&7Kassen-Staffel: &e%bracket% &7(Multiplikator: &e%multiplier%&7)"
+  taxes-info-total: "&7Geschätzte nächste Steuer: &c%tax%"
+  taxes-info-next: "&7Nächster Einzug: &e%next_run%"
+  taxes-info-grace: "&aSchonfrist aktiv: &7Noch &e%days% &7Tage befreit."
+  taxes-info-footer: "&8&m---------------------------------------"

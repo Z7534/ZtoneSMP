@@ -1,0 +1,331 @@
+name: ZtoneSMP
+description: $description
+version: '${version}'
+
+main: de.Z7534.ztonesmp.ZtoneSMP
+api-version: '26.2'
+folia-supported: true
+load: POSTWORLD
+
+authors: [ Z7534 ]
+softdepend: [ Vault, PlaceholderAPI, ProtocolLib, WorldGuard, floodgate, StoneSMPCore, Multiverse-Core ]
+
+commands:
+  ztonesmp:
+    description: Hauptbefehl für das ZtoneSMP-Plugin
+    usage: /ztonesmp <reload|backup>
+    permission: ztonesmp.admin
+
+  clan:
+    description: Hauptbefehl für das Clan-System
+    usage: /<command> [subcommand]
+  clanadmin:
+    description: Admin-Befehle für das Clan-System
+    usage: /<command> [subcommand]
+    permission: clansystem.admin
+
+  playrewards:
+    description: Öffnet das Playtime- und Belohnungsmenü
+    permission: playrewards.use
+    aliases: [ pr, playreward ]
+
+  deathchest:
+    description: Verwaltet die Todeskisten und den Lock-Bypass
+    usage: /deathchest <bypass|world|dimension|clear|reload> ...
+
+  clearlag:
+    description: Entfernt herumliegende Items auf dem Boden
+    usage: /clearlag <clear|time|reload>
+    permission: clearlag.admin
+
+  sit:
+    description: Setzt dich auf den aktuellen Block
+    usage: /sit
+    aliases: [ gsit, stonesit ]
+  lay:
+    description: Legt dich auf den aktuellen Block (zählt als Schlafen ohne Respawn-Punkt)
+    usage: /lay
+    aliases: [ glay, layback, glayback ]
+  legsup:
+    description: Legt dich mit hochgestreckten Beinen auf den aktuellen Block
+    usage: /legsup
+    aliases: [ glegsup ]
+  spin:
+    description: Lässt dich auf der Stelle im Kreis drehen (Spin-Animation)
+    usage: /spin
+    aliases: [ gspin, stonespin ]
+  stonesitreload:
+    description: Lädt die StoneSit-Konfiguration neu
+    usage: /stonesitreload
+    aliases: [ gsitreload, gsitrl, stonesitrl ]
+    permission: stonesit.reload
+
+  dragonegg:
+    description: Verwaltet das DragonEgg-Modul (Bypass, Reload)
+    usage: /dragonegg <bypass|reload> [on|off] [spieler]
+
+permissions:
+  ztonesmp.admin:
+    description: Erlaubt das Neuladen und Sichern aller ZtoneSMP-Konfigurationen (/ztonesmp reload|backup)
+    default: op
+
+  clansystem.use:
+    description: Grundzugriff auf alle /clan-Befehle
+    default: true
+  clansystem.create:
+    description: Erlaubt das Erstellen eines Clans
+    default: true
+  clansystem.join:
+    description: Erlaubt das Beitreten eines Clans
+    default: true
+  clansystem.leave:
+    description: Erlaubt das Verlassen eines Clans
+    default: true
+  clansystem.chat:
+    description: Erlaubt die Nutzung des Clan-Chats
+    default: true
+  clansystem.home:
+    description: Erlaubt die Nutzung von Clan-Homes
+    default: true
+  clansystem.warp:
+    description: Erlaubt die Nutzung von Clan-Warps
+    default: true
+  clansystem.chest:
+    description: Erlaubt den Zugriff auf die Clan-Truhe
+    default: true
+  clansystem.list:
+    description: Erlaubt das Anzeigen der Clan-Liste
+    default: true
+  clansystem.top:
+    description: Erlaubt das Anzeigen der Top 10 Clans (Kills & Clankasse)
+    default: true
+  clansystem.info:
+    description: Erlaubt das Anzeigen von Clan-Infos
+    default: true
+  clansystem.invite:
+    description: Erlaubt das Einladen von Spielern
+    default: true
+  clansystem.kick:
+    description: Erlaubt das Kicken von Spielern
+    default: true
+  clansystem.ally:
+    description: Erlaubt die Verwaltung von Allianzen
+    default: true
+  clansystem.settings:
+    description: Erlaubt die Verwaltung von Clan-Einstellungen
+    default: true
+  clansystem.rank:
+    description: Erlaubt die Verwaltung von Rängen
+    default: true
+  clansystem.bypass.cooldown:
+    description: Ignoriert alle Cooldowns
+    default: op
+  clansystem.bypass.warmup:
+    description: Ignoriert alle Warmups
+    default: op
+  clansystem.admin:
+    description: Voller Admin-Zugriff auf das Clan-System
+    default: op
+    children:
+      clansystem.admin.reload:
+        description: Erlaubt das Neuladen der Konfiguration
+        default: op
+      clansystem.admin.delete:
+        description: Erlaubt das Löschen von Clans
+        default: op
+      clansystem.admin.setleader:
+        description: Erlaubt das Setzen von Clan-Leadern
+        default: op
+      clansystem.admin.chest:
+        description: Erlaubt den Zugriff auf fremde Clan-Truhen
+        default: op
+      clansystem.admin.kills:
+        description: Erlaubt das Verwalten von Clan-Kills
+        default: op
+      clansystem.admin.settings:
+        description: Erlaubt das Öffnen des Clan-Settings-Menüs fremder Clans
+        default: op
+      clansystem.admin.bold:
+        description: Erlaubt das Umschalten der Fett-Formatierung eines Clan-Suffix
+        default: op
+      clansystem.admin.info:
+        description: Erlaubt das Anzeigen von Clan-Infos über /clanadmin info
+        default: op
+      clansystem.admin.list:
+        description: Erlaubt das Anzeigen der Clan-Liste über /clanadmin list
+        default: op
+      clansystem.admin.home:
+        description: Erlaubt das Teleportieren zum Home eines fremden Clans
+        default: op
+      clansystem.admin.warp:
+        description: Erlaubt das Teleportieren zu einem Warp eines fremden Clans
+        default: op
+      clansystem.admin.promote:
+        description: Erlaubt das Befördern von Spielern in ihrem Clan über /clanadmin promote
+        default: op
+      clansystem.admin.demote:
+        description: Erlaubt das Degradieren von Spielern in ihrem Clan über /clanadmin demote
+        default: op
+      clansystem.admin.bank:
+        description: Erlaubt das Verwalten der Clankasse über /clanadmin bank
+        default: op
+      clansystem.admin.taxes:
+        description: Erlaubt das Verwalten der Clan-Steuern über /clanadmin taxes
+        default: op
+      clansystem.admin.bypass:
+        description: Umgeht alle Einschränkungen
+        default: op
+
+  playrewards.use:
+    description: Öffnet das Belohnungsmenü
+    default: true
+  playrewards.admin:
+    description: Erlaubt das Neuladen und Verwalten von Spielzeit und Streaks
+    default: op
+  playrewards.streak.saver:
+    description: Gewährt einen Streak-Schutzpunkt (Reset jeden Montag um 0:00 Uhr)
+    default: op
+
+  deathchest.admin:
+    description: Erlaubt Zugriff auf alle /deathchest Admin-Befehle
+    default: op
+    children:
+      deathchest.bypass: true
+      deathchest.bypass.other: true
+  deathchest.bypass:
+    description: Erlaubt /deathchest bypass, um gesperrte Todeskisten trotz Killer-Lock zu öffnen und Items zu entnehmen
+    default: op
+  deathchest.bypass.other:
+    description: Erlaubt /deathchest bypass <on|off> <spieler> für andere Spieler
+    default: op
+  deathchest.bypass.join:
+    description: Aktiviert /deathchest bypass automatisch beim Betreten des Servers (Standard: aus)
+    default: false
+
+  clearlag.admin:
+    description: Erlaubt Zugriff auf alle /clearlag Admin-Befehle
+    default: op
+
+  stonesit.*:
+    description: Voller Zugriff auf alle StoneSit-Funktionen
+    default: op
+    children:
+      stonesit.sit.*: true
+      stonesit.pose.*: true
+      stonesit.playersit.*: true
+      stonesit.entitysit.*: true
+      stonesit.kick.*: true
+      stonesit.bypass.*: true
+      stonesit.reload: true
+      stonesit.admin: true
+  stonesit.admin:
+    description: Admin-Zugriff auf StoneSit inkl. Schutz vor Sneak-Abwurf und Kicken
+    default: op
+    children:
+      stonesit.bypass.sneakeject: true
+      stonesit.bypass.kick: true
+      stonesit.entitysit.*: true
+      stonesit.reload: true
+  stonesit.sit.*:
+    description: Alle Block-Sit Berechtigungen
+    default: true
+    children:
+      stonesit.sit: true
+      stonesit.sitclick: true
+  stonesit.sit:
+    description: Erlaubt die Nutzung von /sit (/gsit)
+    default: true
+  stonesit.sitclick:
+    description: Erlaubt das Hinsetzen per Rechtsklick auf Stufen/Treppen/Teppiche
+    default: true
+  stonesit.pose.*:
+    description: Alle Pose-Berechtigungen (/lay & /legsup & /spin)
+    default: true
+    children:
+      stonesit.lay: true
+      stonesit.legsup: true
+      stonesit.spin: true
+  stonesit.lay:
+    description: Erlaubt die Nutzung von /lay (/glay, /layback, /glayback)
+    default: true
+  stonesit.legsup:
+    description: Erlaubt die Nutzung von /legsup (/glegsup)
+    default: true
+  stonesit.spin:
+    description: Erlaubt die Nutzung von /spin (/gspin, /stonespin)
+    default: true
+  stonesit.playersit.*:
+    description: Alle PlayerSit Berechtigungen
+    default: true
+    children:
+      stonesit.playersit: true
+  stonesit.playersit:
+    description: Erlaubt das Setzen auf andere Spieler per Rechtsklick
+    default: true
+  stonesit.entitysit.*:
+    description: Alle EntitySit Berechtigungen
+    default: true
+    children:
+      stonesit.entitysit: true
+  stonesit.entitysit:
+    description: Erlaubt das Setzen auf Entities per Rechtsklick
+    default: true
+  stonesit.kick.*:
+    description: Erlaubt das Kicken sitzender/liegender Spieler von Blöcken
+    default: op
+    children:
+      stonesit.kick.sit: true
+      stonesit.kick.pose: true
+  stonesit.kick.sit:
+    description: Erlaubt das Kicken eines sitzenden Spielers von seinem Block
+    default: op
+  stonesit.kick.pose:
+    description: Erlaubt das Kicken eines liegenden Spielers (/lay, /legsup) von seinem Block
+    default: op
+  stonesit.bypass.*:
+    description: Umgeht alle StoneSit-Einschränkungen und schützt vor Sneak-Abwurf vom Kopf
+    default: op
+    children:
+      stonesit.bypass.sneakeject: true
+      stonesit.bypass.kick: true
+      stonesit.entitysit.*: true
+      stonesit.bypass.command: true
+      stonesit.bypass.world: true
+      stonesit.bypass.region: true
+  stonesit.bypass.sneakeject:
+    description: Verhindert global oder für einen bestimmten Kopf das Abwerfen vom Kopf
+    default: op
+  stonesit.bypass.onsit:
+    description: Verhindert, dass sich andere Spieler auf deinen Kopf setzen können
+    default: false
+  stonesit.bypass.kick:
+    description: Verhindert, dass man als Admin von Köpfen, Teppichen, Blöcken oder Entities gekickt werden kann
+    default: op
+  stonesit.bypass.command:
+    description: Umgeht die Command-Blacklist während des Sitzens/Liegens
+    default: op
+  stonesit.bypass.world:
+    description: Umgeht die World-Blacklist/Whitelist
+    default: op
+  stonesit.bypass.region:
+    description: Umgeht Regions-Einschränkungen beim Sitzen/Liegen
+    default: op
+  stonesit.reload:
+    description: Erlaubt das Neuladen der StoneSit-Konfiguration (/stonesitreload)
+    default: op
+
+  dragonegg.admin:
+    description: Erlaubt Zugriff auf alle /dragonegg Admin-Befehle
+    default: op
+    children:
+      dragonegg.bypass: true
+      dragonegg.bypass.other: true
+  dragonegg.bypass:
+    description: Erlaubt /dragonegg bypass, um Glowing und Container-Sperren des Dracheneis zu umgehen
+    default: op
+  dragonegg.bypass.other:
+    description: Erlaubt /dragonegg bypass <on|off> <spieler> für andere Spieler
+    default: op
+  dragonegg.bypass.join:
+    description: Aktiviert /dragonegg bypass automatisch beim Betreten des Servers (Standard: aus)
+    default: false

@@ -1,0 +1,85 @@
+# ==============================================================================
+#                      ZTONESMP - GLOBALE KONFIGURATION
+# ==============================================================================
+# In dieser Datei werden grundlegende Einstellungen für das gesamte Plugin
+# verwaltet sowie die einzelnen Unterplugins / Module aktiviert oder deaktiviert.
+#
+# Wenn ein Modul hier deaktiviert wird (false), werden alle zugehörigen
+# Listener und Timer gestoppt und dessen Befehle werden Spielern im Chat
+# gar nicht mehr als Vorschlag (Tab-Completion) angezeigt.
+#
+# Die detaillierten Konfigurationen der einzelnen Unterplugins befinden sich in:
+#  - Clansystem:  plugins/ZtoneSMP/clansystem/ (config.yml, messages.yml)
+#  - ClearLag:    plugins/ZtoneSMP/clearlag/ (config.yml)
+#  - Deathchest:  plugins/ZtoneSMP/deathchest/ (config.yml)
+#  - DragonEgg:   plugins/ZtoneSMP/dragonegg/ (config.yml)
+#  - PlayRewards: plugins/ZtoneSMP/playrewards/ (config.yml, rewards/)
+#  - StoneSit:    plugins/ZtoneSMP/stonesit/ (config.yml)
+# ==============================================================================
+
+# ==============================================================================
+#                            MODULE / UNTERPLUGINS
+# ==============================================================================
+modules:
+  # Clansystem: Clans, Ränge, Allianzen, Kills, Steuern & Clankasse/Bank
+  # Befehle: /clan, /clanadmin
+  # Detaillierte Config: plugins/ZtoneSMP/clansystem/
+  clansystem: true
+
+  # ClearLag: Intelligente Boden-Item-Bereinigung, Countdown-Warnungen & Auto-Clear
+  # Befehle: /clearlag
+  # Detaillierte Config: plugins/ZtoneSMP/clearlag/
+  clearlag: true
+
+  # Deathchest: Todesdoppelkisten bei jedem Spielertod, Anti-Griefing, Hologramm-Timer, Killer-Lock
+  # Befehle: /deathchest
+  # Detaillierte Config: plugins/ZtoneSMP/deathchest/
+  deathchest: true
+
+  # DragonEgg: Permanentes Glowing & Container-Sperre für jedes Drachenei
+  # Befehle: /dragonegg
+  # Detaillierte Config: plugins/ZtoneSMP/dragonegg/
+  dragonegg: true
+
+  # PlayRewards: Tägliche Belohnungen, Spielzeit-Tracking, Login-Streaks, Belohnungs-GUIs
+  # Befehle: /playrewards, /pr, /playreward
+  # Detaillierte Config: plugins/ZtoneSMP/playrewards/
+  playrewards: true
+
+  # StoneSit: Performantes Sit-, Pose- & PlayerSit-Modul
+  # Befehle: /sit, /lay, /legsup, /spin, /stonesitreload
+  # Detaillierte Config: plugins/ZtoneSMP/stonesit/
+  stonesit: true
+
+# ==============================================================================
+#                      DATENBANK-KONFIGURATION
+# ==============================================================================
+database:
+  # Speicher-Typ: "sqlite" (lokale .db-Dateien) oder "mariadb" / "mysql" (externer Server)
+  type: "sqlite"
+
+  # Clan-Datenbank
+  file: "clans.db"
+  table-prefix: "clan_"
+
+  # Zugangsdaten für externen MariaDB / MySQL Server
+  mariadb:
+    host: "localhost"
+    port: 3306
+    database: "ztonesmp"
+    username: "root"
+    password: ""
+    use-ssl: false
+    pool-size: 10
+
+# ==============================================================================
+#                      DATENBANK-BACKUPS
+# ==============================================================================
+# Erstellt vollautomatisch alle X Minuten sowie IMMER beim Stoppen/Restarten
+# des Servers Sicherungen der aktiven Datenbanken.
+# Verwendet atomares VACUUM INTO für SQLite ohne Server-Lags oder Datenkorruption.
+# Backups werden ausschließlich in plugins/ZtoneSMP/backups/ gespeichert.
+database-backup:
+  enabled: true
+  interval-minutes: 5
+  max-backups: 50

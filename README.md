@@ -1,0 +1,181 @@
+# 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
+
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.1.0).  
+ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
+
+---
+
+## 📑 Inhaltsverzeichnis
+1. [Übersicht & Module](#-übersicht--module)
+2. [Clan-System & Clankasse](#1-clan-system--clankasse)
+3. [ClearLag (Item-Bereinigung)](#2-clearlag-item-bereinigung)
+4. [DeathChest (Todeskisten)](#3-deathchest-todeskisten)
+5. [DragonEgg (Glow & Container-Sperre)](#4-dragonegg-glow--container-sperre)
+6. [PlayRewards (Spielzeit & Streak-Belohnungen)](#5-playrewards-spielzeit--streak-belohnungen)
+7. [StoneSit (Sitzen, Hinlegen, Spin & Spielerstapeln)](#6-stonesit-sitzen-hinlegen-spin--spielerstapeln)
+8. [Hauptverwaltung, Auto-Backups & Konfiguration](#7-hauptverwaltung-auto-backups--konfiguration)
+9. [PlaceholderAPI Gesamtübersicht](#8-placeholderapi-gesamtübersicht)
+10. [Kompilierung & Entwicklung](#9-kompilierung--entwicklung)
+11. [Changelog v1.1.0](#10-changelog-v110)
+
+---
+
+## 🧩 Übersicht & Module
+
+Alle 6 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktivieren oder deaktivieren. Deaktivierte Module werden über den `ModuleCommandFilterListener` automatisch aus Chat und Tab-Completion ausgeblendet:
+
+* **Clansystem:** Clans, Ränge, Allianzen, Homes, Warps, Clan-Truhe, Clan-Kills, Clankasse/Bank (Vault), automatisches Steuersystem & ProtocolLib-Team-Glow (alle Features ab Erstellung freigeschaltet).
+* **ClearLag:** Folia-konforme Boden-Item-Bereinigung (pro geladenem Chunk per `RegionScheduler`), Countdown-Warnungen und PlaceholderAPI-Support.
+* **DeathChest:** Todesdoppelkisten bei **jedem** Spielertod (ohne PvPManager) – bei PvP-Kill mit zeitlichem Killer-Schutz, bei PvE-Tod sofort für alle offen, inkl. TextDisplay-Hologramm, Restart-Persistenz und Welt-Steuerung.
+* **DragonEgg:** Gilt für **jedes Vanilla-Drachenei** (`Material.DRAGON_EGG`) – permanenter Glow (für alle Spieler sichtbar, gekoppelt mit Clan-Glow) und strikte Container-/Bundle-/Shulkerbox-/Hopper-/Entity-Sperre (Droppen, Platzieren als Block & Landen in der Deathchest erlaubt).
+* **PlayRewards:** Tägliche Belohnungen, Spielzeit-Belohnungen und Login-Streaks mit GUIs, AFK-Erkennung und optionalem Floodgate-Hook.
+* **StoneSit:** Performantes Sit-, Lay-, LegsUp-, Spin- & PlayerSit-Modul mit optionalem WorldGuard-Hook (`sit`-Flag) und vollständigem Folia-Threading (`EntityScheduler` + `teleportAsync`).
+
+---
+
+## 1. Clan-System & Clankasse
+
+*Konfiguration:* `plugins/ZtoneSMP/clansystem/config.yml` & `messages.yml`
+
+### 🔹 Spieler-Befehle (`/clan`)
+| Befehl | Beschreibung | Berechtigung |
+| :--- | :--- | :--- |
+| `/clan` | Öffnet das Clan-Hauptmenü (bzw. No-Clan-Menü) | `clansystem.use` |
+| `/clan create <Name>` | Erstellt einen neuen Clan | `clansystem.create` |
+| `/clan disband` | Löst den eigenen Clan auf | Leader |
+| `/clan leave` | Verlässt den aktuellen Clan | `clansystem.leave` |
+| `/clan invite <Spieler>` / `/clan accept` | Lädt Spieler ein bzw. nimmt Einladungen an | `clansystem.invite` / `clansystem.join` |
+| `/clan apply <Clan>` / `/clan join <Clan>` | Bewirbt sich bei einem Clan bzw. tritt bei | `clansystem.join` |
+| `/clan kick <Spieler>` | Entfernt ein Mitglied aus dem Clan | `clansystem.kick` |
+| `/clan sethome` / `/clan home` / `/clan delhome` | Verwaltet das Clan-Home | `clansystem.home` |
+| `/clan setwarp <Name>` / `/clan warp <Name>` / `/clan delwarp <Name>` / `/clan warps` | Verwaltet Clan-Warps | `clansystem.warp` |
+| `/clan chest` | Öffnet die virtuelle Clan-Truhe | `clansystem.chest` |
+| `/clan bank [deposit\|withdraw\|info\|transactions\|top\|taxes]` | Verwaltet die Clankasse (Vault) | `clansystem.use` |
+| `/clan deposit <Betrag>` / `/clan withdraw <Betrag>` | Ein- & Auszahlung direkt über Hauptbefehl | `clansystem.use` |
+| `/clan taxes` | Zeigt anstehende Clan-Steuern & Schonfrist | `clansystem.use` |
+| `/clan top [kills\|bank]` | Zeigt Top-Clans nach Kills oder Clankasse | `clansystem.top` |
+| `/clan info [Clan]` / `/clan list` | Zeigt Clan-Infos bzw. Clan-Liste | `clansystem.info` / `clansystem.list` |
+| `/clan chat <Nachricht>` / `/clan ac <Nachricht>` | Schreibt in den Clan- bzw. Allianz-Chat | `clansystem.chat` / `clansystem.ally` |
+| `/clan ally <invite\|accept\|remove> <Clan>` | Verwaltet Clan-Allianzen | `clansystem.ally` |
+| `/clan rank <set\|create\|delete\|rename>` | Verwaltet Clan-Ränge | `clansystem.rank` |
+| `/clan settings` / `/clan suffix <Tag>` | Öffnet Einstellungen bzw. setzt Suffix | `clansystem.settings` |
+| `/clan promote <Spieler>` / `/clan demote <Spieler>` / `/clan transfer <Spieler>` | Befördert/degradiert Mitglieder oder überträgt Leadership | Leader / Rangrecht |
+
+### 🔹 Admin-Befehle (`/clanadmin`)
+*Hauptberechtigung:* `clansystem.admin`  
+`/clanadmin <reload|delete|setleader|chest|kills|info|forcejoin|forceleave|list|settings|bold|home|warp|promote|demote|taxes|bank|help>`
+
+---
+
+## 2. ClearLag (Item-Bereinigung)
+
+*Konfiguration:* `plugins/ZtoneSMP/clearlag/config.yml`
+
+| Befehl | Beschreibung | Berechtigung |
+| :--- | :--- | :--- |
+| `/clearlag clear` | Entfernt sofort alle herumliegenden Items (Folia `RegionScheduler` pro Chunk) | `clearlag.admin` |
+| `/clearlag time` | Zeigt verbleibende Zeit bis zum nächsten Auto-Clear | `clearlag.admin` |
+| `/clearlag reload` | Lädt die ClearLag-Konfiguration neu | `clearlag.admin` |
+
+---
+
+## 3. DeathChest (Todeskisten)
+
+*Konfiguration:* `plugins/ZtoneSMP/deathchest/config.yml`
+
+* Spawnt bei **jedem** Spielertod eine geschützte Doppelkiste mit TextDisplay-Hologramm und Restart-Persistenz (`chests.yml`).
+* **PvP-Tod (rein Vanilla-Erkennung, kein PvPManager):** Für den Killer gesperrt (`killer-lock-seconds`, Standard: 30s).
+* **PvE-/Umwelttod:** Sofort für alle offen.
+
+| Befehl | Beschreibung | Berechtigung |
+| :--- | :--- | :--- |
+| `/deathchest bypass [on\|off] [Spieler]` | Aktiviert/deaktiviert den Killer-Lock-Bypass | `deathchest.bypass` / `deathchest.bypass.other` |
+| `/deathchest world <welt\|here\|*\|list> [on\|off]` | Aktiviert/deaktiviert Deathchests pro Welt | `deathchest.admin` |
+| `/deathchest clear` | Entfernt alle aktiven Todeskisten | `deathchest.admin` |
+| `/deathchest reload` | Lädt die Konfiguration neu | `deathchest.admin` |
+
+---
+
+## 4. DragonEgg (Glow & Container-Sperre)
+
+*Konfiguration:* `plugins/ZtoneSMP/dragonegg/config.yml`
+
+* Gilt für **jedes Vanilla-Drachenei** (`Material.DRAGON_EGG`, inkl. verschachtelt in Shulkerboxen/Bundles).
+* **Permanenter Glow:** Jeder Träger leuchtet permanent für alle Spieler (gekoppelt an `GlowManager` / ProtocolLib).
+* **Container- & Entity-Sperre:** Blockiert das Einlegen in Kisten, Fässer, Endertruhen, Shulkerboxen, Bundles, Hopper, Dropper, Dispenser, Werkbänke (inkl. 2x2 Crafting-Grid), Crafter, Öfen, Clan-Truhen, externe Plugin-Container sowie ItemFrames, ArmorStands, Allays, ChestBoats, Minecarts und Spezialblöcke.
+* **Erlaubt:** Droppen (`Q`), Platzieren als Block sowie automatische Sicherung in der Deathchest beim Tod.
+
+| Befehl | Beschreibung | Berechtigung |
+| :--- | :--- | :--- |
+| `/dragonegg bypass [on\|off] [Spieler]` | Umgeht Glowing & Container-Sperre | `dragonegg.bypass` / `dragonegg.bypass.other` |
+| `/dragonegg reload` | Lädt die Konfiguration neu | `dragonegg.admin` |
+
+---
+
+## 5. PlayRewards (Spielzeit & Streak-Belohnungen)
+
+*Konfiguration:* `plugins/ZtoneSMP/playrewards/config.yml` & `rewards/{daily,playtime,streak}.yml`
+
+| Befehl | Aliase | Beschreibung | Berechtigung |
+| :--- | :--- | :--- | :--- |
+| `/playrewards` | `/pr`, `/playreward` | Öffnet das Belohnungsmenü | `playrewards.use` |
+| `/playrewards reload` | - | Lädt alle Belohnungs-Configs neu | `playrewards.admin` |
+| `/playrewards sync [Spieler]` | - | Synchronisiert Spielzeit über PlaceholderAPI | `playrewards.admin` |
+| `/playrewards setplaytime <Spieler> <Zeit>` | - | Setzt Spielzeit manuell (`1000s`, `5h`, `3d`) | `playrewards.admin` |
+| `/playrewards resetstreak <Spieler>` | - | Setzt Login-Streak zurück | `playrewards.admin` |
+
+---
+
+## 6. StoneSit (Sitzen, Hinlegen, Spin & Spielerstapeln)
+
+*Konfiguration:* `plugins/ZtoneSMP/stonesit/config.yml`
+
+| Befehl | Aliase | Beschreibung | Berechtigung |
+| :--- | :--- | :--- | :--- |
+| `/sit` | `/gsit`, `/stonesit` | Setzt dich auf den aktuellen Block | `stonesit.sit` |
+| `/lay` | `/glay`, `/layback`, `/glayback` | Legt dich hin (zählt als Schlafen ohne Respawn-Punkt) | `stonesit.lay` |
+| `/legsup` | `/glegsup` | Legt dich mit hochgestreckten Beinen hin | `stonesit.legsup` |
+| `/spin` | `/gspin`, `/stonespin` | Startet 360°-Spin-Animation | `stonesit.spin` |
+| `/stonesitreload` | `/gsitreload`, `/gsitrl`, `/stonesitrl` | Lädt die StoneSit-Konfiguration neu | `stonesit.reload` |
+
+---
+
+## 7. Hauptverwaltung, Auto-Backups & Konfiguration
+
+| Befehl | Beschreibung | Berechtigung |
+| :--- | :--- | :--- |
+| `/ztonesmp reload` | Lädt alle aktiven Module & Konfigurationen neu | `ztonesmp.admin` |
+| `/ztonesmp backup` | Erstellt sofort ein asynchrones Datenbank-Backup | `ztonesmp.admin` |
+
+* **Automatisches Backup-System (`DatabaseBackupManager`):** Erstellt im konfigurierten Intervall (Standard: alle 5 Minuten via Folia `AsyncScheduler`) **sowie immer beim Stoppen/Restarten des Servers** (`onDisable()`) atomare Backups von `clans.db` und `playrewards/playrewards.db` in `plugins/ZtoneSMP/backups/`.
+
+---
+
+## 8. PlaceholderAPI Gesamtübersicht
+
+* **Clansystem:** `%clansystem_...%` & `%ztonesmp_...%`
+* **ClearLag:** `%clearlag_countdown%`, `%clearlag_countdown_digital%`, `%clearlag_countdown_smallcaps%`
+* **PlayRewards:** `%playrewards_...%`
+* **StoneSit:** `%stonesit_...%` & `%gsit_...%`
+
+---
+
+## 9. Kompilierung & Entwicklung
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
+.\gradlew.bat build --no-daemon
+```
+Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.1.0.jar`.
+
+---
+
+## 10. Changelog v1.1.0
+
+### 🚀 Neue Architektur & Folia-26.2-Migration
+* **Umbenennung & Modularisierung:** `ClansystemSMP` vollständig zu **ZtoneSMP** (`de.Z7534.ztonesmp`) umgebaut – mit globaler `config.yml`, Modul-Schaltern, `/ztonesmp <reload|backup>` und `ModuleCommandFilterListener`.
+* **5 neue Module aus Ztone auf Folia 26.2 portiert:** `ClearLag`, `Deathchest` (ohne PvPManager), `DragonEgg` (Vanilla-Ei, Glow + vollständige Container-/Bundle-/Entity-Sperre), `PlayRewards` (mit optionalem Floodgate-Hook) und `StoneSit` (ohne Claims, mit optionalem WorldGuard-Hook).
+* **Automatische & Shutdown-Backups:** Periodische SQLite-Backups per `AsyncScheduler` plus verpflichtendes Shutdown-/Restart-Backup in `plugins/ZtoneSMP/backups/`.
+
+### 🧹 Cleanup & Vereinheitlichung
+* **Englische Commands (deutsche Nachrichten in SmallCaps):** DE/EN-Command-Doppelungen in allen Modulen auf Englisch vereinheitlicht und doppelte Utility-Klassen (`ConfigUtil`, `SmallCapsUtil`) dedupliziert.

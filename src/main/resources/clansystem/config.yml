@@ -1,0 +1,212 @@
+# ==============================================================================
+#                      ZTONESMP - CLANSYSTEM EINSTELLUNGEN
+# ==============================================================================
+# Alle Funktionen (Farben, Gradient, Durchgestrichen, Glow, Icons, Truhe, Warps)
+# sind direkt ab Clan-Erstellung freigeschaltet!
+# Hinweis: Die Datenbank-Einstellungen befinden sich in plugins/ZtoneSMP/config.yml
+# ==============================================================================
+
+# Clankasse (benötigt Vault + ein Economy-Plugin)
+clankasse:
+  enabled: true
+
+# Clan-Einstellungen & Limits (alle direkt ab Erstellung verfügbar)
+clan:
+  # Namensbeschränkungen
+  name:
+    min-length: 3
+    max-length: 16
+    # Erlaubte Zeichen (Regex)
+    allowed-characters: "^[a-zA-ZÄÜÖäüö0-9_]+$"
+
+  # Maximale Anzahl an Mitgliedern pro Clan
+  max-members: 100
+
+  # Maximale Anzahl an Clan-Warps pro Clan
+  max-warps: 17
+
+  # Maximale Anzahl an Clan-Homes pro Clan
+  max-homes: 1
+
+  # Größe der Clan-Truhe in Reihen (1-6, 6 = 54 Slots / Doppelkiste)
+  chest-rows: 6
+
+  # Standard-Icon für neu erstellte Clans
+  default-icon: "SHIELD"
+
+  # Alle auswählbaren Clan-Icons im Icon-Menü
+  icons:
+    - "SHIELD"
+    - "COAL_BLOCK"
+    - "COPPER_BLOCK"
+    - "IRON_BLOCK"
+    - "GOLD_BLOCK"
+    - "EMERALD_BLOCK"
+    - "AMETHYST_BLOCK"
+    - "DIAMOND_BLOCK"
+    - "NETHERITE_BLOCK"
+    - "TOTEM_OF_UNDYING"
+    - "DIAMOND_SWORD"
+    - "NETHERITE_SWORD"
+    - "GOLDEN_APPLE"
+    - "NETHER_STAR"
+    - "DRAGON_HEAD"
+    - "BEACON"
+    - "END_CRYSTAL"
+    - "TRIDENT"
+
+  # Cooldown in Sekunden nach Verlassen eines Clans, bevor ein neuer erstellt/beigetreten werden kann
+  leave-cooldown: 300
+
+  # Standard-Beitrittsart für neue Clans (OPEN, INVITE, APPLY)
+  default-join-type: "INVITE"
+
+# Suffix/Tag-Einstellungen
+suffix:
+  max-length: 10
+  # HINWEIS: Der Suffix hat keine eigene Farbe/Fett/Kursiv - seine Farbe
+  # ist immer identisch mit der Clan-Farbe (siehe ClanColorGUI in den
+  # Clan-Einstellungen). Auch "Durchgestrichen" wird dort zentral für
+  # Clan-Name UND Suffix gemeinsam eingestellt.
+  allow-magic: false
+  # Verbotene Wörter im Suffix
+  blacklist:
+    - "admin"
+    - "mod"
+    - "owner"
+    - "staff"
+    - "sup"
+    - "Moderator"
+    - "Supporter"
+    - "Developer"
+    - "Dev"
+    - "nigger"
+    - "nigga"
+    - "niggä"
+    - "penis"
+    - "Penis"
+    - "cum"
+    - "adhs"
+    - "ADHS"
+    - "goonergang"
+    - "goons"
+    - "gooner"
+
+# Teleport-Einstellungen
+teleport:
+  # Warmup in Sekunden (0 = deaktiviert)
+  warmup: 3
+  # Cooldown in Sekunden zwischen Teleports
+  cooldown: 60
+  # Teleport bei Bewegung abbrechen?
+  cancel-on-move: true
+  # Teleport bei Schaden abbrechen?
+  cancel-on-damage: true
+
+# PvP & Kill-Counter Einstellungen
+pvp:
+  # Spieler-Kills von Clan-Mitgliedern für den Clan zählen?
+  # (Kills bleiben dauerhaft auf dem Clan, auch bei Leave oder Kick!)
+  count-kills: true
+  # Auch Kills an Spielern ohne Clan zählen?
+  count-clanless-kills: true
+  # Friendly Fire innerhalb des Clans deaktivieren?
+  disable-friendly-fire: true
+  # Friendly Fire mit Allianzen deaktivieren?
+  disable-ally-fire: true
+
+# Broadcast-Einstellungen (Server-weite Nachrichten)
+broadcasts:
+  clan-created: true
+  clan-disbanded: true
+  member-joined: true
+  member-left: true
+
+# Standard-Ränge für neue Clans
+# Hinweis: "Leader" ist bewusst KEIN Rang - der Clan-Ersteller (bzw. der aktuelle
+# Eigentümer nach einer Übertragung) hat IMMER alle Berechtigungen.
+default-ranks:
+  - name: "Co. Owner"
+    priority: 100
+    permissions:
+      - "INVITE"
+      - "KICK"
+      - "PROMOTE"
+      - "DEMOTE"
+      - "SET_HOME"
+      - "DEL_HOME"
+      - "SET_WARP"
+      - "DEL_WARP"
+      - "CHEST_ACCESS"
+      - "CHEST_WITHDRAW"
+      - "ALLY_MANAGE"
+      - "SETTINGS"
+      - "RANK_MANAGE"
+      - "SET_SUFFIX"
+      - "BANK_DEPOSIT"
+      - "BANK_WITHDRAW"
+      - "BANK_VIEW_TRANSACTIONS"
+  - name: "Member"
+    priority: 5
+    permissions:
+      - "CHEST_ACCESS"
+      - "CHEST_WITHDRAW"
+      - "BANK_DEPOSIT"
+      - "BANK_VIEW_TRANSACTIONS"
+
+# Clan-Chest Logging aktivieren?
+chest-logging: true
+
+# ==============================================================================
+#                      CLAN-STEUERN (TAXES)
+# ==============================================================================
+# Formel: Gesamtsteuer = Basissteuer + (Kassenbestand * Multiplikator) + Flat-Steuer
+# ==============================================================================
+taxes:
+  # Steuersystem aktivieren/deaktivieren
+  enabled: true
+  # Intervall in Tagen, wie oft die Steuern abgebucht werden
+  interval-days: 7
+  # Schonfrist in Tagen für neu gegründete Clans (0 = keine Schonfrist)
+  grace-period-days: 14
+  # Fester Basissteuer-Betrag pro Clan
+  base-tax: 500.0
+
+  # Kassenbestand-Staffelung (Brackets)
+  balance-brackets:
+    - min: 0.0
+      max: 50000.0
+      multiplier: 0.00
+      flat-tax: 0.0
+    - min: 50000.0
+      max: 100000.0
+      multiplier: 0.01
+      flat-tax: 0.0
+    - min: 100000.0
+      max: 500000.0
+      multiplier: 0.02
+      flat-tax: 0.0
+    - min: 500000.0
+      max: 1000000.0
+      multiplier: 0.03
+      flat-tax: 0.0
+    - min: 1000000.0
+      max: 5000000.0
+      multiplier: 0.05
+      flat-tax: 0.0
+    - min: 5000000.0
+      max: 20000000.0
+      multiplier: 0.08
+      flat-tax: 0.0
+    - min: 20000000.0
+      max: 50000000.0
+      multiplier: 0.08
+      flat-tax: 0.0
+    - min: 50000000.0
+      max: 100000000.0
+      multiplier: 0.1
+      flat-tax: 0.0
+    - min: 100000000.0
+      max: -1.0
+      multiplier: 0.15
+      flat-tax: 0.0

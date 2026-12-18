@@ -1,0 +1,63 @@
+# ==============================================================================
+#                      ZTONE - DEATHCHEST CONFIGURATION
+# ==============================================================================
+
+# Dauer in Sekunden, wie lange die Kiste nach einem PvP-Tod ausschliesslich fuer den Killer gesperrt ist.
+killer-lock-seconds: 30
+
+# Gesamtdauer in Sekunden bis zum automatischen Despawnen der Kiste (Standard: 300s = 5 Minuten).
+total-despawn-seconds: 300
+
+# Speichern aktiver Todesdoppelkisten gegen Datenverlust bei Server-Reloads und -Restarts.
+persistence: true
+
+# Welten / Dimensionen, in denen Todeskisten deaktiviert sind (dort gilt Vanilla-Verhalten).
+# Unterstuetzt Standard-Dimensionen (world, world_nether, world_the_end bzw. minecraft:overworld,
+# minecraft:the_nether, minecraft:the_end) sowie alle Multiverse-Core Welten nach Weltnamen.
+disabled-worlds: []
+
+# Einstellungen fuer das schwebende native Paper TextDisplay Hologramm
+hologram:
+  # Zeile 1: Kopfzeile mit Opfer-Name und edlem Farbverlauf
+  line-1: "<gradient:#FF0844:#FFB199><bold>☠ TODESBEUTE</bold></gradient> <dark_gray>•</dark_gray> <gradient:#FFAA00:#FFD700><bold>{victim}</bold></gradient> <gradient:#FF0844:#FFB199><bold>☠</bold></gradient>"
+
+  # Zeile 2: Gesperrt fuer Killer mit Status-Badge
+  line-2-locked: "<gradient:#FF416C:#FF4B2B><bold>🔒 GESPERRT</bold></gradient> <dark_gray>»</dark_gray> <yellow><bold>{killer}</bold></yellow> <dark_gray>(</dark_gray><gold><bold>{seconds}s</bold></gold><dark_gray>)</dark_gray>"
+
+  # Zeile 2: Freigegeben mit gruenem/cyan Status-Badge
+  line-2-unlocked: "<gradient:#00B4DB:#0083B0><bold>🔓 FREIGEGEBEN</bold></gradient> <dark_gray>»</dark_gray> <gradient:#56AB2F:#A8E063>Jeder darf plündern!</gradient>"
+
+  # Zeile 3: Verbleibende Despawn-Zeit mit Sanduhr-Icon
+  line-3: "<gold>⏳</gold> <gray>Despawn in</gray> <dark_gray>»</dark_gray> <gradient:#F7971E:#FFD200><bold>{minutes}m {seconds}s</bold></gradient>"
+
+# Nachrichten
+messages:
+  prefix: "<gradient:#FF5555:#FFAA00><bold>DEATHCHEST</bold></gradient> <dark_gray>»</dark_gray>"
+  locked-for-killer: "<prefix> <red>Diese Todeskiste ist noch für <yellow>{killer}</yellow> gesperrt! (<gold>{seconds}s</gold>)</red>"
+  take-only: "<prefix> <red>Du kannst keine Items in die Todeskiste hineinlegen!</red>"
+  chest-created: "<prefix> <gray>Deine Todeskiste wurde bei <yellow>{x}, {y}, {z}</yellow> gesichert.</gray>"
+  chest-despawned: "<prefix> <gray>Deine Todeskiste ist abgelaufen und verfallen.</gray>"
+  all-chests-cleared: "<prefix> <green>Es wurden <yellow>{count}</yellow> aktive Todeskisten entfernt.</green>"
+  reload-success: "<prefix> <green>Konfiguration wurde neu geladen.</green>"
+  item-looted: "<prefix> <yellow>{player}</yellow> hat <gold>{amount}x {item}</gold> aus deiner Todeskiste genommen!"
+  no-permission: "<prefix> <red>Dazu hast du keine Berechtigung!</red>"
+  player-not-found: "<prefix> <red>Spieler <yellow>{player}</yellow> ist nicht online.</red>"
+  usage: "<prefix> <gray>Verwendung: <yellow>/deathchest <bypass|world|clear|reload></yellow></gray>"
+  # Bypass fuer die Killer-Sperre (/deathchest bypass [on|off] [spieler])
+  bypass-usage: "<prefix> <gray>Verwendung: <yellow>/deathchest bypass [on|off] [spieler]</yellow></gray>"
+  bypass-enabled: "<prefix> <green>DeathChest-Bypass aktiviert. Du kannst gesperrte Todeskisten öffnen und plündern.</green>"
+  bypass-disabled: "<prefix> <red>DeathChest-Bypass deaktiviert.</red>"
+  bypass-enabled-other: "<prefix> <green>DeathChest-Bypass für <yellow>{player}</yellow> aktiviert.</green>"
+  bypass-disabled-other: "<prefix> <red>DeathChest-Bypass für <yellow>{player}</yellow> deaktiviert.</red>"
+  bypass-auto-join: "<prefix> <gray>Dein DeathChest-Bypass wurde beim Beitritt automatisch <green>aktiviert</green>.</gray>"
+  bypass-opened-locked: "<prefix> <gold>Bypass:</gold> <gray>Du öffnest die gesperrte Todeskiste von <yellow>{victim}</yellow> (Killer: <yellow>{killer}</yellow>).</gray>"
+  # Welt- / Dimensionsverwaltung (/deathchest world <welt|dimension|here|*|list> [on|off])
+  world-usage: "<prefix> <gray>Verwendung: <yellow>/deathchest world <welt|dimension|here|*|list> [on|off]</yellow></gray>"
+  world-enabled: "<prefix> <green>Todeskisten wurden in der Welt <yellow>{world}</yellow> <bold>aktiviert</bold>.</green>"
+  world-disabled: "<prefix> <red>Todeskisten wurden in der Welt <yellow>{world}</yellow> <bold>deaktiviert</bold></red> <gray>(Vanilla-Verhalten aktiv).</gray>"
+  world-all-enabled: "<prefix> <green>Todeskisten wurden in <yellow>allen Welten</yellow> <bold>aktiviert</bold>.</green>"
+  world-all-disabled: "<prefix> <red>Todeskisten wurden in <yellow>allen Welten</yellow> <bold>deaktiviert</bold></red> <gray>(Vanilla-Verhalten aktiv).</gray>"
+  world-not-found: "<prefix> <red>Welt/Dimension <yellow>{world}</yellow> wurde nicht gefunden.</red>"
+  world-list-header: "<prefix> <gray>DeathChest-Status pro Welt:</gray>"
+  world-list-entry-enabled: "<dark_gray> •</dark_gray> <yellow>{world}</yellow> <dark_gray>»</dark_gray> <green><bold>AN</bold></green>"
+  world-list-entry-disabled: "<dark_gray> •</dark_gray> <yellow>{world}</yellow> <dark_gray>»</dark_gray> <red><bold>AUS</bold></red> <gray>(Vanilla)</gray>"

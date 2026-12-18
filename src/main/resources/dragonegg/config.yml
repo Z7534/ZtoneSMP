@@ -1,0 +1,24 @@
+# ==============================================================================
+#                      ZTONESMP - DRAGONEGG CONFIGURATION
+# ==============================================================================
+# Gilt für jedes Vanilla-Drachenei (Material.DRAGON_EGG).
+# Spieler, die das Drachenei tragen, leuchten permanent (für alle sichtbar)
+# und können das Ei in keinen Container, kein Bundle, keine Shulkerbox,
+# keinen ItemFrame, ArmorStand oder Allay legen.
+# Droppen und Platzieren als Block sind erlaubt. Beim Tod landet das Ei
+# normal in der Deathchest.
+
+messages:
+  prefix: "<gradient:#DDA0DD:#BA55D3><bold>DRAGONEGG</bold></gradient> <dark_gray>»</dark_gray>"
+  no-permission: "<prefix> <red>Dazu hast du keine Berechtigung!</red>"
+  reloaded: "<prefix> <green>Konfiguration wurde neu geladen.</green>"
+  player-not-found: "<prefix> <red>Spieler <yellow>{player}</yellow> ist nicht online.</red>"
+  egg-obtained: "<prefix> <light_purple>Du trägst das Drachenei! Du leuchtest nun permanent für alle Spieler.</light_purple>"
+  egg-lost: "<prefix> <gray>Du trägst das Drachenei nicht mehr. Dein Leuchten wurde zurückgesetzt.</gray>"
+  cannot-store: "<prefix> <red>Du kannst das Drachenei in keinen Container, kein Bundle und keinen Rahmen legen!</red>"
+  bypass-usage: "<prefix> <gray>Verwendung: <yellow>/dragonegg bypass [on|off] [spieler]</yellow></gray>"
+  bypass-enabled: "<prefix> <green>DragonEgg-Bypass aktiviert (kein Glowing, Container-Sperre deaktiviert).</green>"
+  bypass-disabled: "<prefix> <red>DragonEgg-Bypass deaktiviert.</red>"
+  bypass-enabled-other: "<prefix> <green>DragonEgg-Bypass für <yellow>{player}</yellow> aktiviert.</green>"
+  bypass-disabled-other: "<prefix> <red>DragonEgg-Bypass für <yellow>{player}</yellow> deaktiviert.</red>"
+  bypass-auto-join: "<prefix> <gray>Dein DragonEgg-Bypass wurde beim Beitritt automatisch <green>aktiviert</green>.</gray>"
