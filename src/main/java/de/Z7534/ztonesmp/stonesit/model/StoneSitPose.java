@@ -400,15 +400,18 @@ public final class StoneSitPose {
         double height = seatLocation.getY() + SitManager.BASE_OFFSET;
         float scale = (float) LIVING_GET_SCALE.invoke(serverPlayer);
         double offset;
+        float yaw;
         float pitch;
         if (poseType == PoseType.SPIN) {
             offset = height + (0.85d * scale);
+            yaw = seatLocation.getYaw();
             pitch = -90.0f;
         } else {
             offset = height + (0.1125d * scale);
+            yaw = 0f;
             pitch = 0f;
         }
-        ENTITY_ABS_SNAP_TO.invoke(playerNpc, seatLocation.getX(), offset, seatLocation.getZ(), seatLocation.getYaw(), pitch);
+        ENTITY_ABS_SNAP_TO.invoke(playerNpc, seatLocation.getX(), offset, seatLocation.getZ(), yaw, pitch);
 
         this.direction = getCardinalDirection(seatLocation.getYaw());
 
@@ -538,6 +541,9 @@ public final class StoneSitPose {
             }
             packets.add(metaNpcPacket);
             packets.add(attributeNpcPacket);
+            if (poseType != PoseType.SPIN) {
+                packets.add(PKT_ROTATE_HEAD_CTOR.newInstance(playerNpc, (byte) 0));
+            }
 
             this.bundle = PKT_BUNDLE_CTOR.newInstance(packets);
 
@@ -685,7 +691,8 @@ public final class StoneSitPose {
     private Set<Player> getNearbyPlayers() {
         Set<Player> result = new HashSet<>();
         Location seatLoc = seat.getLocation();
-        for (Player p : seatPlayer.getWorld().getPlayers()) {
+        double range = Math.sqrt(renderRangeSquared);
+        for (Player p : seatLoc.getNearbyPlayers(range)) {
             if (p.canSee(seatPlayer) && seatLoc.distanceSquared(p.getLocation()) <= renderRangeSquared) {
                 result.add(p);
             }
@@ -694,29 +701,16 @@ public final class StoneSitPose {
     }
 
     private void updateDirection() throws Exception {
+        if (poseType != PoseType.SPIN) {
+            return;
+        }
         float playerYaw = seatPlayer.getLocation().getYaw();
         if (directionCache == playerYaw) {
             return;
         }
         directionCache = playerYaw;
 
-        if (poseType == PoseType.SPIN) {
-            byte fixedRotation = getFixedRotation(playerYaw);
-            Object rotateHeadPacket = PKT_ROTATE_HEAD_CTOR.newInstance(playerNpc, fixedRotation);
-            for (Player viewer : nearbyPlayers) {
-                sendPacket(viewer, rotateHeadPacket);
-            }
-            return;
-        }
-
-        if (direction == BlockFace.WEST) playerYaw -= 90f;
-        if (direction == BlockFace.EAST) playerYaw += 90f;
-        if (direction == BlockFace.NORTH) playerYaw -= 180f;
-
-        playerYaw = (playerYaw < 0f ? 360f + playerYaw : playerYaw) % 360f;
-        float clampedYaw = playerYaw >= 315f ? playerYaw - 360f : playerYaw <= 45f ? playerYaw : playerYaw >= 180f ? -45f : 45f;
-        byte fixedRotation = getFixedRotation(clampedYaw);
-
+        byte fixedRotation = getFixedRotation(playerYaw);
         Object rotateHeadPacket = PKT_ROTATE_HEAD_CTOR.newInstance(playerNpc, fixedRotation);
         for (Player viewer : nearbyPlayers) {
             sendPacket(viewer, rotateHeadPacket);

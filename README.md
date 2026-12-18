@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.1.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.1.2).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -17,6 +17,8 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 9. [PlaceholderAPI Gesamtübersicht](#8-placeholderapi-gesamtübersicht)
 10. [Kompilierung & Entwicklung](#9-kompilierung--entwicklung)
 11. [Changelog v1.1.0](#10-changelog-v110)
+12. [Changelog v1.1.1](#11-changelog-v111)
+13. [Changelog v1.1.2](#12-changelog-v112)
 
 ---
 
@@ -166,7 +168,7 @@ Alle 6 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.1.0.jar`.
+Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.1.2.jar`.
 
 ---
 
@@ -179,3 +181,22 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.1.0.jar`.
 
 ### 🧹 Cleanup & Vereinheitlichung
 * **Englische Commands (deutsche Nachrichten in SmallCaps):** DE/EN-Command-Doppelungen in allen Modulen auf Englisch vereinheitlicht und doppelte Utility-Klassen (`ConfigUtil`, `SmallCapsUtil`) dedupliziert.
+
+---
+
+## 11. Changelog v1.1.1
+
+### ⚡ Folia-26.2-Optimierungen & Clan-Suffix-Schutz
+* **Versionierung:** Plugin auf Version `1.1.1` angehoben.
+* **Asynchrones Deathchest-Speichern (`DeathChestManager`):** Das Schreiben von `deathchest/chests.yml` beim Schließen einer Todeskiste erfolgt im laufenden Betrieb nun asynchron über Folias `AsyncScheduler` (mit Snapshot auf dem Region-Thread und synchronem Fallback bei `onDisable()`).
+* **Region-lokale Pose-Viewer (`StoneSitPose.getNearbyPlayers`):** Nutzt nun region-lokales `seatLoc.getNearbyPlayers(range)` statt `world.getPlayers()` für volle Folia-Sicherheit.
+* **Farbcode-Sperre im Clan-Suffix (`/clan suffix` & `ClanSuffixGUI`):** Eingaben mit `&`-, `§`- oder `<...>`-Formatierungscodes werden ab sofort direkt blockiert (mit deutscher SmallCaps-Fehlermeldung).
+
+---
+
+## 12. Changelog v1.1.2
+
+### 🛏️ StoneSit (`/lay`) Bugfix
+* **Versionierung:** Plugin auf Version `1.1.2` (`+0.0.1` Patch) angehoben.
+* **StoneSit `/lay`-Kopf-Fix (`StoneSitPose.java`):**
+  * Fehlerhafte Kopfrotation in `updateDirection()` für Liegeposen (`LAY`, `LEGS_UP`) entfernt und NPC-Rotation beim Spawn auf `yaw = 0f, pitch = 0f` sowie `ClientboundRotateHeadPacket(0)` fixiert – der Kopf schaut beim Liegen nun immer sauber gerade nach oben ohne wegzubuggen.

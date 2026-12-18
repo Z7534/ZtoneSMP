@@ -3603,9 +3603,14 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
         String suffix = suffixBuilder.toString();
 
+        if (suffix.contains("&") || suffix.contains("§") || suffix.matches(".*<[^>]+>.*")
+                || !de.Z7534.ztonesmp.clansystem.utils.ColorUtils.stripColors(suffix).equals(suffix)) {
+            player.sendMessage(de.Z7534.ztonesmp.util.Text.line(plugin.getMessageManager().getPrefix()
+                    + " <red>Farb- oder Formatierungscodes (&, §, <...>) sind im Suffix nicht erlaubt!</red>"));
+            return;
+        }
 
-
-        String stripped = de.Z7534.ztonesmp.clansystem.utils.ColorUtils.stripColors(suffix);
+        String stripped = suffix;
 
         if (stripped.length() > plugin.getConfigManager().getSuffixMaxLength()) {
 

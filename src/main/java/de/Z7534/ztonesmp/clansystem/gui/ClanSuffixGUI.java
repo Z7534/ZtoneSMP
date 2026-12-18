@@ -78,7 +78,14 @@ public class ClanSuffixGUI extends AbstractGUI {
                 .build(), () -> plugin.getChatInputManager().request(player,
                 "Bitte gib den gewünschten Suffix-Text im Chat ein (ohne Farbcodes):",
                 input -> {
-                    String stripped = ColorUtils.stripColors(input);
+                    if (input.contains("&") || input.contains("§") || input.matches(".*<[^>]+>.*")
+                            || !ColorUtils.stripColors(input).equals(input)) {
+                        player.sendMessage(de.Z7534.ztonesmp.util.Text.line(plugin.getMessageManager().getPrefix()
+                                + " <red>Farb- oder Formatierungscodes (&, §, <...>) sind im Suffix nicht erlaubt!</red>"));
+                        new ClanSuffixGUI(plugin, player, clan, adminView).open();
+                        return;
+                    }
+                    String stripped = input;
 
                     if (stripped.length() > plugin.getConfigManager().getSuffixMaxLength()) {
                         plugin.getMessageManager().send(player, "suffix.too-long",

@@ -55,6 +55,7 @@ public class DeathChestManager {
     private final Map<UUID, DeathChestData> chestsById = new ConcurrentHashMap<>();
     private final Map<BlockPos, DeathChestData> chestsByPos = new ConcurrentHashMap<>();
     private final Set<UUID> closingPlayers = ConcurrentHashMap.newKeySet();
+    private final Object fileSaveLock = new Object();
 
     private ScheduledTask updateTask;
 
@@ -689,11 +690,19 @@ public class DeathChestManager {
         }
 
         File folder = new File(plugin.getDataFolder(), "deathchest");
-        if (!folder.exists()) folder.mkdirs();
         File file = new File(folder, "chests.yml");
 
         if (chestsById.isEmpty()) {
-            if (file.exists()) file.delete();
+            Runnable deleteAction = () -> {
+                synchronized (fileSaveLock) {
+                    if (file.exists()) file.delete();
+                }
+            };
+            if (!closeViewers && plugin.isEnabled()) {
+                Bukkit.getAsyncScheduler().runNow(plugin, t -> deleteAction.run());
+            } else {
+                deleteAction.run();
+            }
             return;
         }
 
@@ -739,17 +748,28 @@ public class DeathChestManager {
             List<ItemStack> nonAir = new ArrayList<>();
             for (ItemStack it : inv.getContents()) {
                 if (it != null && !it.getType().isAir()) {
-                    nonAir.add(it);
+                    nonAir.add(it.clone());
                 }
             }
             yaml.set(path + "items", nonAir);
             index++;
         }
 
-        try {
-            yaml.save(file);
-        } catch (IOException e) {
-            plugin.getLogger().warning("Konnte Deathchests nicht speichern: " + e.getMessage());
+        Runnable writeAction = () -> {
+            synchronized (fileSaveLock) {
+                if (!folder.exists()) folder.mkdirs();
+                try {
+                    yaml.save(file);
+                } catch (IOException e) {
+                    plugin.getLogger().warning("Konnte Deathchests nicht speichern: " + e.getMessage());
+                }
+            }
+        };
+
+        if (!closeViewers && plugin.isEnabled()) {
+            Bukkit.getAsyncScheduler().runNow(plugin, t -> writeAction.run());
+        } else {
+            writeAction.run();
         }
     }
 
