@@ -26,6 +26,12 @@ public class RewardClaimService {
         this.plugin = plugin;
     }
 
+    public void clearCooldown(UUID uuid) {
+        if (uuid != null) {
+            lastClickTime.remove(uuid);
+        }
+    }
+
     public boolean checkCooldown(Player player) {
         long now = System.currentTimeMillis();
         long cooldownMs = plugin.getConfig().getLong("gui.click_cooldown_ms", 500);

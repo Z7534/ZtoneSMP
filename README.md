@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.3.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.3.1).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -21,6 +21,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 13. [Changelog v1.1.2](#12-changelog-v112)
 14. [Changelog v1.2.0](#13-changelog-v120)
 15. [Changelog v1.3.0](#14-changelog-v130)
+16. [Changelog v1.3.1](#15-changelog-v131)
 
 ---
 
@@ -170,7 +171,7 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.0.jar`.
+Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.1.jar`.
 
 ---
 
@@ -220,3 +221,12 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.0.jar`.
 * **Neuer Diagnose-Befehl (`/ztonesmp status`):** Zeigt Admins aktive/inaktive Module, Datenbank-Typ & HikariCP-Pool-Auslastung, letztes Backup sowie erkannte Hooks.
 * **Automatischer GitHub-Update-Checker (Folia-nativ):** Prüft beim Start über `AsyncScheduler` auf neue Releases (`Z7534/ZtoneSMP`) und benachrichtigt Admins (`ztonesmp.admin`) über `EntityScheduler`.
 * **Automatisierte JUnit-5-Tests (`CoreLogicTest`):** Laufen automatisch bei jedem Build.
+
+---
+
+## 15. Changelog v1.3.1
+
+### 🧹 Memory-Leak- & Shutdown-Fixes
+* **Versionierung:** Plugin auf Version `1.3.1` (`+0.0.1` Patch) angehoben.
+* **PlayRewards & DeathChest:** Quit-Eviction für `cachedPlayerData`, `cachedPlaytimeSeconds` & `lastClickTime`; `activeChestSnapshots`-Leak bei abgelaufener Todeskiste behoben.
+* **Shutdown & Hygiene:** `ClanPlaceholders` werden bei `onDisable()` sauber `unregister()`-t, `AbstractGUI.openGuis` & `instance` werden aufgeräumt, `GlowManager` evictet stale Offline-Referenzen, und `HttpClient` in `GitHubUpdateChecker` nutzt `try-with-resources`.

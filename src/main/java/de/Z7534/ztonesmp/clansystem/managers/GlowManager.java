@@ -96,8 +96,11 @@ public class GlowManager {
 
     public Player getPlayerByEntityId(int entityId) {
         Player player = entityIdToPlayer.get(entityId);
-        if (player != null && player.isOnline() && player.getEntityId() == entityId) {
-            return player;
+        if (player != null) {
+            if (player.isOnline() && player.getEntityId() == entityId) {
+                return player;
+            }
+            entityIdToPlayer.remove(entityId, player);
         }
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (p.getEntityId() == entityId) {

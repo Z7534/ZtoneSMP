@@ -319,6 +319,7 @@ public class DeathChestListener implements Listener {
 
         final UUID closingPlayerUuid = event.getPlayer().getUniqueId();
         if (deathChestManager.isPlayerClosing(closingPlayerUuid)) {
+            activeChestSnapshots.remove(chest.getId());
             return;
         }
 

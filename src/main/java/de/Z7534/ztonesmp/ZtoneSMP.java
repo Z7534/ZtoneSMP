@@ -47,6 +47,7 @@ public final class ZtoneSMP extends JavaPlugin {
     private PlayReward playReward;
 
     private ModuleCommandFilterListener moduleCommandFilterListener;
+    private final java.util.List<ClanPlaceholders> registeredPlaceholders = new java.util.ArrayList<>();
 
     @Override
     public void onLoad() {
@@ -143,9 +144,13 @@ public final class ZtoneSMP extends JavaPlugin {
 
                     if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
                         try {
-                            new ClanPlaceholders(this, "clansystem").register();
+                            ClanPlaceholders p1 = new ClanPlaceholders(this, "clansystem");
+                            p1.register();
+                            registeredPlaceholders.add(p1);
                             try {
-                                new ClanPlaceholders(this, "ztonesmp").register();
+                                ClanPlaceholders p2 = new ClanPlaceholders(this, "ztonesmp");
+                                p2.register();
+                                registeredPlaceholders.add(p2);
                             } catch (Throwable ignored) {
                             }
                             getLogger().info("PlaceholderAPI gefunden - Clan-Platzhalter registriert!");
@@ -295,6 +300,15 @@ public final class ZtoneSMP extends JavaPlugin {
             }
         }
 
+        for (ClanPlaceholders ph : registeredPlaceholders) {
+            try {
+                ph.unregister();
+            } catch (Throwable ignored) {
+            }
+        }
+        registeredPlaceholders.clear();
+        de.Z7534.ztonesmp.clansystem.gui.AbstractGUI.clearAll();
+
         try {
             Bukkit.getAsyncScheduler().cancelTasks(this);
         } catch (Throwable ignored) {
@@ -312,6 +326,7 @@ public final class ZtoneSMP extends JavaPlugin {
             }
         }
 
+        instance = null;
         getLogger().info("ZtoneSMP deaktiviert!");
     }
 

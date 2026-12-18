@@ -27,6 +27,12 @@ public class PlaytimeService {
         this.plugin = plugin;
     }
 
+    public void clearCache(UUID uuid) {
+        if (uuid != null) {
+            cachedPlaytimeSeconds.remove(uuid);
+        }
+    }
+
     public CompletableFuture<Long> getActivePlaytimeSeconds(UUID uuid) {
         return CompletableFuture.supplyAsync(() -> {
             String placeholder = plugin.getConfig().getString("playtime_tracking.total_playtime.placeholder",

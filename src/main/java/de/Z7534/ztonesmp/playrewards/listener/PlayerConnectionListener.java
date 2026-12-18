@@ -41,7 +41,15 @@ public class PlayerConnectionListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
-        PlayerData data = plugin.getDatabaseManager().getCachedData(player.getUniqueId());
+        java.util.UUID uuid = player.getUniqueId();
+        PlayerData data = plugin.getDatabaseManager().getCachedData(uuid);
+
+        if (plugin.getPlaytimeService() != null) {
+            plugin.getPlaytimeService().clearCache(uuid);
+        }
+        if (plugin.getRewardClaimService() != null) {
+            plugin.getRewardClaimService().clearCooldown(uuid);
+        }
 
         if (data != null) {
             long sessionSec = (System.currentTimeMillis() - data.getSessionStartTime()) / 1000L;
@@ -49,7 +57,11 @@ public class PlayerConnectionListener implements Listener {
             data.addLocalPlaytimeSeconds(activeSec);
             data.addDailyPlaytimeSeconds(activeSec);
 
-            plugin.getDatabaseManager().savePlayerDataAsync(data);
+            plugin.getDatabaseManager().savePlayerDataAsync(data).whenComplete((v, err) -> {
+                if (Bukkit.getPlayer(uuid) == null) {
+                    plugin.getDatabaseManager().uncacheData(uuid);
+                }
+            });
         }
     }
 

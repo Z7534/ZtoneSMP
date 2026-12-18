@@ -28,6 +28,10 @@ public abstract class AbstractGUI implements InventoryHolder {
 
     private static final Map<UUID, AbstractGUI> openGuis = new ConcurrentHashMap<>();
 
+    public static void clearAll() {
+        openGuis.clear();
+    }
+
     public AbstractGUI(ZtoneSMP plugin, Player player, String title, int size) {
         this.plugin = plugin;
         this.player = player;
