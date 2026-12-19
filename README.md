@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.3.1).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.3.2).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -171,7 +171,7 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-25.0.3"
 .\gradlew.bat build --no-daemon
 ```
-Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.1.jar`.
+Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
 
 ---
 
@@ -230,3 +230,10 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.1.jar`.
 * **Versionierung:** Plugin auf Version `1.3.1` (`+0.0.1` Patch) angehoben.
 * **PlayRewards & DeathChest:** Quit-Eviction für `cachedPlayerData`, `cachedPlaytimeSeconds` & `lastClickTime`; `activeChestSnapshots`-Leak bei abgelaufener Todeskiste behoben.
 * **Shutdown & Hygiene:** `ClanPlaceholders` werden bei `onDisable()` sauber `unregister()`-t, `AbstractGUI.openGuis` & `instance` werden aufgeräumt, `GlowManager` evictet stale Offline-Referenzen, und `HttpClient` in `GitHubUpdateChecker` nutzt `try-with-resources`.
+
+---
+
+## Changelog v1.3.2
+
+* **Versionierung:** Patch-Update auf $(System.Collections.Hashtable.T).
+* **Build-Fix: Die Version in der plugin.yml wurde nicht neu erzeugt, daher zeigte /pl eine alte Version. processResources registriert Version und Beschreibung nun als Task-Inputs.**
