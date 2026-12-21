@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.3.2).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.4.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -32,7 +32,7 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 * **Clansystem:** Clans, Ränge, Allianzen, Homes, Warps, Clan-Truhe, Clan-Kills, Clankasse/Bank (Vault), automatisches Steuersystem & ProtocolLib-Team-Glow (alle Features ab Erstellung freigeschaltet).
 * **ClearLag:** Folia-konforme Boden-Item-Bereinigung (pro geladenem Chunk per `RegionScheduler`), Countdown-Warnungen und PlaceholderAPI-Support.
 * **DeathChest:** Todesdoppelkisten bei **jedem** Spielertod (ohne PvPManager) – bei PvP-Kill mit zeitlichem Killer-Schutz, bei PvE-Tod sofort für alle offen, inkl. TextDisplay-Hologramm, Restart-Persistenz und Welt-Steuerung.
-* **DragonEgg:** Gilt für **jedes Vanilla-Drachenei** (`Material.DRAGON_EGG`) – permanenter Glow (für alle Spieler sichtbar, gekoppelt mit Clan-Glow) und strikte Container-/Bundle-/Shulkerbox-/Hopper-/Entity-Sperre (Droppen, Platzieren als Block & Landen in der Deathchest erlaubt).
+* **DragonEgg:** Gilt für **jedes Vanilla-Drachenei** (`Material.DRAGON_EGG`) – permanenter Glow (für alle Spieler sichtbar, gekoppelt mit Clan-Glow), strikte Container-/Bundle-/Shulkerbox-/Hopper-/Entity-Sperre (Droppen, Platzieren & Deathchest erlaubt) sowie wöchentliche `/dragonquest`-Quest mit 7-Tage-Offline-/Ablauf-Einzug in den Admin-Vault (`/dragonegg vault`).
 * **PlayRewards:** Tägliche Belohnungen, Spielzeit-Belohnungen und Login-Streaks mit GUIs, AFK-Erkennung und optionalem Floodgate-Hook.
 * **StoneSit:** *Wurde ab Version 1.2.0 als eigenständiges Folia-26.2-Plugin (`StonesitSMP`) ausgelagert.*
 
@@ -112,7 +112,9 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 
 | Befehl | Beschreibung | Berechtigung |
 | :--- | :--- | :--- |
-| `/dragonegg bypass [on\|off] [Spieler]` | Umgeht Glowing & Container-Sperre | `dragonegg.bypass` / `dragonegg.bypass.other` |
+| `/dragonquest` (`/dq`, `/eggquest`) | Öffnet das 3×9-Quest-GUI für die wöchentliche Drachenei-Quest | – |
+| `/dragonegg vault` | Öffnet den Admin-Vault mit eingezogenen Dracheneiern (exakter Original-ItemStack) | OP / `*` / `dragonegg.admin` |
+| `/dragonegg bypass [on\|off] [Spieler]` | Umgeht Glowing, Container-Sperre & Quest-Timer | `dragonegg.bypass` / `dragonegg.bypass.other` |
 | `/dragonegg reload` | Lädt die Konfiguration neu | `dragonegg.admin` |
 
 ---
@@ -237,3 +239,20 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
 
 * **Versionierung:** Patch-Update auf $(System.Collections.Hashtable.T).
 * **Build-Fix: Die Version in der plugin.yml wurde nicht neu erzeugt, daher zeigte /pl eine alte Version. processResources registriert Version und Beschreibung nun als Task-Inputs.**
+
+---
+
+## Changelog v1.4.0
+
+### 🥚 DragonEgg Wöchentliche Quest & Admin-Vault (Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.4.0` (`+0.1.0` Minor) angehoben.
+* **Wöchentliche Quest (`/dragonquest`, Aliase: `/dq`, `/eggquest`):**
+  * 100 % Folia-26.2-nativ (`GlobalRegionScheduler`, `EntityScheduler`, `AsyncScheduler`).
+  * Zählt nur solange das Drachenei im Inventar liegt (Standard: 8h Spielzeit, 1.500 Blöcke, 150 Mobs in 7 Tagen; konfigurierbar in `dragonegg/config.yml`).
+  * Anti-Exploit-Temp-Save pro Spieler in `dragonegg/quest-data.yml`: Droppen/Platzieren und Wiederaufheben setzt Zyklus und Fortschritt nicht zurück.
+  * Aufgeräumtes 3×9-Quest-GUI ohne unnötige Lore; Fallback-Nachricht, falls der Spieler kein Drachenei trägt.
+  * `/dragonegg bypass` pausiert Quest- und Offline-Timer; beim Tod landet das Ei weiterhin normal in der Deathchest.
+* **7-Tage-Offline-/Ablauf-Einzug & Admin-Vault (`/dragonegg vault`):**
+  * Ist der Träger 7 Tage offline oder erfüllt die Wochen-Quest nicht rechtzeitig, landet der **exakte Original-ItemStack** (inkl. Custom-Lore/Name/PDC) im Admin-Vault; Offline-Spielern wird das Ei beim nächsten Join automatisch entzogen.
+  * Admins (OP / `*` / `dragonegg.admin`) erhalten sofort und bei jedem Join eine klickbare SmallCaps-Benachrichtigung für `/dragonegg vault`.
+  * Ist der Vault leer, zeigt `/dragonegg vault` eine Fallback-Nachricht (inkl. aktuellem Träger, falls das Ei noch in einem Inventar ist).

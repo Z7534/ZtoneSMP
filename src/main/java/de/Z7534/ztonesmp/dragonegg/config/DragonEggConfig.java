@@ -42,4 +42,15 @@ public class DragonEggConfig {
         raw = raw.replace("<prefix>", getPrefix());
         return Text.line(raw, placeholders);
     }
+
+    public String getRawMessage(String key, String def) {
+        return cfg.getString("messages." + key, def);
+    }
+
+    public boolean isQuestEnabled() { return cfg.getBoolean("quest.enabled", true); }
+    public int getQuestCycleDays() { return Math.max(1, cfg.getInt("quest.cycle-days", 7)); }
+    public int getQuestOfflineMaxDays() { return Math.max(1, cfg.getInt("quest.offline-max-days", 7)); }
+    public int getQuestPlaytimeHours() { return Math.max(1, cfg.getInt("quest.playtime-hours", 8)); }
+    public int getQuestBlocksBroken() { return Math.max(1, cfg.getInt("quest.blocks-broken", 1500)); }
+    public int getQuestMobsKilled() { return Math.max(1, cfg.getInt("quest.mobs-killed", 150)); }
 }

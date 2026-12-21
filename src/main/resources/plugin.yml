@@ -39,8 +39,13 @@ commands:
     permission: clearlag.admin
 
   dragonegg:
-    description: Verwaltet das DragonEgg-Modul (Bypass, Reload)
-    usage: /dragonegg <bypass|reload> [on|off] [spieler]
+    description: Verwaltet das DragonEgg-Modul (Bypass, Vault, Reload)
+    usage: /dragonegg <bypass|vault|reload> [on|off] [spieler]
+
+  dragonquest:
+    description: Zeigt deine wöchentliche Drachenei-Quest im GUI an
+    usage: /dragonquest
+    aliases: [ dq, eggquest ]
 
 permissions:
   ztonesmp.admin:

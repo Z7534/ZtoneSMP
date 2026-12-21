@@ -8,6 +8,16 @@
 # Droppen und Platzieren als Block sind erlaubt. Beim Tod landet das Ei
 # normal in der Deathchest.
 
+# Wöchentliche DragonEgg-Quest & Offline-Einzug
+# Fortschritt zählt NUR solange das Drachenei im Inventar ist.
+quest:
+  enabled: true
+  cycle-days: 7
+  offline-max-days: 7
+  playtime-hours: 8
+  blocks-broken: 1500
+  mobs-killed: 150
+
 messages:
   prefix: "<gradient:#DDA0DD:#BA55D3><bold>DRAGONEGG</bold></gradient> <dark_gray>»</dark_gray>"
   no-permission: "<prefix> <red>Dazu hast du keine Berechtigung!</red>"
@@ -22,3 +32,13 @@ messages:
   bypass-enabled-other: "<prefix> <green>DragonEgg-Bypass für <yellow>{player}</yellow> aktiviert.</green>"
   bypass-disabled-other: "<prefix> <red>DragonEgg-Bypass für <yellow>{player}</yellow> deaktiviert.</red>"
   bypass-auto-join: "<prefix> <gray>Dein DragonEgg-Bypass wurde beim Beitritt automatisch <green>aktiviert</green>.</gray>"
+  quest-no-egg: "<prefix> <red>Du trägst aktuell kein Drachenei im Inventar!</red>"
+  quest-completed: "<prefix> <green>Du hast die wöchentliche Drachenei-Quest erfüllt! Dein Ei ist für diese Woche gesichert.</green>"
+  quest-cycle-reset: "<prefix> <light_purple>Eine neue Drachenei-Quest-Woche hat begonnen! Nutze <yellow>/dragonquest</yellow>.</light_purple>"
+  egg-confiscated-online: "<prefix> <red>Du hast die wöchentliche Drachenei-Quest nicht rechtzeitig erfüllt. Dein Drachenei wurde eingezogen!</red>"
+  egg-confiscated-offline: "<prefix> <red>Dein Drachenei wurde wegen Inaktivität oder abgelaufener Quest eingezogen!</red>"
+  vault-empty: "<prefix> <gray>Im DragonEgg-Vault liegt aktuell kein Drachenei.</gray>"
+  vault-empty-holder: "<prefix> <gray>Im DragonEgg-Vault liegt aktuell kein Drachenei. Aktueller Träger: <yellow>{player}</yellow>.</gray>"
+  vault-taken: "<prefix> <green>Du hast das Drachenei aus dem Admin-Vault entnommen.</green>"
+  vault-admin-notify: "<prefix> <yellow>Ein Drachenei wurde eingezogen ({reason}) und liegt im Admin-Vault!</yellow> <green><bold>[Vault öffnen]</bold></green>"
+  vault-admin-join: "<prefix> <yellow>Es liegt noch <white>{count}</white> eingezogenes Drachenei im Admin-Vault!</yellow> <green><bold>[Vault öffnen]</bold></green>"

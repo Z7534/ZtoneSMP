@@ -2,8 +2,10 @@ package de.Z7534.ztonesmp.dragonegg.listener;
 
 import de.Z7534.ztonesmp.ZtoneSMP;
 import de.Z7534.ztonesmp.dragonegg.config.DragonEggConfig;
+import de.Z7534.ztonesmp.dragonegg.gui.DragonEggQuestGui;
 import de.Z7534.ztonesmp.dragonegg.manager.DragonEggBypassManager;
 import de.Z7534.ztonesmp.dragonegg.manager.DragonEggManager;
+import de.Z7534.ztonesmp.dragonegg.manager.DragonEggQuestManager;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
@@ -11,14 +13,19 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.*;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BundleMeta;
+
+import java.util.Map;
 
 public class DragonEggListener implements Listener {
 
@@ -26,13 +33,15 @@ public class DragonEggListener implements Listener {
     private final DragonEggConfig config;
     private final DragonEggManager manager;
     private final DragonEggBypassManager bypassManager;
+    private final DragonEggQuestManager questManager;
 
     public DragonEggListener(ZtoneSMP plugin, DragonEggConfig config, DragonEggManager manager,
-                             DragonEggBypassManager bypassManager) {
+                             DragonEggBypassManager bypassManager, DragonEggQuestManager questManager) {
         this.plugin = plugin;
         this.config = config;
         this.manager = manager;
         this.bypassManager = bypassManager;
+        this.questManager = questManager;
     }
 
     private void scheduleCheck(Player player) {
@@ -68,6 +77,72 @@ public class DragonEggListener implements Listener {
                 || entity instanceof org.bukkit.entity.minecart.HopperMinecart
                 || entity instanceof Fox
                 || entity instanceof Dolphin;
+    }
+
+    // ==================== QUEST & VAULT GUI ====================
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onQuestOrVaultGuiClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        InventoryHolder holder = event.getView().getTopInventory().getHolder();
+        if (holder instanceof DragonEggQuestGui.QuestHolder) {
+            event.setCancelled(true);
+            return;
+        }
+        if (holder instanceof DragonEggQuestGui.VaultHolder) {
+            event.setCancelled(true);
+            int rawSlot = event.getRawSlot();
+            if (rawSlot < 0 || rawSlot >= event.getView().getTopInventory().getSize()) {
+                return;
+            }
+            ItemStack clicked = event.getCurrentItem();
+            if (clicked == null || clicked.getType().isAir()) {
+                return;
+            }
+            ItemStack taken = questManager.takeFromVault(rawSlot);
+            if (taken == null) {
+                DragonEggQuestGui.openVaultGui(player, questManager);
+                return;
+            }
+            Map<Integer, ItemStack> overflow = player.getInventory().addItem(taken);
+            if (!overflow.isEmpty()) {
+                for (ItemStack drop : overflow.values()) {
+                    player.getWorld().dropItemNaturally(player.getLocation(), drop);
+                }
+            }
+            player.sendMessage(config.getMessage("vault-taken"));
+            if (questManager.isVaultEmpty()) {
+                player.closeInventory();
+            } else {
+                DragonEggQuestGui.openVaultGui(player, questManager);
+            }
+            scheduleCheck(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onQuestOrVaultGuiDrag(InventoryDragEvent event) {
+        InventoryHolder holder = event.getView().getTopInventory().getHolder();
+        if (holder instanceof DragonEggQuestGui.QuestHolder || holder instanceof DragonEggQuestGui.VaultHolder) {
+            event.setCancelled(true);
+        }
+    }
+
+    // ==================== QUEST-FORTSCHRITT ====================
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockBreakQuest(BlockBreakEvent event) {
+        questManager.recordBlockBreak(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onEntityDeathQuest(EntityDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity instanceof Player) return;
+        Player killer = entity.getKiller();
+        if (killer != null) {
+            questManager.recordMobKill(killer);
+        }
     }
 
     // ==================== CONTAINER-SPERRE ====================
@@ -233,12 +308,14 @@ public class DragonEggListener implements Listener {
         if (bypassManager.handleJoin(player)) {
             player.sendMessage(config.getMessage("bypass-auto-join"));
         }
+        questManager.handleJoin(player);
         scheduleCheck(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
+        questManager.handleQuit(player);
         bypassManager.reset(player.getUniqueId());
         manager.onQuit(player);
     }
