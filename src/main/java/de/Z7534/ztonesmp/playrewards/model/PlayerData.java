@@ -1,27 +1,27 @@
 package de.Z7534.ztonesmp.playrewards.model;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PlayerData {
 
     private final UUID uuid;
-    private int currentStreak;
-    private LocalDate lastStreakDate;
-    private boolean streakClaimedToday;
-    private int protectionPointsLeft;
-    private LocalDate lastDailyDate;
+    private volatile int currentStreak;
+    private volatile LocalDate lastStreakDate;
+    private volatile boolean streakClaimedToday;
+    private volatile int protectionPointsLeft;
+    private volatile LocalDate lastDailyDate;
     private final Set<String> claimedDailyTiers;
     private final Set<String> claimedPlaytimeTiers;
     private final Set<Integer> claimedStreakMilestones;
-    private long localPlaytimeSeconds;
-    private long dailyPlaytimeSeconds;
-    private long sessionStartTime;
-    private long lastActiveTime;
-    private boolean isAfk;
-    private long totalAfkSecondsInSession;
+    private volatile long localPlaytimeSeconds;
+    private volatile long dailyPlaytimeSeconds;
+    private volatile long sessionStartTime;
+    private volatile long lastActiveTime;
+    private volatile boolean isAfk;
+    private volatile long totalAfkSecondsInSession;
 
     public PlayerData(UUID uuid) {
         this.uuid = uuid;
@@ -30,9 +30,9 @@ public class PlayerData {
         this.streakClaimedToday = false;
         this.protectionPointsLeft = 1;
         this.lastDailyDate = null;
-        this.claimedDailyTiers = new HashSet<>();
-        this.claimedPlaytimeTiers = new HashSet<>();
-        this.claimedStreakMilestones = new HashSet<>();
+        this.claimedDailyTiers = ConcurrentHashMap.newKeySet();
+        this.claimedPlaytimeTiers = ConcurrentHashMap.newKeySet();
+        this.claimedStreakMilestones = ConcurrentHashMap.newKeySet();
         this.localPlaytimeSeconds = 0;
         this.dailyPlaytimeSeconds = 0;
         this.sessionStartTime = System.currentTimeMillis();
@@ -127,6 +127,7 @@ public class PlayerData {
 
     public void resetSessionStartTime() {
         this.sessionStartTime = System.currentTimeMillis();
+        this.totalAfkSecondsInSession = 0;
     }
 
     public long getLastActiveTime() {

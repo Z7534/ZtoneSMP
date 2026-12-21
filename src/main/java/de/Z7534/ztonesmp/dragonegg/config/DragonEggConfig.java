@@ -14,7 +14,7 @@ import java.util.Map;
 public class DragonEggConfig {
 
     private final ZtoneSMP plugin;
-    private YamlConfiguration cfg;
+    private volatile YamlConfiguration cfg;
 
     public DragonEggConfig(ZtoneSMP plugin) {
         this.plugin = plugin;
@@ -47,6 +47,7 @@ public class DragonEggConfig {
         return cfg.getString("messages." + key, def);
     }
 
+    public boolean isBlockContainers() { return cfg.getBoolean("block-containers", true); }
     public boolean isQuestEnabled() { return cfg.getBoolean("quest.enabled", true); }
     public int getQuestCycleDays() { return Math.max(1, cfg.getInt("quest.cycle-days", 7)); }
     public int getQuestOfflineMaxDays() { return Math.max(1, cfg.getInt("quest.offline-max-days", 7)); }

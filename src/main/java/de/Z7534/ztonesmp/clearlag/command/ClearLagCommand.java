@@ -50,12 +50,13 @@ public class ClearLagCommand implements CommandExecutor, TabCompleter {
             }
             if (args[0].equalsIgnoreCase("reload")) {
                 config.load();
+                manager.syncWithConfig();
                 sender.sendMessage(Text.line(config.getPrefix() + " <green>Konfiguration wurde neu geladen.</green>"));
                 return true;
             }
         }
 
-        sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/clearlag <clear|time|reload></yellow></gray>"));
+        sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/clearlag [clear|time|reload]</yellow></gray>"));
         return true;
     }
 

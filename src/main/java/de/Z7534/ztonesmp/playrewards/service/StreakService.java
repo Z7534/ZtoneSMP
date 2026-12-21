@@ -37,6 +37,7 @@ public class StreakService {
             data.setCurrentStreak(1);
             data.setLastStreakDate(today);
             data.setStreakClaimedToday(false);
+            plugin.getDatabaseManager().savePlayerDataAsync(data);
             return;
         }
 
@@ -75,25 +76,32 @@ public class StreakService {
             data.setStreakClaimedToday(false);
             data.getClaimedStreakMilestones().clear();
         }
+        plugin.getDatabaseManager().savePlayerDataAsync(data);
     }
 
     public void checkMidnightResets() {
         LocalDate today = TimeUtil.getTodayInBerlin();
         if (!today.equals(lastCheckDate)) {
             lastCheckDate = today;
+            long now = System.currentTimeMillis();
 
             for (PlayerData data : plugin.getDatabaseManager().getAllCachedData().values()) {
+                long sessionSec = Math.max(0L, (now - data.getSessionStartTime()) / 1000L);
+                long activeSec = Math.max(0L, sessionSec - data.getTotalAfkSecondsInSession());
+                data.addLocalPlaytimeSeconds(activeSec);
                 data.setLastDailyDate(today);
                 data.getClaimedDailyTiers().clear();
                 data.setDailyPlaytimeSeconds(0L);
                 data.setStreakClaimedToday(false);
                 data.resetSessionStartTime();
+                plugin.getDatabaseManager().savePlayerDataAsync(data);
             }
 
             if (TimeUtil.isMondayToday()) {
-                int maxPoints = plugin.getConfig().getInt("streak_saver.max_protection_points", 1);
+                int maxPoints = plugin.getConfig().getInt("streak_saver.max_protection_points", 2);
                 for (PlayerData data : plugin.getDatabaseManager().getAllCachedData().values()) {
                     data.setProtectionPointsLeft(maxPoints);
+                    plugin.getDatabaseManager().savePlayerDataAsync(data);
                 }
                 plugin.getLogger().info("Wöchentlicher Streak-Saver Reset durchgeführt (Montag 00:00 Uhr).");
             }

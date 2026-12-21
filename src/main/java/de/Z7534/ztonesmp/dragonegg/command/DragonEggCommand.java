@@ -163,10 +163,10 @@ public class DragonEggCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender) {
-        if (sender.hasPermission("dragonegg.admin")) {
-            sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/dragonegg <bypass|vault|reload></yellow></gray>"));
+        if (sender.hasPermission("dragonegg.admin") || sender.isOp() || sender.hasPermission("*")) {
+            sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/dragonegg [bypass|vault|reload]</yellow></gray>"));
         } else if (sender.hasPermission(DragonEggBypassManager.PERMISSION)) {
-            sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/dragonegg bypass [on|off] [spieler]</yellow></gray>"));
+            sender.sendMessage(config.getMessage("bypass-usage"));
         } else {
             sender.sendMessage(config.getMessage("no-permission"));
         }

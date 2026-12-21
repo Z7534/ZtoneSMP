@@ -75,12 +75,12 @@ public class GlowManager {
             if (player != null && player.isOnline()) {
                 try {
                     if (Bukkit.isOwnedByCurrentRegion(player)) {
-                        if (!hasExternalPotionGlow(player)) {
+                        if (!hasAnyExternalGlow(player)) {
                             player.setGlowing(false);
                         }
                     } else if (plugin.isEnabled()) {
                         player.getScheduler().run(plugin, task -> {
-                            if (player.isOnline() && !hasExternalPotionGlow(player)) {
+                            if (player.isOnline() && !hasAnyExternalGlow(player)) {
                                 player.setGlowing(false);
                             }
                         }, null);
@@ -152,7 +152,11 @@ public class GlowManager {
     }
 
     private boolean hasExternalPotionGlow(Player player) {
-        return player.hasPotionEffect(PotionEffectType.GLOWING) || plugin.isDragonEggGlowing(player);
+        return player.hasPotionEffect(PotionEffectType.GLOWING);
+    }
+
+    private boolean hasAnyExternalGlow(Player player) {
+        return hasExternalPotionGlow(player) || plugin.isDragonEggGlowing(player);
     }
 
     public void disband(Clan clan) {
@@ -180,12 +184,13 @@ public class GlowManager {
         if (player == null || !player.isOnline()) return;
         entityIdToPlayer.put(player.getEntityId(), player);
 
-        boolean externalGlow = hasExternalPotionGlow(player);
-        if (externalGlow) {
+        boolean potionGlow = hasExternalPotionGlow(player);
+        if (potionGlow) {
             externalGlowingPlayers.add(player.getUniqueId());
         } else {
             externalGlowingPlayers.remove(player.getUniqueId());
         }
+        boolean externalGlow = potionGlow || plugin.isDragonEggGlowing(player);
 
         boolean shouldGlow = isClanGlowActive(player);
         if (shouldGlow) {
@@ -215,7 +220,7 @@ public class GlowManager {
 
     private void removeFromPlayerOnEntityThread(Player player) {
         if (player == null || !player.isOnline()) return;
-        boolean externalGlow = hasExternalPotionGlow(player);
+        boolean externalGlow = hasAnyExternalGlow(player);
         if (!externalGlow && player.isGlowing()) {
             player.setGlowing(false);
         }

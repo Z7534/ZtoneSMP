@@ -33,7 +33,7 @@ public class ClanIconGUI extends AbstractGUI {
             while (slot % 9 == 0 || slot % 9 == 8) {
                 slot++;
             }
-            if (slot >= 44) break;
+            if (slot >= 35) break;
 
             boolean selected = material.name().equalsIgnoreCase(clan.getIcon());
 

@@ -13,15 +13,16 @@ import java.util.Locale;
 public class EconomyManager {
 
     private final ZtoneSMP plugin;
-    private Economy economy;
-    private final DecimalFormat format;
-
-    public EconomyManager(ZtoneSMP plugin) {
-        this.plugin = plugin;
+    private volatile Economy economy;
+    private static final ThreadLocal<DecimalFormat> FORMAT = ThreadLocal.withInitial(() -> {
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.GERMANY);
         symbols.setGroupingSeparator('.');
         symbols.setDecimalSeparator(',');
-        this.format = new DecimalFormat("#,##0.00", symbols);
+        return new DecimalFormat("#,##0.00", symbols);
+    });
+
+    public EconomyManager(ZtoneSMP plugin) {
+        this.plugin = plugin;
         setupEconomy();
     }
 
@@ -91,7 +92,7 @@ public class EconomyManager {
     }
 
     public String format(double amount) {
-        return format.format(amount) + " $";
+        return FORMAT.get().format(amount) + " $";
     }
 
     /**

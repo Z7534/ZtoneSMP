@@ -52,6 +52,7 @@ public abstract class AbstractGUI implements InventoryHolder {
     }
 
     private void openOnEntityThread() {
+        if (!player.isOnline()) return;
         setup();
         player.openInventory(inventory);
         openGuis.put(player.getUniqueId(), this);
@@ -66,6 +67,14 @@ public abstract class AbstractGUI implements InventoryHolder {
     }
 
     public void forceRefresh() {
+        if (!Bukkit.isOwnedByCurrentRegion(player)) {
+            player.getScheduler().run(plugin, task -> {
+                if (player.isOnline()) {
+                    refresh();
+                }
+            }, null);
+            return;
+        }
         refresh();
     }
 

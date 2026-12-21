@@ -95,7 +95,7 @@ public final class GitHubUpdateChecker implements Listener {
         player.getScheduler().runDelayed(plugin, task -> {
             if (!player.isOnline()) return;
             String current = plugin.getDescription().getVersion();
-            String raw = "<dark_gray>[<gradient:#00C9FF:#92FE9D><bold>" + repoName + "</bold></gradient><dark_gray>] "
+            String raw = "<gradient:#00C9FF:#92FE9D><bold>" + SmallCapsUtil.toSmallCaps(repoName) + "</bold></gradient> <dark_gray>»</dark_gray> "
                     + "<gray>ɴᴇᴜᴇꜱ ᴜᴘᴅᴀᴛᴇ ᴠᴇʀꜰüɢʙᴀʀ: <green>v" + latest + "</green> <dark_gray>(ᴀᴋᴛᴜᴇʟʟ: v" + current + ")</dark_gray> "
                     + "<yellow>[ᴋʟɪᴄᴋ ꜰüʀ ʀᴇʟᴇᴀꜱᴇ]</yellow>";
             Component msg = MiniMessage.miniMessage().deserialize(raw).clickEvent(ClickEvent.openUrl(url));

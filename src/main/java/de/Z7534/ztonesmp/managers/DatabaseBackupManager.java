@@ -103,16 +103,6 @@ public class DatabaseBackupManager {
                 }
             }
 
-            // 2. PlayRewards SQLite Datenbank (plugins/ZtoneSMP/playrewards/playrewards.db)
-            File playRewardsDb = new File(plugin.getDataFolder(), "playrewards/playrewards.db");
-            if (playRewardsDb.exists() && playRewardsDb.length() > 0) {
-                File prTarget = new File(backupDir, "playrewards_" + timestamp + ".db");
-                copyFileWithWal(playRewardsDb, prTarget);
-                if (prTarget.exists() && prTarget.length() > 0) {
-                    plugin.getLogger().info("PlayRewards-Datenbank-Backup erfolgreich erstellt: " + prTarget.getName() + " (" + (prTarget.length() / 1024) + " KB)");
-                }
-            }
-
             cleanOldBackups();
         } catch (Throwable t) {
             plugin.getLogger().warning("Fehler beim Erstellen des Datenbank-Backups: " + t.getMessage());

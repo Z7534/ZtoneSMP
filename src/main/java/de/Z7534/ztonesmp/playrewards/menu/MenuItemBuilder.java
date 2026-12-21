@@ -121,7 +121,11 @@ public final class MenuItemBuilder {
                 case LOCKED:
                 default:
                     lore.add(MessageUtil.parse("<red><bold>✖ NOCH NICHT ERREICHT</bold></red>"));
-                    lore.add(MessageUtil.parse("<gray>Sammle mehr aktive Spielzeit!"));
+                    if (item.getRequiredStreakDays() > 0) {
+                        lore.add(MessageUtil.parse("<gray>Halte deine Login-Streak aufrecht!"));
+                    } else {
+                        lore.add(MessageUtil.parse("<gray>Sammle mehr aktive Spielzeit!"));
+                    }
                     break;
             }
 

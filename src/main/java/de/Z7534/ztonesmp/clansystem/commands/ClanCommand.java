@@ -189,9 +189,15 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
             case "invite" -> handleInvite(player, args);
 
-            case "accept" -> handleAccept(player);
+            case "accept" -> handleAccept(player, args);
+
+            case "deny" -> handleDeny(player, args);
 
             case "apply" -> handleApply(player, args);
+
+            case "applyaccept" -> handleApplyDecision(player, args, true);
+
+            case "applydeny" -> handleApplyDecision(player, args, false);
 
             case "join" -> handleJoin(player, args);
 
@@ -649,7 +655,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
         if (plugin.getConfigManager().isBroadcastMemberLeft()) {
 
-            plugin.getMessageManager().broadcastExcept("broadcast.member-left", player,
+            plugin.getMessageManager().broadcast("broadcast.member-left",
 
                     MessageManager.of("player", player.getName(), "clan", clanName));
 
@@ -780,11 +786,21 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
 
 
-        clan.broadcastMessage(plugin.getMessageManager().get("broadcast.member-kicked",
+        if (plugin.getConfigManager().isBroadcastMemberKicked()) {
 
-                MessageManager.of("player", targetMember.getName(), "clan", clan.getColoredName())),
+            plugin.getMessageManager().broadcast("broadcast.member-kicked",
 
-                player.getUniqueId());
+                    MessageManager.of("player", targetMember.getName(), "clan", clan.getColoredName()));
+
+        } else {
+
+            clan.broadcastMessage(plugin.getMessageManager().get("broadcast.member-kicked",
+
+                    MessageManager.of("player", targetMember.getName(), "clan", clan.getColoredName())),
+
+                    player.getUniqueId());
+
+        }
 
     }
 
@@ -884,13 +900,17 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
                 MessageManager.of("player", player.getName(), "clan", clan.getColoredName()));
 
-        plugin.getMessageManager().sendRaw(target, "clan.invite-accept");
+        plugin.getMessageManager().sendClickableDecision(target,
+
+                "/clan accept " + clan.getName(),
+
+                "/clan deny " + clan.getName());
 
     }
 
 
 
-    private void handleAccept(Player player) {
+    private void handleAccept(Player player, String[] args) {
 
         if (plugin.getClanManager().isInClan(player)) {
 
@@ -904,13 +924,29 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
         Clan invitingClan = null;
 
-        for (Clan clan : plugin.getClanManager().getAllClans()) {
+        if (args.length >= 2) {
 
-            if (clan.hasInvite(player.getUniqueId())) {
+            Clan named = plugin.getClanManager().getClan(args[1]);
 
-                invitingClan = clan;
+            if (named != null && named.hasInvite(player.getUniqueId())) {
 
-                break;
+                invitingClan = named;
+
+            }
+
+        }
+
+        if (invitingClan == null) {
+
+            for (Clan clan : plugin.getClanManager().getAllClans()) {
+
+                if (clan.hasInvite(player.getUniqueId())) {
+
+                    invitingClan = clan;
+
+                    break;
+
+                }
 
             }
 
@@ -967,12 +1003,112 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
         if (plugin.getConfigManager().isBroadcastMemberJoined()) {
 
-            plugin.getMessageManager().broadcastExcept("broadcast.member-joined", player,
+            plugin.getMessageManager().broadcast("broadcast.member-joined",
 
                     MessageManager.of("player", player.getName(), "clan", invitingClan.getColoredName()));
 
         }
 
+    }
+
+    private void handleDeny(Player player, String[] args) {
+        Clan invitingClan = null;
+        if (args.length >= 2) {
+            Clan named = plugin.getClanManager().getClan(args[1]);
+            if (named != null && named.hasInvite(player.getUniqueId())) {
+                invitingClan = named;
+            }
+        }
+        if (invitingClan == null) {
+            for (Clan clan : plugin.getClanManager().getAllClans()) {
+                if (clan.hasInvite(player.getUniqueId())) {
+                    invitingClan = clan;
+                    break;
+                }
+            }
+        }
+        if (invitingClan == null) {
+            plugin.getMessageManager().send(player, "clan.no-pending-invite");
+            return;
+        }
+        invitingClan.removeInvite(player.getUniqueId());
+        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize(
+                plugin.getMessageManager().getPrefix()
+                + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&7Du hast die Einladung von &e" + invitingClan.getColoredName() + " &7abgelehnt.")));
+        invitingClan.broadcastMessage(plugin.getMessageManager().getPrefix()
+                + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&c" + player.getName() + " &7hat die Clan-Einladung abgelehnt."));
+    }
+
+    private void handleApplyDecision(Player player, String[] args, boolean accept) {
+        Clan clan = plugin.getClanManager().getClanByPlayer(player);
+        if (clan == null) {
+            plugin.getMessageManager().send(player, "clan.not-in-clan");
+            return;
+        }
+        ClanMember member = clan.getMember(player.getUniqueId());
+        if (member == null || (!clan.isLeader(player.getUniqueId()) && !member.hasPermission(Permission.INVITE))) {
+            plugin.getMessageManager().send(player, "general.no-permission");
+            return;
+        }
+        if (args.length < 2) {
+            plugin.getMessageManager().send(player, "general.invalid-usage",
+                    MessageManager.of("usage", "/clan " + (accept ? "applyaccept" : "applydeny") + " <spieler>"));
+            return;
+        }
+        UUID targetUuid = null;
+        Player exact = Bukkit.getPlayerExact(args[1]);
+        if (exact != null && clan.hasApplication(exact.getUniqueId())) {
+            targetUuid = exact.getUniqueId();
+        } else {
+            for (UUID pendingUuid : clan.getPendingApplications().keySet()) {
+                org.bukkit.OfflinePlayer op = Bukkit.getOfflinePlayer(pendingUuid);
+                if (op.getName() != null && op.getName().equalsIgnoreCase(args[1])) {
+                    targetUuid = pendingUuid;
+                    break;
+                }
+            }
+        }
+        if (targetUuid == null || !clan.hasApplication(targetUuid)) {
+            plugin.getMessageManager().send(player, "clan.no-applications");
+            return;
+        }
+        Player onlineTarget = Bukkit.getPlayer(targetUuid);
+
+        if (!accept) {
+            clan.removeApplication(targetUuid);
+            plugin.getMessageManager().send(player, "clan.application-denied-confirm",
+                    MessageManager.of("player", args[1]));
+            if (onlineTarget != null) {
+                plugin.getMessageManager().send(onlineTarget, "clan.application-denied");
+            }
+            return;
+        }
+
+        if (onlineTarget == null) {
+            plugin.getMessageManager().send(player, "general.player-not-found", MessageManager.of("player", args[1]));
+            return;
+        }
+        if (plugin.getClanManager().isInClan(onlineTarget)) {
+            clan.removeApplication(targetUuid);
+            plugin.getMessageManager().send(player, "clan.target-already-in-clan");
+            return;
+        }
+        int maxMembers = plugin.getConfigManager().getMaxMembers();
+        if (clan.getMemberCount() >= maxMembers) {
+            plugin.getMessageManager().send(player, "clan.clan-full",
+                    MessageManager.of("count", String.valueOf(clan.getMemberCount()), "max", String.valueOf(maxMembers)));
+            return;
+        }
+        clan.removeApplication(targetUuid);
+        ClanRank lowestRank = clan.getLowestRank();
+        plugin.getClanManager().addMember(clan, onlineTarget, lowestRank);
+        plugin.getMessageManager().send(onlineTarget, "clan.application-accepted");
+        clan.broadcastMessage(plugin.getMessageManager().get("clan.member-joined",
+                MessageManager.of("player", onlineTarget.getName())), onlineTarget.getUniqueId());
+        if (plugin.getConfigManager().isBroadcastMemberJoined()) {
+            plugin.getMessageManager().broadcast("broadcast.member-joined",
+                    MessageManager.of("player", onlineTarget.getName(), "clan", clan.getColoredName()));
+        }
     }
 
 
@@ -1054,6 +1190,12 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
                     plugin.getMessageManager().send(memberPlayer, "clan.application-received",
 
                             MessageManager.of("player", player.getName()));
+
+                    plugin.getMessageManager().sendClickableDecision(memberPlayer,
+
+                            "/clan applyaccept " + player.getName(),
+
+                            "/clan applydeny " + player.getName());
 
                 }
 
@@ -1160,7 +1302,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
         if (plugin.getConfigManager().isBroadcastMemberJoined()) {
 
-            plugin.getMessageManager().broadcastExcept("broadcast.member-joined", player,
+            plugin.getMessageManager().broadcast("broadcast.member-joined",
 
                     MessageManager.of("player", player.getName(), "clan", clan.getColoredName()));
 
@@ -1910,7 +2052,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
             plugin.getMessageManager().send(player, "general.invalid-usage",
 
-                    MessageManager.of("usage", "/clan ally <invite|accept|remove> <clanname>"));
+                    MessageManager.of("usage", "/clan ally <invite|accept|deny|remove> <clanname>"));
 
             return;
 
@@ -2016,6 +2158,12 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
                                     MessageManager.of("clan", clan.getColoredName()));
 
+                            plugin.getMessageManager().sendClickableDecision(targetPlayer,
+
+                                    "/clan ally accept " + clan.getName(),
+
+                                    "/clan ally deny " + clan.getName());
+
                         }
 
                     }
@@ -2067,6 +2215,49 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
                 plugin.getMessageManager().send(player, "alliance.formed",
 
                         MessageManager.of("ally", senderClan.getColoredName()));
+
+            }
+
+            case "deny" -> {
+
+                if (args.length < 3) {
+
+                    plugin.getMessageManager().send(player, "general.invalid-usage",
+
+                            MessageManager.of("usage", "/clan ally deny <clanname>"));
+
+                    return;
+
+                }
+
+                Clan senderClan = plugin.getClanManager().getClan(args[2]);
+
+                if (senderClan == null) {
+
+                    plugin.getMessageManager().send(player, "clan.not-found",
+
+                            MessageManager.of("clan", args[2]));
+
+                    return;
+
+                }
+
+                if (!plugin.getAllianceManager().hasPendingRequest(senderClan, clan)) {
+
+                    plugin.getMessageManager().send(player, "alliance.no-pending");
+
+                    return;
+
+                }
+
+                plugin.getAllianceManager().removePendingRequest(senderClan, clan);
+
+                player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize(
+                        plugin.getMessageManager().getPrefix()
+                        + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&7Ihr habt die Allianz-Anfrage von &e" + senderClan.getColoredName() + " &7abgelehnt.")));
+
+                senderClan.broadcastMessage(plugin.getMessageManager().getPrefix()
+                        + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&cDer Clan &e" + clan.getColoredName() + " &chat eure Allianz-Anfrage abgelehnt."));
 
             }
 
@@ -2958,7 +3149,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
         ClanTopGUI.Mode mode = ClanTopGUI.Mode.KILLS;
         if (modeArg != null) {
             switch (modeArg.toLowerCase(java.util.Locale.ROOT)) {
-                case "bank" -> mode = ClanTopGUI.Mode.BALANCE;
+                case "bank", "balance", "kasse" -> mode = ClanTopGUI.Mode.BALANCE;
                 case "kills" -> mode = ClanTopGUI.Mode.KILLS;
                 default -> {
                     plugin.getMessageManager().send(player, "clan.top-usage");
@@ -3241,7 +3432,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
     private void handleClanTaxesInfo(Player player, Clan clan) {
         if (!plugin.getConfigManager().isTaxesEnabled()) {
-            player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&cDas Steuersystem ist aktuell deaktiviert!"));
+            plugin.getMessageManager().send(player, "admin.taxes-disabled");
             return;
         }
 
@@ -3606,7 +3797,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
         if (suffix.contains("&") || suffix.contains("§") || suffix.matches(".*<[^>]+>.*")
                 || !de.Z7534.ztonesmp.clansystem.utils.ColorUtils.stripColors(suffix).equals(suffix)) {
             player.sendMessage(de.Z7534.ztonesmp.util.Text.line(plugin.getMessageManager().getPrefix()
-                    + " <red>Farb- oder Formatierungscodes (&, §, <...>) sind im Suffix nicht erlaubt!</red>"));
+                    + "<red>Farb- oder Formatierungscodes (&, §, <...>) sind im Suffix nicht erlaubt!</red>"));
             return;
         }
 
@@ -3651,287 +3842,203 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
 
     private void sendHelp(Player player) {
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&8&m----------&8[ &6Clan-Hilfe &8]&m----------"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan create <name> &8- &7Clan erstellen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan join <name> &8- &7Clan beitreten"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan leave &8- &7Clan verlassen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan invite <spieler> &8- &7Spieler einladen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan kick <spieler> &8- &7Spieler kicken"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan home &8- &7Zum Home teleportieren"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan warp <name> &8- &7Zum Warp teleportieren"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan chest &8- &7Clan-Truhe öffnen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan chat [nachricht] &8- &7Clan-Chat (ohne Text: Umschalten)"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan ac [nachricht] &8- &7Allianz-Chat (ohne Text: Umschalten)"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan list &8- &7Clan-Liste anzeigen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan top [kills|kasse] &8- &7Top 10 Clans (Kills oder Clankasse)"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan deposit <betrag> &8- &7Geld in Clankasse einzahlen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan withdraw <betrag> &8- &7Geld aus Clankasse abheben"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan bank &8- &7Clankasse öffnen"));
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan taxes &8- &7Steuerinfo anzeigen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan info [clan] &8- &7Clan-Info anzeigen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan settings &8- &7Einstellungen öffnen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&e/clan transfer <spieler> &8- &7Eigentümerschaft übertragen"));
-
-        player.sendMessage(de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize("&8&m---------------------------------"));
-
+        java.util.function.Consumer<String> send = s -> player.sendMessage(
+                de.Z7534.ztonesmp.clansystem.utils.ColorUtils.colorize(de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps(s)));
+        send.accept("&8&m----------&r &6&lClan-Hilfe &8&m----------");
+        send.accept("&e/clan create <name> &8- &7Clan erstellen");
+        send.accept("&e/clan join <name> &8- &7Clan beitreten");
+        send.accept("&e/clan leave &8- &7Clan verlassen");
+        send.accept("&e/clan invite <spieler> &8- &7Spieler einladen");
+        send.accept("&e/clan kick <spieler> &8- &7Spieler kicken");
+        send.accept("&e/clan home &8- &7Zum Home teleportieren");
+        send.accept("&e/clan warp <name> &8- &7Zum Warp teleportieren");
+        send.accept("&e/clan chest &8- &7Clan-Truhe öffnen");
+        send.accept("&e/clan chat [nachricht] &8- &7Clan-Chat (ohne Text: Umschalten)");
+        send.accept("&e/clan ac [nachricht] &8- &7Allianz-Chat (ohne Text: Umschalten)");
+        send.accept("&e/clan list &8- &7Clan-Liste anzeigen");
+        send.accept("&e/clan top [kills|balance] &8- &7Top 10 Clans (Kills oder Clankasse)");
+        send.accept("&e/clan deposit <betrag> &8- &7Geld in Clankasse einzahlen");
+        send.accept("&e/clan withdraw <betrag> &8- &7Geld aus Clankasse abheben");
+        send.accept("&e/clan bank &8- &7Clankasse öffnen");
+        send.accept("&e/clan taxes &8- &7Steuerinfo anzeigen");
+        send.accept("&e/clan info [clan] &8- &7Clan-Info anzeigen");
+        send.accept("&e/clan settings &8- &7Einstellungen öffnen");
+        send.accept("&e/clan transfer <spieler> &8- &7Eigentümerschaft übertragen");
+        send.accept("&8&m---------------------------------");
     }
 
-
-
     @Override
-
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-
         if (!(sender instanceof Player player)) {
-
             return Collections.emptyList();
-
         }
-
-
 
         List<String> completions = new ArrayList<>();
 
-
-
         if (args.length == 1) {
-
             List<String> subCommands = new ArrayList<>(Arrays.asList(
-
-                    "create", "rename", "disband", "leave", "kick", "invite", "accept", "apply", "join",
-
+                    "create", "rename", "disband", "leave", "kick", "invite", "accept", "deny",
+                    "apply", "applyaccept", "applydeny", "join",
                     "sethome", "home", "delhome", "homes", "setwarp", "warp", "delwarp", "warps",
-
                     "chest", "ally", "rank", "settings", "list", "info", "chat", "ac", "suffix",
-
                     "promote", "demote", "transfer", "help", "top"
-
             ));
-
             if (plugin.getConfigManager().isClankasseEnabled()) {
-
                 subCommands.addAll(Arrays.asList("deposit", "withdraw", "bank", "taxes"));
-
             }
-
             String input = args[0].toLowerCase();
-
             completions = subCommands.stream()
-
                     .filter(s -> s.startsWith(input))
-
                     .collect(Collectors.toList());
-
         } else if (args.length == 2) {
-
             String subCommand = args[0].toLowerCase();
-
             String input = args[1].toLowerCase();
 
-
-
             switch (subCommand) {
-
                 case "kick", "promote", "demote", "transfer" -> {
-
                     Clan clan = plugin.getClanManager().getClanByPlayer(player);
-
                     if (clan != null) {
-
                         completions = clan.getMembers().values().stream()
-
                                 .map(ClanMember::getName)
-
                                 .filter(n -> n.toLowerCase().startsWith(input))
-
                                 .collect(Collectors.toList());
-
                     }
-
                 }
-
                 case "invite" -> {
-
-
-
                     completions = Bukkit.getOnlinePlayers().stream()
-
                             .map(Player::getName)
-
                             .filter(n -> n.toLowerCase().startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
-                case "apply", "join", "info" -> {
-
+                case "accept", "deny" -> {
                     completions = plugin.getClanManager().getAllClans().stream()
-
+                            .filter(c -> c.hasInvite(player.getUniqueId()))
                             .map(Clan::getName)
-
                             .filter(n -> n.toLowerCase().startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
-                case "warp", "delwarp" -> {
-
+                case "applyaccept", "applydeny" -> {
                     Clan clan = plugin.getClanManager().getClanByPlayer(player);
-
                     if (clan != null) {
-
-                        completions = clan.getWarps().keySet().stream()
-
-                                .filter(n -> n.startsWith(input))
-
+                        completions = clan.getPendingApplications().keySet().stream()
+                                .map(uuid -> Bukkit.getOfflinePlayer(uuid).getName())
+                                .filter(Objects::nonNull)
+                                .filter(n -> n.toLowerCase().startsWith(input))
                                 .collect(Collectors.toList());
-
                     }
-
                 }
-
+                case "apply", "join", "info" -> {
+                    completions = plugin.getClanManager().getAllClans().stream()
+                            .map(Clan::getName)
+                            .filter(n -> n.toLowerCase().startsWith(input))
+                            .collect(Collectors.toList());
+                }
+                case "home", "delhome" -> {
+                    Clan clan = plugin.getClanManager().getClanByPlayer(player);
+                    if (clan != null) {
+                        completions = clan.getHomes().keySet().stream()
+                                .filter(n -> n.toLowerCase().startsWith(input))
+                                .collect(Collectors.toList());
+                    }
+                }
+                case "warp", "delwarp" -> {
+                    Clan clan = plugin.getClanManager().getClanByPlayer(player);
+                    if (clan != null) {
+                        completions = clan.getWarps().keySet().stream()
+                                .filter(n -> n.toLowerCase().startsWith(input))
+                                .collect(Collectors.toList());
+                    }
+                }
                 case "ally" -> {
-
-                    completions = Arrays.asList("invite", "accept", "remove").stream()
-
+                    completions = Arrays.asList("invite", "accept", "deny", "remove").stream()
                             .filter(s -> s.startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
-
                 case "rank" -> {
-
                     completions = Arrays.asList("set", "create", "delete", "rename").stream()
-
                             .filter(s -> s.startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
                 case "bank" -> {
-
                     List<String> bankOpts = new ArrayList<>(Arrays.asList("deposit", "withdraw", "info", "transactions", "top"));
                     if (plugin.getConfigManager().isTaxesEnabled()) {
                         bankOpts.add("taxes");
                     }
                     completions = bankOpts.stream()
-
                             .filter(s -> s.startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
                 case "top" -> {
-
                     List<String> modes = new ArrayList<>(List.of("kills"));
-
                     if (plugin.getConfigManager().isClankasseEnabled()) {
-
-                        modes.add("bank");
-
+                        modes.add("balance");
                     }
-
                     completions = modes.stream()
-
                             .filter(s -> s.startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
             }
-
         } else if (args.length == 3) {
-
             String subCommand = args[0].toLowerCase();
-
+            String subArg = args[1].toLowerCase();
             String input = args[2].toLowerCase();
-
-
+            Clan clan = plugin.getClanManager().getClanByPlayer(player);
 
             if (subCommand.equals("ally")) {
-
-                completions = plugin.getClanManager().getAllClans().stream()
-
-                        .map(Clan::getName)
-
-                        .filter(n -> n.toLowerCase().startsWith(input))
-
-                        .collect(Collectors.toList());
-
-            } else if (subCommand.equals("rank") && args[1].equalsIgnoreCase("set")) {
-
-
-
-                Clan clan = plugin.getClanManager().getClanByPlayer(player);
-
+                if (clan != null && subArg.equals("remove")) {
+                    completions = clan.getAllies().stream()
+                            .map(id -> plugin.getClanManager().getClan(id))
+                            .filter(Objects::nonNull)
+                            .map(Clan::getName)
+                            .filter(n -> n.toLowerCase().startsWith(input))
+                            .collect(Collectors.toList());
+                } else if (clan != null && (subArg.equals("accept") || subArg.equals("deny"))) {
+                    completions = plugin.getClanManager().getAllClans().stream()
+                            .filter(c -> plugin.getAllianceManager().hasPendingRequest(c, clan))
+                            .map(Clan::getName)
+                            .filter(n -> n.toLowerCase().startsWith(input))
+                            .collect(Collectors.toList());
+                } else if (clan != null && subArg.equals("invite")) {
+                    completions = plugin.getClanManager().getAllClans().stream()
+                            .filter(c -> c.getId() != clan.getId() && !clan.isAlliedWith(c.getId()))
+                            .map(Clan::getName)
+                            .filter(n -> n.toLowerCase().startsWith(input))
+                            .collect(Collectors.toList());
+                } else {
+                    completions = plugin.getClanManager().getAllClans().stream()
+                            .map(Clan::getName)
+                            .filter(n -> n.toLowerCase().startsWith(input))
+                            .collect(Collectors.toList());
+                }
+            } else if (subCommand.equals("rank") && subArg.equals("set")) {
                 if (clan != null) {
-
                     completions = clan.getMembers().values().stream()
-
                             .map(ClanMember::getName)
-
                             .filter(n -> n.toLowerCase().startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
-            }
-
-        } else if (args.length == 4) {
-
-            if (args[0].equalsIgnoreCase("rank") && args[1].equalsIgnoreCase("set")) {
-
-                Clan clan = plugin.getClanManager().getClanByPlayer(player);
-
+            } else if (subCommand.equals("rank") && (subArg.equals("delete") || subArg.equals("rename"))) {
                 if (clan != null) {
-
-                    String input = args[3].toLowerCase();
-
                     completions = clan.getRanks().values().stream()
-
                             .map(ClanRank::getName)
-
                             .filter(n -> n.toLowerCase().startsWith(input))
-
                             .collect(Collectors.toList());
-
                 }
-
             }
-
+        } else if (args.length == 4) {
+            if (args[0].equalsIgnoreCase("rank") && args[1].equalsIgnoreCase("set")) {
+                Clan clan = plugin.getClanManager().getClanByPlayer(player);
+                if (clan != null) {
+                    String input = args[3].toLowerCase();
+                    completions = clan.getRanks().values().stream()
+                            .map(ClanRank::getName)
+                            .filter(n -> n.toLowerCase().startsWith(input))
+                            .collect(Collectors.toList());
+                }
+            }
         }
 
-
-
         return completions;
-
     }
 
 }

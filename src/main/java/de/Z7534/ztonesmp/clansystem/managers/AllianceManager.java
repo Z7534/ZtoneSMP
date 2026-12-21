@@ -58,10 +58,15 @@ public class AllianceManager {
 
         plugin.getDatabaseManager().createAlliance(clanA.getId(), clanB.getId());
 
-        String formedMessage = plugin.getMessageManager().get("broadcast.alliance-formed",
-                MessageManager.of("clan", clanA.getColoredName(), "ally", clanB.getColoredName()));
-        clanA.broadcastMessage(formedMessage);
-        clanB.broadcastMessage(formedMessage);
+        if (plugin.getConfigManager().isBroadcastAllianceFormed()) {
+            plugin.getMessageManager().broadcast("broadcast.alliance-formed",
+                    MessageManager.of("clan", clanA.getColoredName(), "ally", clanB.getColoredName()));
+        } else {
+            String formedMessage = plugin.getMessageManager().get("broadcast.alliance-formed",
+                    MessageManager.of("clan", clanA.getColoredName(), "ally", clanB.getColoredName()));
+            clanA.broadcastMessage(formedMessage);
+            clanB.broadcastMessage(formedMessage);
+        }
     }
 
     public void breakAlliance(int clanIdA, int clanIdB) {
@@ -77,14 +82,20 @@ public class AllianceManager {
 
         plugin.getDatabaseManager().deleteAlliance(clanIdA, clanIdB);
 
-        String brokenMessage = plugin.getMessageManager().get("broadcast.alliance-broken",
-                MessageManager.of("clan", clanA != null ? clanA.getColoredName() : "?",
-                        "ally", clanB != null ? clanB.getColoredName() : "?"));
-        if (clanA != null) {
-            clanA.broadcastMessage(brokenMessage);
-        }
-        if (clanB != null) {
-            clanB.broadcastMessage(brokenMessage);
+        if (plugin.getConfigManager().isBroadcastAllianceBroken()) {
+            plugin.getMessageManager().broadcast("broadcast.alliance-broken",
+                    MessageManager.of("clan", clanA != null ? clanA.getColoredName() : "?",
+                            "ally", clanB != null ? clanB.getColoredName() : "?"));
+        } else {
+            String brokenMessage = plugin.getMessageManager().get("broadcast.alliance-broken",
+                    MessageManager.of("clan", clanA != null ? clanA.getColoredName() : "?",
+                            "ally", clanB != null ? clanB.getColoredName() : "?"));
+            if (clanA != null) {
+                clanA.broadcastMessage(brokenMessage);
+            }
+            if (clanB != null) {
+                clanB.broadcastMessage(brokenMessage);
+            }
         }
     }
 

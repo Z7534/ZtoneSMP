@@ -55,7 +55,22 @@ public class ClanSettingsGUI extends AbstractGUI {
                     )
                     .build(), () -> {
                 plugin.getChatInputManager().request(player, "Bitte gib den neuen Clannamen im Chat ein:", input -> {
-                    player.performCommand("clan rename " + input);
+                    if (adminView) {
+                        String newName = input.trim();
+                        if (!plugin.getClanManager().isValidClanName(newName)) {
+                            plugin.getMessageManager().send(player, "clan.name-invalid");
+                        } else if (plugin.getClanManager().clanExists(newName)) {
+                            plugin.getMessageManager().send(player, "clan.name-taken");
+                        } else {
+                            String oldName = clan.getName();
+                            plugin.getClanManager().renameClan(clan, newName);
+                            plugin.getMessageManager().send(player, "clan.renamed",
+                                    de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("old", oldName, "new", clan.getColoredName()));
+                        }
+                        new ClanSettingsGUI(plugin, player, clan, true).open();
+                    } else {
+                        player.performCommand("clan rename " + input);
+                    }
                 });
             });
         }

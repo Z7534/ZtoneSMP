@@ -6,7 +6,7 @@
 
 # Präfix für alle Plugin-Nachrichten im Chat
 # Unterstützt Minecraft Color Codes (&a, &6, etc.) sowie MiniMessage (<gold>, <green>, etc.)
-prefix: "<gradient:#FFAA00:#FF5500><bold>ᴘʟᴀʏʀᴇᴡᴀʀᴅ</gradient><gray>>> <reset>"
+prefix: "<gradient:#FFAA00:#FF5500><bold>ᴘʟᴀʏʀᴇᴡᴀʀᴅ</bold></gradient> <dark_gray>»</dark_gray> <reset>"
 
 # Zeitzone für Resets (Daily: täglich 0:00 Uhr, Streak-Saver: montags 0:00 Uhr)
 timezone: "Europe/Berlin"

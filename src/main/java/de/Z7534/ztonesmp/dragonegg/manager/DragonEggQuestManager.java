@@ -211,10 +211,16 @@ public class DragonEggQuestManager {
 
     public void handleQuit(Player player) {
         if (!config.isQuestEnabled() || player == null) return;
-        if (bypassManager.isActive(player)) return;
+        QuestProgress p = progressMap.get(player.getUniqueId());
+        if (bypassManager.isActive(player)) {
+            if (p != null && p.currentlyHolding) {
+                p.currentlyHolding = false;
+                dirty = true;
+            }
+            return;
+        }
 
         boolean holds = eggManager.checkHoldsEgg(player);
-        QuestProgress p = progressMap.get(player.getUniqueId());
         if (holds) {
             p = getOrCreateProgress(player);
             p.currentlyHolding = true;
@@ -306,10 +312,12 @@ public class DragonEggQuestManager {
                 } else {
                     if (online != null && online.isOnline()) {
                         online.getScheduler().run(plugin, t -> {
-                            if (online.isOnline() && eggManager.checkHoldsEgg(online)) {
+                            if (!online.isOnline() || bypassManager.isActive(online)) return;
+                            if (progressMap.get(uuid) != p || p.completed) return;
+                            if (eggManager.checkHoldsEgg(online)) {
                                 confiscateOnline(online, p, "Wochen-Quest nicht erfüllt");
                             } else {
-                                progressMap.remove(uuid);
+                                progressMap.remove(uuid, p);
                                 dirty = true;
                             }
                         }, null);
@@ -339,11 +347,11 @@ public class DragonEggQuestManager {
     }
 
     private void confiscateOnline(Player player, QuestProgress p, String reason) {
-        ItemStack removed = removeEggFromInventory(player);
-        if (removed == null) {
-            removed = p.lastEggSnapshot != null ? p.lastEggSnapshot.clone() : new ItemStack(Material.DRAGON_EGG);
+        List<ItemStack> removed = removeAllEggsFromInventory(player);
+        if (removed.isEmpty()) {
+            removed.add(p.lastEggSnapshot != null ? p.lastEggSnapshot.clone() : new ItemStack(Material.DRAGON_EGG));
         }
-        vaultItems.add(removed);
+        vaultItems.addAll(removed);
         progressMap.remove(player.getUniqueId());
         eggManager.scheduleUpdatePlayer(player);
         dirty = true;
@@ -369,9 +377,8 @@ public class DragonEggQuestManager {
     private void notifyOnlineAdmins(String reason) {
         String raw = config.getRawMessage("vault-admin-notify",
                 "<prefix> <yellow>Ein Drachenei wurde eingezogen ({reason}) und liegt im Admin-Vault!</yellow> <green><bold>[Vault öffnen]</bold></green>");
-        raw = raw.replace("<prefix>", config.getPrefix()).replace("{reason}", MM.escapeTags(reason));
-        Component msg = MM.deserialize(SmallCapsUtil.toSmallCaps(raw))
-                .decoration(TextDecoration.ITALIC, false)
+        raw = raw.replace("<prefix>", config.getPrefix());
+        Component msg = de.Z7534.ztonesmp.util.Text.line(raw, Map.of("reason", reason))
                 .clickEvent(ClickEvent.runCommand("/dragonegg vault"));
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (isAdmin(p)) {
@@ -387,15 +394,19 @@ public class DragonEggQuestManager {
         }
         String raw = config.getRawMessage("vault-admin-join",
                 "<prefix> <yellow>Es liegt noch <white>{count}</white> eingezogenes Drachenei im Admin-Vault!</yellow> <green><bold>[Vault öffnen]</bold></green>");
-        raw = raw.replace("<prefix>", config.getPrefix()).replace("{count}", String.valueOf(count));
-        Component msg = MM.deserialize(SmallCapsUtil.toSmallCaps(raw))
-                .decoration(TextDecoration.ITALIC, false)
+        raw = raw.replace("<prefix>", config.getPrefix());
+        Component msg = de.Z7534.ztonesmp.util.Text.line(raw, Map.of("count", String.valueOf(count)))
                 .clickEvent(ClickEvent.runCommand("/dragonegg vault"));
         admin.sendMessage(msg);
     }
 
     public ItemStack findExactEggInInventory(Player player) {
         if (player == null) return null;
+        try {
+            ItemStack cursor = player.getItemOnCursor();
+            ItemStack found = extractMatchingEgg(cursor);
+            if (found != null) return found;
+        } catch (Throwable ignored) {}
         ItemStack off = player.getInventory().getItemInOffHand();
         ItemStack found = extractMatchingEgg(off);
         if (found != null) return found;
@@ -430,20 +441,41 @@ public class DragonEggQuestManager {
     }
 
     public ItemStack removeEggFromInventory(Player player) {
-        if (player == null) return null;
-        Inventory inv = player.getInventory();
-        ItemStack found = null;
+        List<ItemStack> all = removeAllEggsFromInventory(player);
+        return all.isEmpty() ? null : all.get(0);
+    }
 
-        ItemStack off = player.getInventory().getItemInOffHand();
+    public List<ItemStack> removeAllEggsFromInventory(Player player) {
+        List<ItemStack> removed = new ArrayList<>();
+        if (player == null) return removed;
+
+        try {
+            ItemStack cursor = player.getItemOnCursor();
+            if (cursor != null && !cursor.getType().isAir() && eggManager.isOrContainsEgg(cursor)) {
+                if (cursor.getType() == Material.DRAGON_EGG) {
+                    removed.add(cursor.clone());
+                    player.setItemOnCursor(null);
+                } else {
+                    List<ItemStack> extracted = removeEggsFromContainerItem(cursor);
+                    if (!extracted.isEmpty()) {
+                        removed.addAll(extracted);
+                        player.setItemOnCursor(cursor);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+
+        org.bukkit.inventory.PlayerInventory inv = player.getInventory();
+        ItemStack off = inv.getItemInOffHand();
         if (off != null && !off.getType().isAir() && eggManager.isOrContainsEgg(off)) {
             if (off.getType() == Material.DRAGON_EGG) {
-                found = off.clone();
-                player.getInventory().setItemInOffHand(null);
+                removed.add(off.clone());
+                inv.setItemInOffHand(null);
             } else {
-                ItemStack extracted = removeEggFromContainerItem(off);
-                if (extracted != null) {
-                    found = extracted;
-                    player.getInventory().setItemInOffHand(off);
+                List<ItemStack> extracted = removeEggsFromContainerItem(off);
+                if (!extracted.isEmpty()) {
+                    removed.addAll(extracted);
+                    inv.setItemInOffHand(off);
                 }
             }
         }
@@ -454,54 +486,73 @@ public class DragonEggQuestManager {
                 continue;
             }
             if (item.getType() == Material.DRAGON_EGG) {
-                if (found == null) found = item.clone();
+                removed.add(item.clone());
                 inv.setItem(i, null);
             } else {
-                ItemStack extracted = removeEggFromContainerItem(item);
-                if (extracted != null) {
-                    if (found == null) found = extracted;
+                List<ItemStack> extracted = removeEggsFromContainerItem(item);
+                if (!extracted.isEmpty()) {
+                    removed.addAll(extracted);
                     inv.setItem(i, item);
                 }
             }
         }
-        return found;
+        return removed;
     }
 
-    private ItemStack removeEggFromContainerItem(ItemStack container) {
-        if (!container.hasItemMeta()) return null;
+    private List<ItemStack> removeEggsFromContainerItem(ItemStack container) {
+        List<ItemStack> removed = new ArrayList<>();
+        if (container == null || !container.hasItemMeta()) return removed;
         if (container.getItemMeta() instanceof BlockStateMeta bsm && bsm.getBlockState() instanceof org.bukkit.block.ShulkerBox box) {
             Inventory boxInv = box.getInventory();
-            ItemStack found = null;
+            boolean modified = false;
             for (int i = 0; i < boxInv.getSize(); i++) {
                 ItemStack inner = boxInv.getItem(i);
-                if (inner != null && eggManager.isOrContainsEgg(inner)) {
-                    if (found == null) found = inner.clone();
-                    boxInv.setItem(i, null);
+                if (inner != null && !inner.getType().isAir() && eggManager.isOrContainsEgg(inner)) {
+                    if (inner.getType() == Material.DRAGON_EGG) {
+                        removed.add(inner.clone());
+                        boxInv.setItem(i, null);
+                        modified = true;
+                    } else {
+                        List<ItemStack> sub = removeEggsFromContainerItem(inner);
+                        if (!sub.isEmpty()) {
+                            removed.addAll(sub);
+                            boxInv.setItem(i, inner);
+                            modified = true;
+                        }
+                    }
                 }
             }
-            if (found != null) {
+            if (modified) {
                 bsm.setBlockState(box);
                 container.setItemMeta(bsm);
-                return found;
             }
-        }
-        if (container.getItemMeta() instanceof BundleMeta bm) {
+        } else if (container.getItemMeta() instanceof BundleMeta bm) {
             List<ItemStack> remaining = new ArrayList<>();
-            ItemStack found = null;
+            boolean modified = false;
             for (ItemStack inner : bm.getItems()) {
-                if (inner != null && eggManager.isOrContainsEgg(inner)) {
-                    if (found == null) found = inner.clone();
-                } else if (inner != null) {
+                if (inner == null || inner.getType().isAir()) continue;
+                if (eggManager.isOrContainsEgg(inner)) {
+                    if (inner.getType() == Material.DRAGON_EGG) {
+                        removed.add(inner.clone());
+                        modified = true;
+                    } else {
+                        List<ItemStack> sub = removeEggsFromContainerItem(inner);
+                        if (!sub.isEmpty()) {
+                            removed.addAll(sub);
+                            modified = true;
+                        }
+                        remaining.add(inner);
+                    }
+                } else {
                     remaining.add(inner);
                 }
             }
-            if (found != null) {
+            if (modified) {
                 bm.setItems(remaining);
                 container.setItemMeta(bm);
-                return found;
             }
         }
-        return null;
+        return removed;
     }
 
     public void load() {

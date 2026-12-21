@@ -5,6 +5,10 @@ import de.Z7534.ztonesmp.clansystem.utils.ColorUtils;
 import de.Z7534.ztonesmp.util.ConfigUtil;
 import de.Z7534.ztonesmp.util.SmallCapsUtil;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -86,9 +90,6 @@ public class MessageManager {
             if (text.contains("{" + key + "}")) {
                 text = text.replace("{" + key + "}", val);
             }
-            if (!text.contains("%" + key + "%") && !text.contains("{" + key + "}") && text.contains(key)) {
-                text = text.replace(key, val);
-            }
         }
         return text;
     }
@@ -149,6 +150,27 @@ public class MessageManager {
 
     public void broadcastExcept(String path, Player exceptPlayer) {
         broadcastExcept(path, exceptPlayer, Map.of());
+    }
+
+    public void sendClickableDecision(Player target, String acceptCommand, String denyCommand) {
+        if (target == null || !target.isOnline()) return;
+        Component prefixComp = ColorUtils.colorize(prefix);
+        Component acceptBtn = Component.text(SmallCapsUtil.toSmallCaps("[✔ Annehmen]"))
+                .color(NamedTextColor.GREEN)
+                .decorate(TextDecoration.BOLD)
+                .clickEvent(ClickEvent.runCommand(acceptCommand))
+                .hoverEvent(HoverEvent.showText(Component.text(SmallCapsUtil.toSmallCaps("Klicke zum Annehmen: ") + acceptCommand, NamedTextColor.GREEN)));
+        Component denyBtn = Component.text(SmallCapsUtil.toSmallCaps("[✖ Ablehnen]"))
+                .color(NamedTextColor.RED)
+                .decorate(TextDecoration.BOLD)
+                .clickEvent(ClickEvent.runCommand(denyCommand))
+                .hoverEvent(HoverEvent.showText(Component.text(SmallCapsUtil.toSmallCaps("Klicke zum Ablehnen: ") + denyCommand, NamedTextColor.RED)));
+
+        Component line = prefixComp
+                .append(acceptBtn)
+                .append(Component.text("  "))
+                .append(denyBtn);
+        target.sendMessage(line);
     }
 
     public static Map<String, String> of(String... pairs) {

@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.4.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.5.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -24,6 +24,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 16. [Changelog v1.3.1](#15-changelog-v131)
 17. [Changelog v1.3.2](#changelog-v132)
 18. [Changelog v1.4.0](#changelog-v140)
+19. [Changelog v1.5.0](#changelog-v150)
 
 ---
 
@@ -51,8 +52,8 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 | `/clan create <Name>` | Erstellt einen neuen Clan | `clansystem.create` |
 | `/clan disband` | Löst den eigenen Clan auf | Leader |
 | `/clan leave` | Verlässt den aktuellen Clan | `clansystem.leave` |
-| `/clan invite <Spieler>` / `/clan accept` | Lädt Spieler ein bzw. nimmt Einladungen an | `clansystem.invite` / `clansystem.join` |
-| `/clan apply <Clan>` / `/clan join <Clan>` | Bewirbt sich bei einem Clan bzw. tritt bei | `clansystem.join` |
+| `/clan invite <Spieler>` / `/clan accept [Clan]` / `/clan deny [Clan]` | Lädt Spieler ein bzw. nimmt Einladungen an/lehnt sie ab | `clansystem.invite` / `clansystem.join` |
+| `/clan apply <Clan>` / `/clan applyaccept\|applydeny <Spieler>` / `/clan join <Clan>` | Bewirbt sich bei einem Clan, bearbeitet Bewerbungen bzw. tritt bei | `clansystem.join` / `clansystem.invite` |
 | `/clan kick <Spieler>` | Entfernt ein Mitglied aus dem Clan | `clansystem.kick` |
 | `/clan sethome` / `/clan home` / `/clan delhome` | Verwaltet das Clan-Home | `clansystem.home` |
 | `/clan setwarp <Name>` / `/clan warp <Name>` / `/clan delwarp <Name>` / `/clan warps` | Verwaltet Clan-Warps | `clansystem.warp` |
@@ -60,10 +61,10 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 | `/clan bank [deposit\|withdraw\|info\|transactions\|top\|taxes]` | Verwaltet die Clankasse (Vault) | `clansystem.use` |
 | `/clan deposit <Betrag>` / `/clan withdraw <Betrag>` | Ein- & Auszahlung direkt über Hauptbefehl | `clansystem.use` |
 | `/clan taxes` | Zeigt anstehende Clan-Steuern & Schonfrist | `clansystem.use` |
-| `/clan top [kills\|bank]` | Zeigt Top-Clans nach Kills oder Clankasse | `clansystem.top` |
+| `/clan top [kills\|balance]` | Zeigt Top-Clans nach Kills oder Clankasse | `clansystem.top` |
 | `/clan info [Clan]` / `/clan list` | Zeigt Clan-Infos bzw. Clan-Liste | `clansystem.info` / `clansystem.list` |
 | `/clan chat <Nachricht>` / `/clan ac <Nachricht>` | Schreibt in den Clan- bzw. Allianz-Chat | `clansystem.chat` / `clansystem.ally` |
-| `/clan ally <invite\|accept\|remove> <Clan>` | Verwaltet Clan-Allianzen | `clansystem.ally` |
+| `/clan ally <invite\|accept\|deny\|remove> <Clan>` | Verwaltet Clan-Allianzen | `clansystem.ally` |
 | `/clan rank <set\|create\|delete\|rename>` | Verwaltet Clan-Ränge | `clansystem.rank` |
 | `/clan settings` / `/clan suffix <Tag>` | Öffnet Einstellungen bzw. setzt Suffix | `clansystem.settings` |
 | `/clan promote <Spieler>` / `/clan demote <Spieler>` / `/clan transfer <Spieler>` | Befördert/degradiert Mitglieder oder überträgt Leadership | Leader / Rangrecht |
@@ -258,3 +259,25 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * Ist der Träger 7 Tage offline oder erfüllt die Wochen-Quest nicht rechtzeitig, landet der **exakte Original-ItemStack** (inkl. Custom-Lore/Name/PDC) im Admin-Vault; Offline-Spielern wird das Ei beim nächsten Join automatisch entzogen.
   * Admins (OP / `*` / `dragonegg.admin`) erhalten sofort und bei jedem Join eine klickbare SmallCaps-Benachrichtigung für `/dragonegg vault`.
   * Ist der Vault leer, zeigt `/dragonegg vault` eine Fallback-Nachricht (inkl. aktuellem Träger, falls das Ei noch in einem Inventar ist).
+
+---
+
+## Changelog v1.5.0
+
+### 🔄 Volle Ztone-Parität, ProtocolLib-Glow-Fixes & Folia-26.2-Härtung
+* **Versionierung:** Plugin auf Version `1.5.0` (`+0.1.0` Minor) angehoben.
+* **Clansystem-Parität mit Ztone:**
+  * **Global-Chat-Broadcasts:** `broadcasts.member-kicked`, `broadcasts.alliance-formed` und `broadcasts.alliance-broken` ergänzt; Gründung, Auflösung, Beitritt, Austritt, Kick sowie Allianz geschlossen/aufgelöst erscheinen sauber global im Chat.
+  * **Klickbare `[✔ Annehmen]` / `[✖ Ablehnen]` Chat-Buttons:** `MessageManager.sendClickableDecision()` für Clan-Einladungen (`/clan accept|deny`), Bewerbungen (`/clan applyaccept|applydeny`) und Allianz-Anfragen (`/clan ally accept|deny`).
+  * **Kontextbezogene `/clan` Tab-Completion:** Vollständig auf Ztone-Stand (`deny`, `applyaccept`, `applydeny`, `home`/`delhome`, `ally invite|accept|deny|remove` kontextgefiltert, `rank delete|rename`, Case-Insensitive `warp`/`delwarp`, `/clan top [kills|balance]`).
+  * **`ChatInputManager`:** SmallCaps + Prefix bei Abbruch angeglichen.
+* **ProtocolLib-Glow & DragonEgg (Folia 26.2):**
+  * `GlowPacketHook`: `packet.shallowClone()` + `event.setPacket(cloned)` verhindert Shared-Packet-Mutationen zwischen Viewern.
+  * `GlowManager`: `externalGlowingPlayers` cached nur noch Potion-Glow (kein 5-Sekunden-Stale-Cache nach DragonEgg-Verlust).
+  * `DragonEggManager`: Metadata-Refresh beim Aufheben, Verlieren und Bypass-Toggle bei aktivem Clan-Glow.
+  * **Dupe- & Container-Fixes:** Cursor-Dupe & Bypass-Logout-Dupe in `DragonEggQuestManager` behoben, Mob-Pickup & MC-26.2-`*_SHELF`-Blöcke geblockt, `block-containers`-Toggle & `messages.only-players` ergänzt, Admin-Check & EventPriority im Vault-GUI gefixt, `onEntityDeathQuest` & `tick()` Folia-thread-safe gemacht.
+* **Clansystem GUIs, DB, Deathchest, ClearLag & PlayRewards (Folia-Härtung & Bugfixes):**
+  * **Exploit- & Bugfixes:** `ClanChestGUI` (Folia Cross-Region-Schutz, `COLLECT_TO_CURSOR`/`SWAP_OFFHAND`-Fix, Resize-Dupe-Fix), `ClanBankTransactionsGUI` (atomares Withdraw + Re-Auth), `ClanRankEditGUI` (Privilege-Escalation-Fix), `ClanSettingsGUI` (Admin-Rename), `ClanApplicationActionsGUI`, `ClanTopGUI`, `ClanIconGUI`, `ColorUtils` (`&x`-Hex + `stripColors`), `MessageManager.applyPlaceholders`, `EconomyManager` (`ThreadLocal`), `ClanTaxManager` (atomare Abbuchung + Doppel-`$$`-Fix), `GUIListener` (`getHolder(false)`), doppelten DB-Backup-Task entfernt, `SqliteDialect` (`busy_timeout=10000`).
+  * `DeathChestManager` & `DeathChestListener`: Folia-Thread-Safety in `tick()`, `findSafePlacement()`, `cleanOrphanHolograms()` & `clearAll()`, `keepInventory`-Respekt, `persistence`-Check, `?`→`»`-Titel-Fix.
+  * `ClearLagManager`: `/clearlag clear` über `GlobalRegionScheduler`, `interval-seconds`-Guard.
+  * `PlayRewards`: MariaDB/MySQL-Upsert, `tier_1` (`0.5h`), `isStreakClaimedToday`, ungültige `/staffclaim addclaims`-Zeilen aus `playtime.yml` entfernt, MC-26.2-Sounds, `Text.line()` (keine kursiven GUIs), Prefix & `GitHubUpdateChecker` auf `»`-Standard gebracht.

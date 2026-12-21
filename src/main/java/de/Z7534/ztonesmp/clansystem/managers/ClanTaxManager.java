@@ -58,7 +58,7 @@ public class ClanTaxManager {
         }
     }
 
-    public void checkTaxes() {
+    public synchronized void checkTaxes() {
         if (!plugin.getConfigManager().isTaxesEnabled()) {
             return;
         }
@@ -109,7 +109,9 @@ public class ClanTaxManager {
             taxed++;
             totalCollected += taxAmount;
 
-            clan.setBalance(clan.getBalance() - taxAmount);
+            synchronized (clan) {
+                clan.setBalance(clan.getBalance() - taxAmount);
+            }
             plugin.getDatabaseManager().updateClan(clan);
 
             ClanBankTransaction tx = new ClanBankTransaction(
@@ -129,7 +131,7 @@ public class ClanTaxManager {
                     MessageManager.of("amount", formattedTax, "balance", formattedBalance)));
 
             if (clan.isInDebt()) {
-                String formattedDebt = eco != null ? eco.format(clan.getDebt()) : (clan.getDebt() + " $");
+                String formattedDebt = String.format(java.util.Locale.GERMANY, "%,.2f", clan.getDebt());
                 clan.broadcastMessage(plugin.getMessageManager().get("bank.taxes-debt-warning",
                         MessageManager.of("debt", formattedDebt)));
             }

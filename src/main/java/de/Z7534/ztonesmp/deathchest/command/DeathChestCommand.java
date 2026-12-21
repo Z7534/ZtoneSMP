@@ -204,7 +204,7 @@ public class DeathChestCommand implements CommandExecutor, TabCompleter {
 
     private void sendHelp(CommandSender sender) {
         if (sender.hasPermission("deathchest.admin")) {
-            sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/deathchest <bypass|world|clear|reload></yellow></gray>"));
+            sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/deathchest [bypass|world|clear|reload]</yellow></gray>"));
         } else if (sender.hasPermission(DeathChestBypassManager.PERMISSION)) {
             sender.sendMessage(Text.line(config.getPrefix() + " <gray>Verwendung: <yellow>/deathchest bypass [on|off] [spieler]</yellow></gray>"));
         } else {

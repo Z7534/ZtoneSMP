@@ -104,10 +104,11 @@ public class GlowPacketHook {
         }
 
         // Betrachter ist NICHT im selben Clan -> Glow-Bit (0x40) aus den Metadaten entfernen
-        stripGlowBit(packet);
+        stripGlowBit(event);
     }
 
-    private void stripGlowBit(PacketContainer packet) {
+    private void stripGlowBit(PacketEvent event) {
+        PacketContainer packet = event.getPacket();
         List<WrappedDataValue> values = packet.getDataValueCollectionModifier().read(0);
         if (values == null || values.isEmpty()) {
             return;
@@ -130,7 +131,9 @@ public class GlowPacketHook {
         }
 
         if (changed) {
-            packet.getDataValueCollectionModifier().write(0, newValues);
+            PacketContainer cloned = packet.shallowClone();
+            cloned.getDataValueCollectionModifier().write(0, newValues);
+            event.setPacket(cloned);
         }
     }
 }

@@ -8,6 +8,9 @@
 # Droppen und Platzieren als Block sind erlaubt. Beim Tod landet das Ei
 # normal in der Deathchest.
 
+# Container-Sperre für das Drachenei (Kisten, Bundles, Shulker, ItemFrames, Mobs, Regale)
+block-containers: true
+
 # Wöchentliche DragonEgg-Quest & Offline-Einzug
 # Fortschritt zählt NUR solange das Drachenei im Inventar ist.
 quest:
@@ -21,6 +24,7 @@ quest:
 messages:
   prefix: "<gradient:#DDA0DD:#BA55D3><bold>DRAGONEGG</bold></gradient> <dark_gray>»</dark_gray>"
   no-permission: "<prefix> <red>Dazu hast du keine Berechtigung!</red>"
+  only-players: "<prefix> <red>Dieser Befehl kann nur von Spielern ausgeführt werden!</red>"
   reloaded: "<prefix> <green>Konfiguration wurde neu geladen.</green>"
   player-not-found: "<prefix> <red>Spieler <yellow>{player}</yellow> ist nicht online.</red>"
   egg-obtained: "<prefix> <light_purple>Du trägst das Drachenei! Du leuchtest nun permanent für alle Spieler.</light_purple>"

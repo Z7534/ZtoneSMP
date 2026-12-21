@@ -38,9 +38,9 @@ public class PlaytimeConfig {
                 ConfigurationSection itemSec = section.getConfigurationSection(key);
                 if (itemSec == null) continue;
 
-                long hours = itemSec.getLong("required_playtime_hours", 0);
-                long minutes = itemSec.getLong("required_playtime_minutes", 0);
-                long totalSec = (hours * 3600L) + (minutes * 60L);
+                double hours = itemSec.getDouble("required_playtime_hours", 0.0);
+                long minutes = itemSec.getLong("required_playtime_minutes", 0L);
+                long totalSec = Math.round(hours * 3600.0) + (minutes * 60L);
 
                 String name = itemSec.getString("name", key);
                 String matName = itemSec.getString("material", "DIAMOND");

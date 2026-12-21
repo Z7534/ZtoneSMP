@@ -22,18 +22,8 @@ public final class MessageUtil {
         if (message == null || message.isEmpty()) {
             return Component.empty();
         }
-        String converted = SmallCapsUtil.toSmallCaps(message);
-        if (converted.contains("<") && converted.contains(">")) {
-            return MINI_MESSAGE.deserialize(converted);
-        }
-        if (converted.contains("§")) {
-            return LEGACY_SECTION.deserialize(converted);
-        }
-        if (converted.contains("&")) {
-            String translated = ChatColor.translateAlternateColorCodes('&', converted);
-            return LEGACY_SECTION.deserialize(translated);
-        }
-        return MINI_MESSAGE.deserialize(converted);
+        String normalized = message.replace('§', '&');
+        return de.Z7534.ztonesmp.util.Text.line(normalized);
     }
 
     public static List<Component> parseList(List<String> lines) {

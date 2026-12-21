@@ -162,7 +162,8 @@ public class MainRewardMenu implements InventoryHolder {
             lore.add(MessageUtil.parse("<gray>Aktuelle Streak: <gold><bold>" + streak + " Tage</bold></gold>"));
             if (player.hasPermission("playrewards.streak.saver")) {
                 int saver = data != null ? data.getProtectionPointsLeft() : 0;
-                lore.add(MessageUtil.parse("<gray>Streak-Saver Schutzpunkte: <aqua>" + saver + "/1</aqua>"));
+                int maxSaver = plugin.getConfig().getInt("streak_saver.max_protection_points", 2);
+                lore.add(MessageUtil.parse("<gray>Streak-Saver Schutzpunkte: <aqua>" + saver + "/" + maxSaver + "</aqua>"));
             }
             if (availableStreak > 0) {
                 lore.add(Component.empty());

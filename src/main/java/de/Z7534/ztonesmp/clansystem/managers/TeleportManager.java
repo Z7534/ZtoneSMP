@@ -17,11 +17,13 @@ public class TeleportManager implements Listener {
 
     private static final class PendingTeleport {
         private final Location startLocation;
+        private final boolean cancelOnMove;
         private final Runnable onCancelled;
         private volatile ScheduledTask task;
 
-        private PendingTeleport(Location startLocation, Runnable onCancelled) {
+        private PendingTeleport(Location startLocation, boolean cancelOnMove, Runnable onCancelled) {
             this.startLocation = startLocation;
+            this.cancelOnMove = cancelOnMove;
             this.onCancelled = onCancelled;
         }
     }
@@ -46,42 +48,32 @@ public class TeleportManager implements Listener {
             return;
         }
 
-        PendingTeleport entry = cancelOnMove
-                ? new PendingTeleport(player.getLocation().clone(), onCancelled)
-                : null;
-        if (entry != null) {
-            pending.put(uuid, entry);
-        }
+        PendingTeleport entry = new PendingTeleport(player.getLocation().clone(), cancelOnMove, onCancelled);
+        pending.put(uuid, entry);
 
         long delayTicks = Math.max(1L, warmupSeconds * 20L);
         ScheduledTask scheduled = player.getScheduler().runDelayed(plugin, task -> {
-            if (entry != null) {
-                if (!pending.remove(uuid, entry)) {
-                    return;
-                }
+            if (!pending.remove(uuid, entry)) {
+                return;
             }
             if (player.isOnline()) {
                 onComplete.run();
             }
-        }, () -> {
-            if (entry != null) {
-                pending.remove(uuid, entry);
-            }
-        }, delayTicks);
+        }, () -> pending.remove(uuid, entry), delayTicks);
 
-        if (entry != null) {
-            entry.task = scheduled;
-        }
+        entry.task = scheduled;
     }
 
     @EventHandler
     public void onMove(PlayerMoveEvent event) {
+        if (!event.hasChangedBlock()) return;
+
         if (pending.isEmpty()) {
             return;
         }
         UUID uuid = event.getPlayer().getUniqueId();
         PendingTeleport p = pending.get(uuid);
-        if (p == null) {
+        if (p == null || !p.cancelOnMove) {
             return;
         }
 
@@ -98,7 +90,9 @@ public class TeleportManager implements Listener {
                 if (p.task != null) {
                     p.task.cancel();
                 }
-                p.onCancelled.run();
+                if (p.onCancelled != null) {
+                    p.onCancelled.run();
+                }
             }
         }
     }

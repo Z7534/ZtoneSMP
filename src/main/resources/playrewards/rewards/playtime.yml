@@ -22,11 +22,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 1.000 steine"
       - " <aqua>+ 8x Exp Bottle"
-      - " &7+ Du erhältst einen Bonus Claim"
     commands:
       - "steine give %player% 1000"
       - "give %player% experience_bottle 8"
-      - "staffclaim addclaims %player% 1"
 
   tier_2:
     required_playtime_hours: 1
@@ -54,9 +52,7 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 3.500 steine"
       - " <aqua>+ 4x Slime Ball"
-      - " &7+ Du erhältst einen Bonus Claim"
     commands:
-      - "staffclaim addclaims %player% 1"
       - "steine give %player% 3500"
       - "give %player% slime_ball 4"
 
@@ -103,11 +99,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 10.000 steine"
       - " <aqua>+ 16x Wind Charge"
-      - " &7+ Du erhältst 2 Bonus Claims"
     commands:
       - "steine give %player% 10000"
       - "give %player% wind_charge 16"
-      - "staffclaim addclaims %player% 2"
 
   tier_7:
     required_playtime_hours: 20
@@ -135,11 +129,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 15.000 steine"
       - " <aqua>+ 1x Totem of Undying"
-      - " &7+ Du erhältst 2 Bonus Claims"
     commands:
       - "steine give %player% 15000"
       - "give %player% totem_of_undying 1"
-      - "staffclaim addclaims %player% 2"
 
   tier_9:
     required_playtime_hours: 30
@@ -190,13 +182,11 @@ rewards:
       - " <green>+ Befehl: /feed"
       - " <light_purple>+ 1x Enchanted Golden Apple"
       - " <aqua>+ 8x Crying Obsidian"
-      - " &7+ Du erhältst 3 Bonus Claims"
     commands:
       - "lp user %player% permission set stonesmpcore.command.feed"
       - "steine give %player% 25000"
       - "give %player% enchanted_golden_apple 1"
       - "give %player% crying_obsidian 8"
-      - "staffclaim addclaims %player% 3"
 
   tier_12:
     required_playtime_hours: 60
@@ -242,11 +232,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 30.000 steine"
       - " <aqua>+ 2x Totem of Undying"
-      - " &7+ Du erhältst 3 Bonus Claims"
     commands:
       - "steine give %player% 30000"
       - "give %player% totem_of_undying 2"
-      - "staffclaim addclaims %player% 3"
 
   tier_15:
     required_playtime_hours: 80
@@ -259,10 +247,8 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 35.000 steine"
       - " <aqua>+ 6x Ancient Debris"
-      - " &7+ Du erhältst 3 Bonus Claims"
       - " <aqua>+ 3 Stunden, 3% Skill Boost: Kampf"
     commands:
-      - "staffclaim addclaims %player% 3"
       - "steine give %player% 35000"
       - "give %player% ancient_debris 5"
       - "lp user %player% permission settemp auraskills.multiplier.fighting.3 true 3h"
@@ -330,14 +316,12 @@ rewards:
       - " <green>+ Rang: Twinkle"
       - " <aqua>+ 1x Hühner Spawner"
       - " <light_purple>+ 1x Enchanted Golden Apple"
-      - " &7+ Du erhältst 5 Bonus Claims"
       - " <aqua>+ 2 Stunden 2% Skill Boost: Alle Skills"
     commands:
       - "steine give %player% 50000"
       - "lp user %player% parent add twinkle"
       - "smartspawner give %player% chicken 1"
       - "give %player% enchanted_golden_apple 1"
-      - "staffclaim addclaims %player% 5"
       - "lp user %player% permission settemp auraskills.multiplier.2 true 1h"
 
   tier_20:
@@ -368,11 +352,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 60.000 steine"
       - " <aqua>+ 12x Diamond Block"
-      - " &7+ Du erhältst 3 Bonus Claims"
     commands:
       - "steine give %player% 60000"
       - "give %player% diamond_block 12"
-      - "staffclaim addclaims %player% 3"
 
   tier_22:
     required_playtime_hours: 160
@@ -404,11 +386,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 70.000 steine"
       - " <light_purple>+ 1x Enchanted Golden Apple"
-      - " &7+ Du erhältst 4 Bonus Claims"
     commands:
       - "steine give %player% 70000"
       - "give %player% enchanted_golden_apple 1"
-      - "staffclaim addclaims %player% 4"
 
   tier_24:
     required_playtime_hours: 200
@@ -423,14 +403,12 @@ rewards:
       - " <green>+ Rang: Asteroid"
       - " <aqua>+ 1x Kuh Spawner"
       - " <aqua>+ 2x Totem of Undying"
-      - " &7+ Du erhältst 5 Bonus Claims"
       - " <aqua>+ 2 Stunden 3% Skill Boost: Alle Skills"
     commands:
       - "steine give %player% 85000"
       - "lp user %player% parent add asteroid"
       - "smartspawner give %player% cow 1"
       - "give %player% totem_of_undying 2"
-      - "staffclaim addclaims %player% 5"
       - "lp user %player% permission settemp auraskills.multiplier.3 true 2h"
 
   tier_25:
@@ -461,11 +439,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 105.000 steine"
       - " <aqua>+ 20x Diamond Block"
-      - " &7+ Du erhältst 4 Bonus Claims"
     commands:
       - "steine give %player% 105000"
       - "give %player% diamond_block 20"
-      - "staffclaim addclaims %player% 4"
 
   tier_27:
     required_playtime_hours: 260
@@ -496,12 +472,10 @@ rewards:
       - " <gold>+ 125.000 steine"
       - " <aqua>+ 3x Totem of Undying"
       - " <aqua>+ 3x Netherite Ingot"
-      - " &7+ Du erhältst 5 Bonus Claims"
     commands:
       - "steine give %player% 125000"
       - "give %player% totem_of_undying 3"
       - "give %player% netherite_ingot 3"
-      - "staffclaim addclaims %player% 5"
 
   tier_29:
     required_playtime_hours: 300
@@ -516,13 +490,11 @@ rewards:
       - " <green>+ Rang: Meteor"
       - " <aqua>+ 1x Skelett Spawner"
       - " <light_purple>+ 2x Enchanted Golden Apple"
-      - " &7+ Du erhältst 6 Bonus Claims"
     commands:
       - "steine give %player% 150000"
       - "lp user %player% parent add meteor"
       - "smartspawner give %player% skeleton 1"
       - "give %player% enchanted_golden_apple 2"
-      - "staffclaim addclaims %player% 6"
 
   tier_30:
     required_playtime_hours: 320
@@ -552,11 +524,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 180.000 steine"
       - " <aqua>+ 32x Diamond Block"
-      - " &7+ Du erhältst 5 Bonus Claims"
     commands:
       - "steine give %player% 180000"
       - "give %player% diamond_block 32"
-      - "staffclaim addclaims %player% 5"
 
   tier_32:
     required_playtime_hours: 360
@@ -587,12 +557,10 @@ rewards:
       - " <gold>+ 220.000 steine"
       - " <aqua>+ 1x Netherite Block"
       - " <light_purple>+ 2x Enchanted Golden Apple"
-      - " &7+ Du erhältst 6 Bonus Claims"
     commands:
       - "steine give %player% 220000"
       - "give %player% netherite_block 1"
       - "give %player% enchanted_golden_apple 2"
-      - "staffclaim addclaims %player% 6"
 
   tier_34:
     required_playtime_hours: 400
@@ -609,7 +577,6 @@ rewards:
       - " <aqua>+ 1x Elytra"
       - " <aqua>+ 4x Totem of Undying"
       - " <light_purple>+ 3x Enchanted Golden Apple"
-      - " &7+ Du erhältst 8 Bonus Claims"
     commands:
       - "steine give %player% 275000"
       - "lp user %player% parent add pulsar"
@@ -617,7 +584,6 @@ rewards:
       - "give %player% elytra 1"
       - "give %player% totem_of_undying 4"
       - "give %player% enchanted_golden_apple 3"
-      - "staffclaim addclaims %player% 8"
 
   tier_35:
     required_playtime_hours: 425
@@ -647,11 +613,9 @@ rewards:
       - "<yellow>Belohnungen:</yellow>"
       - " <gold>+ 350.000 steine"
       - " <aqua>+ 64x Diamond Block"
-      - " &7+ Du erhältst 8 Bonus Claims"
     commands:
       - "steine give %player% 350000"
       - "give %player% diamond_block 64"
-      - "staffclaim addclaims %player% 8"
 
   tier_37:
     required_playtime_hours: 475
@@ -685,11 +649,9 @@ rewards:
       - " <aqua>+ 2x Netherite Block"
       - " <aqua>+ 5x Totem of Undying"
       - " <light_purple>+ 5x Enchanted Golden Apple"
-      - " &7+ Du erhältst 12 Bonus Claims"
     commands:
       - "steine give %player% 500000"
       - "smartspawner give %player% blaze"
       - "give %player% netherite_block 2"
       - "give %player% totem_of_undying 5"
       - "give %player% enchanted_golden_apple 5"
-      - "staffclaim addclaims %player% 12"

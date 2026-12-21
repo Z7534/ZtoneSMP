@@ -48,7 +48,12 @@ public class PlaytimeService {
             Optional<Long> optSeconds = resolvePlaceholderToSeconds(op, placeholder, format);
             if (optSeconds.isPresent() && optSeconds.get() > 0) {
                 long sec = optSeconds.get();
-                setPlaytimeSeconds(uuid, sec);
+                cachedPlaytimeSeconds.put(uuid, sec);
+                PlayerData data = plugin.getDatabaseManager().getCachedData(uuid);
+                if (data != null) {
+                    data.setLocalPlaytimeSeconds(sec);
+                    data.resetSessionStartTime();
+                }
                 return sec;
             } else {
                 return getFallbackPlaytimeSeconds(uuid);

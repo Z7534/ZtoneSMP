@@ -28,8 +28,8 @@ public class ChatInputManager {
         pending.put(player.getUniqueId(), onInput);
 
         player.sendMessage(ColorUtils.colorize("&8&m--------------------------------"));
-        player.sendMessage(ColorUtils.colorize("&e" + prompt));
-        player.sendMessage(ColorUtils.colorize("&7Schreibe &c'abbrechen' &7in den Chat, um abzubrechen."));
+        player.sendMessage(ColorUtils.colorize(de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&e" + prompt)));
+        player.sendMessage(ColorUtils.colorize(de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&7Schreibe &c'abbrechen' &7in den Chat, um abzubrechen.")));
         player.sendMessage(ColorUtils.colorize("&8&m--------------------------------"));
     }
 
@@ -44,7 +44,8 @@ public class ChatInputManager {
         }
 
         if (message.equalsIgnoreCase("abbrechen") || message.equalsIgnoreCase("cancel")) {
-            player.sendMessage(ColorUtils.colorize("&cEingabe abgebrochen."));
+            player.sendMessage(ColorUtils.colorize(plugin.getMessageManager().getPrefix()
+                    + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&cEingabe abgebrochen.")));
             return true;
         }
 

@@ -27,12 +27,12 @@ public class ClearLagManager {
     public ClearLagManager(ZtoneSMP plugin, ClearLagConfig config) {
         this.plugin = plugin;
         this.config = config;
-        this.remainingSeconds = config.getIntervalSeconds();
+        this.remainingSeconds = Math.max(1, config.getIntervalSeconds());
     }
 
     public void start() {
         stop();
-        this.remainingSeconds = config.getIntervalSeconds();
+        this.remainingSeconds = Math.max(1, config.getIntervalSeconds());
         this.task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> tick(), 20L, 20L);
     }
 
@@ -54,7 +54,7 @@ public class ClearLagManager {
         } else if (remainingSeconds == config.getWarning1mSeconds()) {
             Bukkit.broadcast(config.getMessage("warning-1m"));
         } else if (remainingSeconds <= 0) {
-            remainingSeconds = config.getIntervalSeconds();
+            remainingSeconds = Math.max(1, config.getIntervalSeconds());
             clearGroundItemsAsync(cleared ->
                     Bukkit.broadcast(config.getMessage("cleared", Map.of("count", String.valueOf(cleared))))
             );
@@ -62,54 +62,63 @@ public class ClearLagManager {
     }
 
     public void clearGroundItemsAsync(IntConsumer onComplete) {
-        int minAge = config.getMinItemAgeTicks();
-        List<ChunkRef> chunksToScan = new ArrayList<>();
+        Bukkit.getGlobalRegionScheduler().execute(plugin, () -> {
+            int minAge = config.getMinItemAgeTicks();
+            List<ChunkRef> chunksToScan = new ArrayList<>();
 
-        for (World world : Bukkit.getWorlds()) {
-            for (Chunk chunk : world.getLoadedChunks()) {
-                chunksToScan.add(new ChunkRef(world, chunk.getX(), chunk.getZ()));
+            for (World world : Bukkit.getWorlds()) {
+                for (Chunk chunk : world.getLoadedChunks()) {
+                    chunksToScan.add(new ChunkRef(world, chunk.getX(), chunk.getZ()));
+                }
             }
-        }
 
-        if (chunksToScan.isEmpty()) {
-            if (onComplete != null) {
-                onComplete.accept(0);
+            if (chunksToScan.isEmpty()) {
+                if (onComplete != null) {
+                    onComplete.accept(0);
+                }
+                return;
             }
-            return;
-        }
 
-        AtomicInteger clearedCount = new AtomicInteger(0);
-        AtomicInteger remainingChunks = new AtomicInteger(chunksToScan.size());
+            AtomicInteger clearedCount = new AtomicInteger(0);
+            AtomicInteger remainingChunks = new AtomicInteger(chunksToScan.size());
 
-        for (ChunkRef ref : chunksToScan) {
-            Bukkit.getRegionScheduler().execute(plugin, ref.world, ref.x, ref.z, () -> {
-                try {
-                    if (ref.world.isChunkLoaded(ref.x, ref.z)) {
-                        Chunk chunk = ref.world.getChunkAt(ref.x, ref.z);
-                        for (Entity entity : chunk.getEntities()) {
-                            if (entity instanceof Item item && item.isValid()) {
-                                if (item.getTicksLived() < minAge) {
-                                    continue;
+            for (ChunkRef ref : chunksToScan) {
+                Bukkit.getRegionScheduler().execute(plugin, ref.world, ref.x, ref.z, () -> {
+                    try {
+                        if (ref.world.isChunkLoaded(ref.x, ref.z)) {
+                            Chunk chunk = ref.world.getChunkAt(ref.x, ref.z);
+                            for (Entity entity : chunk.getEntities()) {
+                                if (entity instanceof Item item && item.isValid()) {
+                                    if (item.getTicksLived() < minAge) {
+                                        continue;
+                                    }
+                                    item.remove();
+                                    clearedCount.incrementAndGet();
                                 }
-                                item.remove();
-                                clearedCount.incrementAndGet();
                             }
                         }
+                    } catch (Throwable ignored) {
+                    } finally {
+                        if (remainingChunks.decrementAndGet() == 0 && onComplete != null) {
+                            onComplete.accept(clearedCount.get());
+                        }
                     }
-                } catch (Throwable ignored) {
-                } finally {
-                    if (remainingChunks.decrementAndGet() == 0 && onComplete != null) {
-                        onComplete.accept(clearedCount.get());
-                    }
-                }
-            });
-        }
+                });
+            }
+        });
     }
 
     private record ChunkRef(World world, int x, int z) {}
 
     public void resetTimer() {
-        this.remainingSeconds = config.getIntervalSeconds();
+        this.remainingSeconds = Math.max(1, config.getIntervalSeconds());
+    }
+
+    public void syncWithConfig() {
+        int interval = Math.max(1, config.getIntervalSeconds());
+        if (this.remainingSeconds > interval || this.remainingSeconds <= 0) {
+            this.remainingSeconds = interval;
+        }
     }
 
     public int getRemainingSeconds() {

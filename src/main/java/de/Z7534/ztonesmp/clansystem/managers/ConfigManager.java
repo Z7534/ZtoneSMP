@@ -135,6 +135,9 @@ public class ConfigManager {
     private boolean broadcastClanDisbanded = true;
     private boolean broadcastMemberJoined = true;
     private boolean broadcastMemberLeft = true;
+    private boolean broadcastMemberKicked = true;
+    private boolean broadcastAllianceFormed = true;
+    private boolean broadcastAllianceBroken = true;
 
     private final List<ClanRank> defaultRanks = new ArrayList<>();
     private boolean chestLogging = true;
@@ -292,6 +295,9 @@ public class ConfigManager {
             broadcastClanDisbanded = bc.getBoolean("clan-disbanded", true);
             broadcastMemberJoined = bc.getBoolean("member-joined", true);
             broadcastMemberLeft = bc.getBoolean("member-left", true);
+            broadcastMemberKicked = bc.getBoolean("member-kicked", true);
+            broadcastAllianceFormed = bc.getBoolean("alliance-formed", true);
+            broadcastAllianceBroken = bc.getBoolean("alliance-broken", true);
         }
     }
 
@@ -443,6 +449,9 @@ public class ConfigManager {
     public boolean isBroadcastClanDisbanded() { return broadcastClanDisbanded; }
     public boolean isBroadcastMemberJoined() { return broadcastMemberJoined; }
     public boolean isBroadcastMemberLeft() { return broadcastMemberLeft; }
+    public boolean isBroadcastMemberKicked() { return broadcastMemberKicked; }
+    public boolean isBroadcastAllianceFormed() { return broadcastAllianceFormed; }
+    public boolean isBroadcastAllianceBroken() { return broadcastAllianceBroken; }
 
     public List<ClanRank> getDefaultRanks() { return defaultRanks; }
     public boolean isChestLogging() { return chestLogging; }

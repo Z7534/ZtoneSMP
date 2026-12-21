@@ -91,8 +91,8 @@ public class ColorUtils {
     }
 
     private static final Pattern HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
-    private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("&([0-9a-fk-or])");
-    private static final Pattern SECTION_COLOR_CODE_PATTERN = Pattern.compile("\\\\u00A7[0-9a-fk-or]");
+    private static final Pattern COLOR_CODE_PATTERN = Pattern.compile("&([0-9a-fk-orxA-FK-ORX])");
+    private static final Pattern SECTION_COLOR_CODE_PATTERN = Pattern.compile("\u00A7[0-9a-fk-orxA-FK-ORX]");
     private static final Pattern FORMAT_CODE_PATTERN = Pattern.compile("&([klmnoKLMNO])");
     private static final Pattern HEX_VALIDATION_PATTERN = Pattern.compile("^#?[A-Fa-f0-9]{6}$");
 
@@ -115,7 +115,7 @@ public class ColorUtils {
 
         char[] chars = message.toCharArray();
         for (int i = 0; i < chars.length - 1; i++) {
-            if (chars[i] == '&' && "0123456789AaBbCcDdEeFfKkLlMmNnOoRr".indexOf(chars[i + 1]) > -1) {
+            if (chars[i] == '&' && "0123456789AaBbCcDdEeFfKkLlMmNnOoRrXx".indexOf(chars[i + 1]) > -1) {
                 chars[i] = '\u00A7';
                 chars[i + 1] = Character.toLowerCase(chars[i + 1]);
             }

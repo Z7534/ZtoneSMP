@@ -43,7 +43,7 @@ public class SqliteDialect implements SqlDialect {
         hikariConfig.setMaximumPoolSize(5);
         hikariConfig.setConnectionTimeout(15000);
         hikariConfig.setMaxLifetime(0);
-        hikariConfig.setConnectionInitSql("PRAGMA foreign_keys = ON;");
+        hikariConfig.setConnectionInitSql("PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 10000;");
     }
 
     @Override

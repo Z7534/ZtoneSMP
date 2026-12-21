@@ -13,7 +13,7 @@ softdepend: [ Vault, PlaceholderAPI, ProtocolLib, floodgate, StoneSMPCore, Multi
 commands:
   ztonesmp:
     description: Hauptbefehl für das ZtoneSMP-Plugin
-    usage: /ztonesmp <reload|backup>
+    usage: /ztonesmp <reload|backup|status>
     permission: ztonesmp.admin
 
   clan:
@@ -31,7 +31,7 @@ commands:
 
   deathchest:
     description: Verwaltet die Todeskisten und den Lock-Bypass
-    usage: /deathchest <bypass|world|dimension|clear|reload> ...
+    usage: /deathchest <bypass|world|clear|reload> ...
 
   clearlag:
     description: Entfernt herumliegende Items auf dem Boden

@@ -160,6 +160,11 @@ public class ClanBankTransactionsGUI extends AbstractGUI {
             }
 
             plugin.getChatInputManager().request(player, "Gib den Betrag ein, den du einzahlen möchtest:", input -> {
+                ClanMember currentMember = clan.getMember(player.getUniqueId());
+                if (currentMember == null || (!clan.isLeader(player.getUniqueId()) && !currentMember.hasPermission(Permission.BANK_DEPOSIT))) {
+                    plugin.getMessageManager().send(player, "general.no-permission");
+                    return;
+                }
                 Double parsed = EconomyManager.parseAmount(input);
                 if (parsed == null || parsed <= 0) {
                     plugin.getMessageManager().send(player, "bank.invalid-amount");
@@ -221,6 +226,11 @@ public class ClanBankTransactionsGUI extends AbstractGUI {
             }
 
             plugin.getChatInputManager().request(player, "Gib den Betrag ein, den du auszahlen möchtest:", input -> {
+                ClanMember currentMember = clan.getMember(player.getUniqueId());
+                if (currentMember == null || (!clan.isLeader(player.getUniqueId()) && !currentMember.hasPermission(Permission.BANK_WITHDRAW))) {
+                    plugin.getMessageManager().send(player, "general.no-permission");
+                    return;
+                }
                 Double parsed = EconomyManager.parseAmount(input);
                 if (parsed == null || parsed <= 0) {
                     plugin.getMessageManager().send(player, "bank.invalid-amount");
@@ -228,17 +238,17 @@ public class ClanBankTransactionsGUI extends AbstractGUI {
                 }
                 double amount = parsed;
 
-                if (!clan.hasBalance(amount)) {
+                if (!clan.withdraw(amount)) {
                     plugin.getMessageManager().send(player, "bank.insufficient-clan-funds");
                     return;
                 }
 
                 if (!eco.depositPlayer(player, amount)) {
+                    clan.deposit(amount);
                     plugin.getMessageManager().send(player, "bank.error");
                     return;
                 }
 
-                clan.withdraw(amount);
                 plugin.getDatabaseManager().updateClan(clan);
                 ClanBankTransaction tx = new ClanBankTransaction(
                         clan.getId(),

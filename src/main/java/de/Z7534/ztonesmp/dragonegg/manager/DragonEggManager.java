@@ -24,6 +24,7 @@ public class DragonEggManager {
     private final DragonEggBypassManager bypassManager;
 
     private final Set<UUID> eggHolders = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> activeGlowingHolders = ConcurrentHashMap.newKeySet();
     private ScheduledTask scanTask;
 
     public DragonEggManager(ZtoneSMP plugin, DragonEggConfig config, DragonEggBypassManager bypassManager) {
@@ -69,6 +70,7 @@ public class DragonEggManager {
             }
         }
         eggHolders.clear();
+        activeGlowingHolders.clear();
     }
 
     public void scanAllOnlinePlayers() {
@@ -167,6 +169,7 @@ public class DragonEggManager {
         boolean holdsEgg = checkHoldsEgg(player);
         UUID uuid = player.getUniqueId();
         boolean wasHolder = eggHolders.contains(uuid);
+        boolean wasEggGlowing = activeGlowingHolders.contains(uuid);
 
         if (holdsEgg) {
             if (!wasHolder) {
@@ -177,21 +180,43 @@ public class DragonEggManager {
             boolean bypassed = bypassManager.isActive(player);
 
             if (!bypassed) {
+                activeGlowingHolders.add(uuid);
                 if (!player.isGlowing()) {
+                    player.setGlowing(true);
+                } else if (!wasEggGlowing) {
+                    // War bereits wegen Clan-Glow am Leuchten -> Metadata-Refresh, damit alle Spieler den DragonEgg-Glow sehen
+                    player.setGlowing(false);
                     player.setGlowing(true);
                 }
             } else {
-                if (!hasOtherGlowActive(player) && player.isGlowing()) {
+                activeGlowingHolders.remove(uuid);
+                boolean clanGlow = plugin.getGlowManager() != null && plugin.getGlowManager().isClanGlowActive(player);
+                boolean potionGlow = player.hasPotionEffect(PotionEffectType.GLOWING);
+                if (!clanGlow && !potionGlow) {
+                    if (player.isGlowing()) {
+                        player.setGlowing(false);
+                    }
+                } else if (wasEggGlowing && clanGlow && !potionGlow) {
                     player.setGlowing(false);
+                    player.setGlowing(true);
                 }
             }
         } else {
+            activeGlowingHolders.remove(uuid);
             if (wasHolder) {
                 eggHolders.remove(uuid);
                 player.sendMessage(config.getMessage("egg-lost"));
 
-                if (!hasOtherGlowActive(player) && player.isGlowing()) {
+                boolean clanGlow = plugin.getGlowManager() != null && plugin.getGlowManager().isClanGlowActive(player);
+                boolean potionGlow = player.hasPotionEffect(PotionEffectType.GLOWING);
+                if (!clanGlow && !potionGlow) {
+                    if (player.isGlowing()) {
+                        player.setGlowing(false);
+                    }
+                } else if (clanGlow && !potionGlow) {
+                    // Metadata-Refresh erzwingen, damit Nicht-Clan-Mitglieder den beendeten DragonEgg-Glow sofort verlieren
                     player.setGlowing(false);
+                    player.setGlowing(true);
                 }
             }
         }
@@ -200,6 +225,7 @@ public class DragonEggManager {
     public void onQuit(Player player) {
         if (player == null) return;
         eggHolders.remove(player.getUniqueId());
+        activeGlowingHolders.remove(player.getUniqueId());
         if (Bukkit.isOwnedByCurrentRegion(player) && !hasOtherGlowActive(player)) {
             player.setGlowing(false);
         }

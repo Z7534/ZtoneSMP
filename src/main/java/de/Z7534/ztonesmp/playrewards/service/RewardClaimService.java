@@ -164,38 +164,50 @@ public class RewardClaimService {
         }
 
         int claimedCount = 0;
+        boolean blockOnFull = "BLOCK".equalsIgnoreCase(plugin.getConfig().getString("gui.full_inventory_handling", "BLOCK"));
+        int freeSlots = countFreeSlots(player);
         boolean inventoryBlocked = false;
 
         for (RewardItem item : availableDaily) {
-            if (!handleInventoryCheck(player)) {
+            if (blockOnFull && freeSlots <= 0) {
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                playLockedSound(player);
                 inventoryBlocked = true;
                 break;
             }
             data.getClaimedDailyTiers().add(item.getId());
             executeRewardCommands(player, item);
             claimedCount++;
+            freeSlots--;
         }
 
         if (!inventoryBlocked) {
             for (RewardItem item : availableStreak) {
-                if (!handleInventoryCheck(player)) {
+                if (blockOnFull && freeSlots <= 0) {
+                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                    playLockedSound(player);
                     inventoryBlocked = true;
                     break;
                 }
                 data.getClaimedStreakMilestones().add(item.getRequiredStreakDays());
+                data.setStreakClaimedToday(true);
                 executeRewardCommands(player, item);
                 claimedCount++;
+                freeSlots--;
             }
         }
 
         if (!inventoryBlocked) {
             for (RewardItem item : availablePlaytime) {
-                if (!handleInventoryCheck(player)) {
+                if (blockOnFull && freeSlots <= 0) {
+                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                    playLockedSound(player);
                     break;
                 }
                 data.getClaimedPlaytimeTiers().add(item.getId());
                 executeRewardCommands(player, item);
                 claimedCount++;
+                freeSlots--;
             }
         }
 
@@ -257,6 +269,7 @@ public class RewardClaimService {
         PlayerData data = plugin.getDatabaseManager().getCachedData(player.getUniqueId());
         if (data != null) {
             data.getClaimedStreakMilestones().add(item.getRequiredStreakDays());
+            data.setStreakClaimedToday(true);
             plugin.getDatabaseManager().savePlayerDataAsync(data);
         }
 
@@ -327,18 +340,34 @@ public class RewardClaimService {
         playSound(player, "gui.sounds.click.sound", Sound.UI_BUTTON_CLICK);
     }
 
+    private int countFreeSlots(Player player) {
+        int free = 0;
+        for (org.bukkit.inventory.ItemStack stack : player.getInventory().getStorageContents()) {
+            if (stack == null || stack.getType().isAir()) {
+                free++;
+            }
+        }
+        return free;
+    }
+
     private void playSound(Player player, String configPath, Sound fallback) {
         try {
             String soundName = plugin.getConfig().getString(configPath);
             Sound sound = fallback;
-            if (soundName != null) {
-                NamespacedKey key = NamespacedKey.minecraft(soundName.toLowerCase().replace('.', '_'));
-                Sound found = Registry.SOUNDS.get(key);
+            if (soundName != null && !soundName.isBlank()) {
+                String lower = soundName.trim().toLowerCase(java.util.Locale.ROOT);
+                Sound found = Registry.SOUNDS.get(NamespacedKey.minecraft(lower.replace('_', '.')));
+                if (found == null) {
+                    found = Registry.SOUNDS.get(NamespacedKey.minecraft(lower));
+                }
                 if (found != null) {
                     sound = found;
                 }
             }
-            player.playSound(player.getLocation(), sound, 1.0f, 1.0f);
+            String basePath = configPath.endsWith(".sound") ? configPath.substring(0, configPath.length() - 6) : configPath;
+            float volume = (float) plugin.getConfig().getDouble(basePath + ".volume", 1.0);
+            float pitch = (float) plugin.getConfig().getDouble(basePath + ".pitch", 1.0);
+            player.playSound(player.getLocation(), sound, volume, pitch);
         } catch (Exception ignored) {
             player.playSound(player.getLocation(), fallback, 1.0f, 1.0f);
         }

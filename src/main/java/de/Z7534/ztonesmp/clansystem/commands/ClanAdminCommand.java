@@ -813,7 +813,7 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
 
             plugin.getMessageManager().send(sender, "admin.taxes.taxes-info",
                     MessageManager.of(
-                            "enabled", plugin.getConfigManager().isTaxesEnabled() ? "§aAktiviert" : "§cDeaktiviert",
+                            "enabled", plugin.getConfigManager().isTaxesEnabled() ? "&aAktiviert" : "&cDeaktiviert",
                             "interval", String.valueOf(plugin.getConfigManager().getTaxesIntervalDays()),
                             "grace", String.valueOf(plugin.getConfigManager().getTaxesGracePeriodDays()),
                             "last_run", lastRunStr,
@@ -850,7 +850,8 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             plugin.getConfigManager().setBaseTax(parsed);
             EconomyManager eco = plugin.getEconomyManager();
             String formatted = eco != null ? eco.format(parsed) : String.format(Locale.GERMANY, "%,.2f $", parsed);
-            sender.sendMessage(ColorUtils.colorize("&aBasis-Steuer auf &e" + formatted + " &agesetzt."));
+            sender.sendMessage(ColorUtils.colorize(plugin.getMessageManager().getPrefix()
+                    + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&aBasis-Steuer auf &e" + formatted + " &agesetzt.")));
             return;
         }
 

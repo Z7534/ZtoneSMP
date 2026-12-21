@@ -81,7 +81,7 @@ public class ClanSuffixGUI extends AbstractGUI {
                     if (input.contains("&") || input.contains("§") || input.matches(".*<[^>]+>.*")
                             || !ColorUtils.stripColors(input).equals(input)) {
                         player.sendMessage(de.Z7534.ztonesmp.util.Text.line(plugin.getMessageManager().getPrefix()
-                                + " <red>Farb- oder Formatierungscodes (&, §, <...>) sind im Suffix nicht erlaubt!</red>"));
+                                + "<red>Farb- oder Formatierungscodes (&, §, <...>) sind im Suffix nicht erlaubt!</red>"));
                         new ClanSuffixGUI(plugin, player, clan, adminView).open();
                         return;
                     }

@@ -152,22 +152,20 @@ public class SQLiteStorage {
 
     public synchronized void savePlayerData(PlayerData data) {
         if (data == null) return;
-        String sql = "INSERT INTO playrewards_player_data (" +
+        String baseInsert = "INSERT INTO playrewards_player_data (" +
                 "uuid, current_streak, last_streak_date, streak_claimed_today, protection_points, " +
                 "last_daily_date, claimed_daily_tiers, claimed_playtime_tiers, claimed_streak_milestones, " +
                 "local_playtime_seconds, daily_playtime_seconds" +
-                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
-                "ON CONFLICT(uuid) DO UPDATE SET " +
-                "current_streak = excluded.current_streak, " +
-                "last_streak_date = excluded.last_streak_date, " +
-                "streak_claimed_today = excluded.streak_claimed_today, " +
-                "protection_points = excluded.protection_points, " +
-                "last_daily_date = excluded.last_daily_date, " +
-                "claimed_daily_tiers = excluded.claimed_daily_tiers, " +
-                "claimed_playtime_tiers = excluded.claimed_playtime_tiers, " +
-                "claimed_streak_milestones = excluded.claimed_streak_milestones, " +
-                "local_playtime_seconds = excluded.local_playtime_seconds, " +
-                "daily_playtime_seconds = excluded.daily_playtime_seconds;";
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = dbManager.getDialect().upsert(
+                baseInsert,
+                new String[]{"uuid"},
+                new String[]{
+                        "current_streak", "last_streak_date", "streak_claimed_today", "protection_points",
+                        "last_daily_date", "claimed_daily_tiers", "claimed_playtime_tiers",
+                        "claimed_streak_milestones", "local_playtime_seconds", "daily_playtime_seconds"
+                }
+        );
 
         try (Connection connection = dbManager.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {

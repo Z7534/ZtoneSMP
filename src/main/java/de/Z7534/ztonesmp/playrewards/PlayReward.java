@@ -186,7 +186,7 @@ public final class PlayReward {
     }
 
     public String getPrefix() {
-        return getConfig().getString("prefix", "<gray>[<gradient:#FFAA00:#FF5500><bold>PlayReward</bold></gradient><gray>] <reset>");
+        return getConfig().getString("prefix", "<gradient:#FFAA00:#FF5500><bold>ᴘʟᴀʏʀᴇᴡᴀʀᴅ</bold></gradient> <dark_gray>»</dark_gray> <reset>");
     }
 
     public ConfigManager getConfigManager() {

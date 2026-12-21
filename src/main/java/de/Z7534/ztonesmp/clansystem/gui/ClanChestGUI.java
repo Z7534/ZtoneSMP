@@ -70,11 +70,31 @@ public class ClanChestGUI implements InventoryHolder {
     }
 
     private void openOnEntityThread() {
+        if (!player.isOnline()) return;
         int expectedSize = clan.getChestSize();
         Inventory shared;
         synchronized (getLock(clan.getId())) {
             shared = activeClanInventories.get(clan.getId());
-            if (shared == null || shared.getSize() != expectedSize) {
+            if (shared != null) {
+                for (HumanEntity v : new ArrayList<>(shared.getViewers())) {
+                    if (!v.getUniqueId().equals(player.getUniqueId()) && !Bukkit.isOwnedByCurrentRegion(v)) {
+                        player.sendMessage(ColorUtils.colorize(plugin.getMessageManager().getPrefix()
+                                + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps("&cDie Clan-Truhe wird gerade von einem Mitglied in einer anderen Region genutzt!")));
+                        return;
+                    }
+                }
+            }
+            if (shared != null && shared.getSize() != expectedSize) {
+                for (HumanEntity viewer : new ArrayList<>(shared.getViewers())) {
+                    if (Bukkit.isOwnedByCurrentRegion(viewer)) {
+                        returnCursorAndClose(viewer);
+                    }
+                }
+                clan.setChestContents(cloneContents(shared.getContents()));
+                activeClanInventories.remove(clan.getId());
+                shared = null;
+            }
+            if (shared == null) {
                 String title = plugin.getMessageManager().getRaw("gui.chest");
                 shared = Bukkit.createInventory(this, expectedSize, ColorUtils.colorize(title));
 
@@ -89,10 +109,9 @@ public class ClanChestGUI implements InventoryHolder {
             }
             this.inventory = shared;
             this.originalContents = cloneContents(shared.getContents());
+            player.openInventory(inventory);
+            openChests.put(player.getUniqueId(), this);
         }
-
-        player.openInventory(inventory);
-        openChests.put(player.getUniqueId(), this);
     }
 
     public void handleClick(InventoryClickEvent event) {
@@ -109,28 +128,23 @@ public class ClanChestGUI implements InventoryHolder {
 
         // Verhindern, dass Spieler ohne Entnahme-Rechte Items aus der Truhe ziehen
         if (!allowWithdraw) {
-            // 1. Klick in die Clantruhe (oberes Inventar)
+            if (event.getAction() == InventoryAction.COLLECT_TO_CURSOR) {
+                event.setCancelled(true);
+                plugin.getMessageManager().send(clicker, "chest.no-withdraw-access");
+                return;
+            }
             if (rawSlot >= 0 && rawSlot < topSize) {
                 ItemStack current = inventory.getItem(rawSlot);
-                // Wenn im Slot ein Item liegt und der Spieler es aufheben, bewegen oder tauschen will:
                 if (current != null && !current.getType().isAir()) {
                     event.setCancelled(true);
                     plugin.getMessageManager().send(clicker, "chest.no-withdraw-access");
                     return;
                 }
-                // Mit Number-Key (Hotbar) ein Item in oder aus der Truhe tauschen:
-                if (event.getClick() == ClickType.NUMBER_KEY) {
+                if (event.getClick() == ClickType.NUMBER_KEY || event.getClick() == ClickType.SWAP_OFFHAND) {
                     event.setCancelled(true);
                     plugin.getMessageManager().send(clicker, "chest.no-withdraw-access");
                     return;
                 }
-            } else if (event.isShiftClick() && rawSlot >= topSize) {
-                // Shift-Klick aus dem Spieler-Inventar in die Truhe ist Einzahlen (erlaubt)
-            } else if (event.getAction() == InventoryAction.COLLECT_TO_CURSOR) {
-                // Doppelklick zieht Items aus der gesamten Truhe auf den Cursor -> blockieren
-                event.setCancelled(true);
-                plugin.getMessageManager().send(clicker, "chest.no-withdraw-access");
-                return;
             }
         }
 
@@ -191,7 +205,7 @@ public class ClanChestGUI implements InventoryHolder {
     }
 
     public void handleClose(InventoryCloseEvent event) {
-        if (inventory == null) return;
+        if (inventory == null || !event.getInventory().equals(inventory)) return;
         Player closer = (event.getPlayer() instanceof Player p) ? p : this.player;
 
         ItemStack[] contents;
@@ -225,12 +239,14 @@ public class ClanChestGUI implements InventoryHolder {
         long itemsBefore = countItems(baseline);
         long itemsAfter = countItems(contents);
 
-        if (itemsAfter > itemsBefore) {
-            clan.broadcastMessage(plugin.getMessageManager().get("chest.deposit",
-                    de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("player", closer.getName())));
-        } else if (itemsAfter < itemsBefore) {
-            clan.broadcastMessage(plugin.getMessageManager().get("chest.withdraw",
-                    de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("player", closer.getName())));
+        if (!adminView) {
+            if (itemsAfter > itemsBefore) {
+                clan.broadcastMessage(plugin.getMessageManager().get("chest.deposit",
+                        de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("player", closer.getName())));
+            } else if (itemsAfter < itemsBefore) {
+                clan.broadcastMessage(plugin.getMessageManager().get("chest.withdraw",
+                        de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("player", closer.getName())));
+            }
         }
     }
 
@@ -271,6 +287,7 @@ public class ClanChestGUI implements InventoryHolder {
         activeClanInventories.clear();
         openChests.clear();
         lastClanSnapshots.clear();
+        chestLocks.clear();
     }
 
     private static void returnCursorAndClose(HumanEntity viewer) {

@@ -88,26 +88,14 @@ public class DeathChestListener implements Listener {
         if (config.isWorldDisabled(victim.getWorld())) {
             return;
         }
+        if (event.getKeepInventory()) {
+            return;
+        }
 
         List<ItemStack> items = new ArrayList<>();
-        if (!event.getDrops().isEmpty()) {
-            for (ItemStack drop : event.getDrops()) {
-                if (drop != null && !drop.getType().isAir()) {
-                    items.add(drop.clone());
-                }
-            }
-            try {
-                for (ItemStack keep : event.getItemsToKeep()) {
-                    if (keep != null && !keep.getType().isAir()) {
-                        items.add(keep.clone());
-                    }
-                }
-            } catch (Throwable ignored) {}
-        } else {
-            for (ItemStack content : victim.getInventory().getContents()) {
-                if (content != null && !content.getType().isAir()) {
-                    items.add(content.clone());
-                }
+        for (ItemStack drop : event.getDrops()) {
+            if (drop != null && !drop.getType().isAir()) {
+                items.add(drop.clone());
             }
         }
 
@@ -116,16 +104,6 @@ public class DeathChestListener implements Listener {
         }
 
         event.getDrops().clear();
-        try {
-            event.getItemsToKeep().clear();
-        } catch (Throwable ignored) {}
-        try {
-            event.setKeepInventory(false);
-        } catch (Throwable ignored) {}
-
-        victim.getInventory().clear();
-        victim.getInventory().setArmorContents(new ItemStack[4]);
-        victim.getInventory().setItemInOffHand(null);
 
         Player killer = victim.getKiller();
         UUID killerUuid = null;
@@ -244,7 +222,7 @@ public class DeathChestListener implements Listener {
             }
         }
 
-        if (event.getClick() == ClickType.NUMBER_KEY) {
+        if (event.getClick() == ClickType.NUMBER_KEY || event.getClick() == ClickType.SWAP_OFFHAND) {
             if (event.getRawSlot() < topInv.getSize()) {
                 event.setCancelled(true);
                 player.sendMessage(config.getMessage("take-only"));
@@ -262,7 +240,7 @@ public class DeathChestListener implements Listener {
 
             InventoryAction action = event.getAction();
             switch (action) {
-                case PLACE_ALL, PLACE_ONE, PLACE_SOME, SWAP_WITH_CURSOR, HOTBAR_SWAP -> {
+                case PLACE_ALL, PLACE_ONE, PLACE_SOME, SWAP_WITH_CURSOR, HOTBAR_SWAP, HOTBAR_MOVE_AND_READD -> {
                     event.setCancelled(true);
                     player.sendMessage(config.getMessage("take-only"));
                     return;
