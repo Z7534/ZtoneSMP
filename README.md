@@ -22,6 +22,8 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 14. [Changelog v1.2.0](#13-changelog-v120)
 15. [Changelog v1.3.0](#14-changelog-v130)
 16. [Changelog v1.3.1](#15-changelog-v131)
+17. [Changelog v1.3.2](#changelog-v132)
+18. [Changelog v1.4.0](#changelog-v140)
 
 ---
 
@@ -237,8 +239,8 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
 
 ## Changelog v1.3.2
 
-* **Versionierung:** Patch-Update auf $(System.Collections.Hashtable.T).
-* **Build-Fix: Die Version in der plugin.yml wurde nicht neu erzeugt, daher zeigte /pl eine alte Version. processResources registriert Version und Beschreibung nun als Task-Inputs.**
+* **Versionierung:** Patch-Update auf `1.3.2`.
+* **Build-Fix:** Die Version in der `plugin.yml` wurde nicht neu erzeugt, daher zeigte `/pl` eine alte Version. `processResources` registriert Version und Beschreibung nun als Task-Inputs.
 
 ---
 
