@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.5.1).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.6.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -26,6 +26,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 18. [Changelog v1.4.0](#changelog-v140)
 19. [Changelog v1.5.0](#changelog-v150)
 20. [Changelog v1.5.1](#changelog-v151)
+21. [Changelog v1.6.0](#changelog-v160)
 
 ---
 
@@ -295,3 +296,13 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * **End-Portal-, Plattform- & Container-Schutz:** Schützt `END_PORTAL`, `END_PORTAL_FRAME`, `END_GATEWAY`, `NETHER_PORTAL`, `DRAGON_EGG`, `BEDROCK`, `SPAWNER`, `LAVA` sowie sämtliche Container (`InventoryHolder`); meidet die Vanilla-End-Spawn-Plattform (`x=98..102, y=48..52, z=-2..2`).
   * **Zusätzlicher Event-Schutz (`DeathChestListener`):** Blockiert `EntityChangeBlockEvent`, `BlockFadeEvent`, `BlockFromToEvent` und `StructureGrowEvent` auf Deathchest-Blöcken.
   * **Kein Item-Verlust, Persistenz & Shutdown-Hologramm-Fix:** Fallback-Drop bei `createDeathChest`-Fehler; beide Chunks (`loc1`/`loc2`) an Chunk-Grenzen geladen; `removeDeathChest()` persistiert sofort async nach `chests.yml`; `tick()` schließt leere Kisten nicht vor aktiven Viewern; `WorldLoadEvent` + Pending-Queue für spät geladene Welten; `removeAllHolograms()` räumt beim Shutdown nun tatsächlich alle aktiven Deathchest-Hologramme auf.
+
+---
+
+## Changelog v1.6.0
+
+### 🔔 Live GitHub-Release-Update-Benachrichtigung im Chat (Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.6.0` (`+0.1.0` Minor) angehoben.
+* **Live-Update-Checker (`GitHubUpdateChecker`):**
+  * Prüft nun im laufenden Betrieb alle 5 Minuten über den Folia `AsyncScheduler` mit HTTP-`ETag`/`If-None-Match` (`304 Not Modified` schont das GitHub-Rate-Limit) auf neue GitHub Releases.
+  * Sobald ein neues Release live erscheint, werden alle aktuell online befindlichen Admins (OP oder `ztonesmp.admin`) sofort über `GlobalRegionScheduler` + `EntityScheduler` per klickbarer SmallCaps-Chatnachricht inkl. Hover-URL informiert (1× pro neuer Version, Join-Hinweis bleibt erhalten).
