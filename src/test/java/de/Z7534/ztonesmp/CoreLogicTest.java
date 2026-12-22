@@ -40,4 +40,30 @@ class CoreLogicTest {
         assertEquals(1_500_000.0, de.Z7534.ztonesmp.clansystem.managers.EconomyManager.parseAmount("1,5m"));
         assertNull(de.Z7534.ztonesmp.clansystem.managers.EconomyManager.parseAmount("-50"));
     }
+
+    @Test
+    void deathChestDataLockAndExpiryCalculations() {
+        long now = System.currentTimeMillis();
+        var victim = java.util.UUID.randomUUID();
+        var killer = java.util.UUID.randomUUID();
+
+        var active = new de.Z7534.ztonesmp.deathchest.model.DeathChestData(
+                null, victim, "Victim", killer, "Killer",
+                null, null, now, 30, 300, null, null, null);
+        assertTrue(active.isKillerLocked());
+        assertFalse(active.isExpired());
+        assertTrue(active.getRemainingDespawnSeconds() > 0);
+
+        var pve = new de.Z7534.ztonesmp.deathchest.model.DeathChestData(
+                null, victim, "Victim", null, null,
+                null, null, now, 30, 300, null, null, null);
+        assertFalse(pve.isKillerLocked());
+
+        var expired = new de.Z7534.ztonesmp.deathchest.model.DeathChestData(
+                null, victim, "Victim", killer, "Killer",
+                null, null, now - 400_000L, 30, 300, null, null, null);
+        assertTrue(expired.isExpired());
+        assertFalse(expired.isKillerLocked());
+        assertEquals(0L, expired.getRemainingDespawnSeconds());
+    }
 }

@@ -55,7 +55,29 @@ public class DeathChestManager {
     private final Map<UUID, DeathChestData> chestsById = new ConcurrentHashMap<>();
     private final Map<BlockPos, DeathChestData> chestsByPos = new ConcurrentHashMap<>();
     private final Set<UUID> closingPlayers = ConcurrentHashMap.newKeySet();
+    private final Map<String, List<PendingChestEntry>> pendingWorldChests = new ConcurrentHashMap<>();
     private final Object fileSaveLock = new Object();
+
+    private record PendingChestEntry(
+            UUID id,
+            UUID victimUuid,
+            String victimName,
+            UUID killerUuid,
+            String killerName,
+            String worldName,
+            int x1, int y1, int z1,
+            int x2, int y2, int z2,
+            long createdAt,
+            int killerLockSeconds,
+            int totalDespawnSeconds,
+            SavedBlockState state1,
+            SavedBlockState state2,
+            List<ItemStack> items
+    ) {
+        boolean isExpired() {
+            return System.currentTimeMillis() >= (createdAt + (totalDespawnSeconds * 1000L));
+        }
+    }
 
     private ScheduledTask updateTask;
 
@@ -102,13 +124,31 @@ public class DeathChestManager {
                 }
 
                 Inventory inv = chest.getInventory();
-                if (inv == null || isInventoryEmpty(inv)) {
+                if (inv == null || (isInventoryEmpty(inv) && inv.getViewers().isEmpty())) {
                     removeDeathChest(chest, true);
                     return;
                 }
 
+                ensureChestBlocks(chest);
                 updateHologram(chest);
             });
+        }
+    }
+
+    public void onWorldLoad(World world) {
+        if (world == null) return;
+        List<PendingChestEntry> pending = pendingWorldChests.remove(world.getName().toLowerCase(Locale.ROOT));
+        if (pending == null || pending.isEmpty()) {
+            return;
+        }
+        boolean changed = false;
+        for (PendingChestEntry entry : pending) {
+            if (activateLoadedChest(world, entry)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            saveActiveChests(false);
         }
     }
 
@@ -129,25 +169,21 @@ public class DeathChestManager {
                         }
                     }
                 }
-                if (isDc) {
-                    boolean active = false;
-                    for (DeathChestData chest : chestsById.values()) {
-                        if (entity.getUniqueId().equals(chest.getTextDisplayUuid())) {
-                            active = true;
-                            break;
-                        }
-                    }
-                    if (!active) {
-                        td.remove();
-                    }
+                if (isDc && !isActiveDisplay(td)) {
+                    td.remove();
                 }
             }
         }
 
         for (DeathChestData chest : chestsById.values()) {
-            Location loc = chest.getPrimaryLocation();
-            if (loc != null && world.equals(loc.getWorld())
-                    && (loc.getBlockX() >> 4) == cx && (loc.getBlockZ() >> 4) == cz) {
+            Location loc1 = chest.getPrimaryLocation();
+            Location loc2 = chest.getSecondaryLocation();
+            boolean inChunk = (loc1 != null && world.equals(loc1.getWorld())
+                    && (loc1.getBlockX() >> 4) == cx && (loc1.getBlockZ() >> 4) == cz)
+                    || (loc2 != null && world.equals(loc2.getWorld())
+                    && (loc2.getBlockX() >> 4) == cx && (loc2.getBlockZ() >> 4) == cz);
+            if (inChunk) {
+                ensureChestBlocks(chest);
                 updateHologram(chest);
             }
         }
@@ -195,8 +231,15 @@ public class DeathChestManager {
     }
 
     public DeathChestData createDeathChest(UUID victimUuid, String victimName, Location deathLoc, UUID killerUuid, String killerName, List<ItemStack> items) {
-        if (items == null || items.isEmpty() || deathLoc == null || config.isWorldDisabled(deathLoc.getWorld())) {
+        if (items == null || items.isEmpty() || deathLoc == null || deathLoc.getWorld() == null
+                || config.isWorldDisabled(deathLoc.getWorld())) {
             return null;
+        }
+
+        if (!deathLoc.isChunkLoaded()) {
+            try {
+                deathLoc.getChunk().load();
+            } catch (Throwable ignored) {}
         }
 
         Location[] placement = findSafePlacement(deathLoc);
@@ -206,49 +249,27 @@ public class DeathChestManager {
 
         Location loc1 = placement[0];
         Location loc2 = placement[1];
+        if (!loc1.isChunkLoaded()) {
+            try {
+                loc1.getChunk().load();
+            } catch (Throwable ignored) {}
+        }
+        if (!loc2.isChunkLoaded()) {
+            try {
+                loc2.getChunk().load();
+            } catch (Throwable ignored) {}
+        }
+
         Block b1 = loc1.getBlock();
         Block b2 = loc2.getBlock();
 
         SavedBlockState state1 = new SavedBlockState(b1);
         SavedBlockState state2 = new SavedBlockState(b2);
 
-        BlockFace facing = BlockFace.NORTH;
-        if (b2.getX() > b1.getX()) {
-            facing = BlockFace.NORTH;
-        } else if (b2.getZ() > b1.getZ()) {
-            facing = BlockFace.EAST;
-        } else if (b2.getX() < b1.getX()) {
-            facing = BlockFace.SOUTH;
-        } else if (b2.getZ() < b1.getZ()) {
-            facing = BlockFace.WEST;
-        }
-
         boolean w1 = b1.getType() == Material.WATER || (b1.getBlockData() instanceof Waterlogged wl && wl.isWaterlogged());
         boolean w2 = b2.getType() == Material.WATER || (b2.getBlockData() instanceof Waterlogged wl && wl.isWaterlogged());
 
-        b1.setType(Material.CHEST, false);
-        b2.setType(Material.CHEST, false);
-
-        org.bukkit.block.data.type.Chest data1 = (org.bukkit.block.data.type.Chest) Bukkit.createBlockData(Material.CHEST);
-        data1.setFacing(facing);
-        data1.setType(org.bukkit.block.data.type.Chest.Type.LEFT);
-        if (w1) data1.setWaterlogged(true);
-        b1.setBlockData(data1, false);
-
-        org.bukkit.block.data.type.Chest data2 = (org.bukkit.block.data.type.Chest) Bukkit.createBlockData(Material.CHEST);
-        data2.setFacing(facing);
-        data2.setType(org.bukkit.block.data.type.Chest.Type.RIGHT);
-        if (w2) data2.setWaterlogged(true);
-        b2.setBlockData(data2, false);
-
-        try {
-            if (b1.getState() instanceof InventoryHolder h) {
-                h.getInventory().clear();
-            }
-            if (b2.getState() instanceof InventoryHolder h) {
-                h.getInventory().clear();
-            }
-        } catch (Throwable ignored) {}
+        applyDoubleChestBlocks(b1, b2, w1, w2);
 
         DeathChestHolder holder = new DeathChestHolder();
         Inventory deathInv = Bukkit.createInventory(holder, 54, Text.line("&4Todeskiste &8» &c{victim}", Map.of("victim", victimName)));
@@ -361,11 +382,90 @@ public class DeathChestManager {
         } catch (Throwable ignored) {}
     }
 
+    private BlockFace computeChestFacing(Block b1, Block b2) {
+        if (b2.getX() > b1.getX()) return BlockFace.NORTH;
+        if (b2.getZ() > b1.getZ()) return BlockFace.EAST;
+        if (b2.getX() < b1.getX()) return BlockFace.SOUTH;
+        if (b2.getZ() < b1.getZ()) return BlockFace.WEST;
+        return BlockFace.NORTH;
+    }
+
+    private void applyDoubleChestBlocks(Block b1, Block b2, boolean w1, boolean w2) {
+        BlockFace facing = computeChestFacing(b1, b2);
+
+        if (b1.getType() != Material.CHEST) b1.setType(Material.CHEST, false);
+        if (b2.getType() != Material.CHEST) b2.setType(Material.CHEST, false);
+
+        org.bukkit.block.data.type.Chest data1 = (org.bukkit.block.data.type.Chest) Bukkit.createBlockData(Material.CHEST);
+        data1.setFacing(facing);
+        data1.setType(org.bukkit.block.data.type.Chest.Type.LEFT);
+        if (w1) data1.setWaterlogged(true);
+        b1.setBlockData(data1, false);
+
+        org.bukkit.block.data.type.Chest data2 = (org.bukkit.block.data.type.Chest) Bukkit.createBlockData(Material.CHEST);
+        data2.setFacing(facing);
+        data2.setType(org.bukkit.block.data.type.Chest.Type.RIGHT);
+        if (w2) data2.setWaterlogged(true);
+        b2.setBlockData(data2, false);
+
+        try {
+            if (b1.getState() instanceof InventoryHolder h) {
+                h.getInventory().clear();
+            }
+            if (b2.getState() instanceof InventoryHolder h) {
+                h.getInventory().clear();
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    private void ensureChestBlocks(DeathChestData chest) {
+        if (chest == null) return;
+        Location loc1 = chest.getPrimaryLocation();
+        Location loc2 = chest.getSecondaryLocation();
+        if (loc1 == null || loc2 == null || loc1.getWorld() == null) return;
+        if (!Bukkit.isOwnedByCurrentRegion(loc1) || !Bukkit.isOwnedByCurrentRegion(loc2)) return;
+        if (!loc1.isChunkLoaded() || !loc2.isChunkLoaded()) return;
+
+        Block b1 = loc1.getBlock();
+        Block b2 = loc2.getBlock();
+        BlockFace expectedFacing = computeChestFacing(b1, b2);
+
+        boolean ok1 = b1.getType() == Material.CHEST
+                && b1.getBlockData() instanceof org.bukkit.block.data.type.Chest c1
+                && c1.getFacing() == expectedFacing
+                && c1.getType() == org.bukkit.block.data.type.Chest.Type.LEFT;
+        boolean ok2 = b2.getType() == Material.CHEST
+                && b2.getBlockData() instanceof org.bukkit.block.data.type.Chest c2
+                && c2.getFacing() == expectedFacing
+                && c2.getType() == org.bukkit.block.data.type.Chest.Type.RIGHT;
+
+        if (!ok1 || !ok2) {
+            boolean w1 = b1.getType() == Material.WATER || (b1.getBlockData() instanceof Waterlogged wl && wl.isWaterlogged());
+            boolean w2 = b2.getType() == Material.WATER || (b2.getBlockData() instanceof Waterlogged wl && wl.isWaterlogged());
+            applyDoubleChestBlocks(b1, b2, w1, w2);
+        }
+    }
+
+    private void removeAllNearbyDeathChestHolograms(Location loc) {
+        if (loc == null || loc.getWorld() == null) return;
+        try {
+            for (Entity e : loc.getWorld().getNearbyEntities(loc, 2.0, 2.0, 2.0)) {
+                if (e instanceof TextDisplay td && td.getScoreboardTags().contains("ztone_deathchest")) {
+                    td.remove();
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public void removeDeathChest(DeathChestData chest, boolean restoreBlocks) {
-        removeDeathChest(chest, restoreBlocks, null);
+        removeDeathChest(chest, restoreBlocks, null, true);
     }
 
     public void removeDeathChest(DeathChestData chest, boolean restoreBlocks, UUID skipViewerUuid) {
+        removeDeathChest(chest, restoreBlocks, skipViewerUuid, true);
+    }
+
+    private void removeDeathChest(DeathChestData chest, boolean restoreBlocks, UUID skipViewerUuid, boolean persist) {
         if (chest == null) return;
 
         if (chestsById.remove(chest.getId()) == null) {
@@ -406,10 +506,14 @@ public class DeathChestManager {
 
         if (world != null && loc1 != null) {
             Runnable regionCleanup = () -> {
-                boolean wasLoaded = loc1.isChunkLoaded();
-                if (!wasLoaded) {
+                if (!loc1.isChunkLoaded()) {
                     try {
                         loc1.getChunk().load();
+                    } catch (Throwable ignored) {}
+                }
+                if (loc2 != null && !loc2.isChunkLoaded()) {
+                    try {
+                        loc2.getChunk().load();
                     } catch (Throwable ignored) {}
                 }
 
@@ -447,16 +551,21 @@ public class DeathChestManager {
                 Bukkit.getRegionScheduler().execute(plugin, loc1, regionCleanup);
             }
         }
+
+        if (persist) {
+            saveActiveChests(false);
+        }
     }
 
     public int clearAll() {
         List<DeathChestData> all = new ArrayList<>(chestsById.values());
         int count = all.size();
         for (DeathChestData chest : all) {
-            removeDeathChest(chest, true);
+            removeDeathChest(chest, true, null, false);
         }
         chestsById.clear();
         chestsByPos.clear();
+        pendingWorldChests.clear();
 
         removeAllHolograms();
 
@@ -480,9 +589,9 @@ public class DeathChestManager {
             double midZ = (loc1.getZ() + (loc2 != null ? loc2.getZ() : loc1.getZ())) / 2.0 + 0.5;
             Location holoLoc = new Location(world, midX, midY, midZ);
             if (Bukkit.isOwnedByCurrentRegion(holoLoc) || !plugin.isEnabled()) {
-                cleanNearbyHolograms(holoLoc);
+                removeAllNearbyDeathChestHolograms(holoLoc);
             } else {
-                Bukkit.getRegionScheduler().execute(plugin, holoLoc, () -> cleanNearbyHolograms(holoLoc));
+                Bukkit.getRegionScheduler().execute(plugin, holoLoc, () -> removeAllNearbyDeathChestHolograms(holoLoc));
             }
         }
         if (plugin.isEnabled()) {
@@ -572,28 +681,25 @@ public class DeathChestManager {
 
         int minHeight = world.getMinHeight();
         int maxHeight = world.getMaxHeight();
+        BlockFace[] faces = new BlockFace[]{BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH};
 
+        int baseX = deathLoc.getBlockX();
+        int baseZ = deathLoc.getBlockZ();
         int startY = deathLoc.getBlockY();
+
         if (startY < minHeight) {
-            int targetY = Math.max(minHeight + 1, -63);
-            int highestSolid = -9999;
-            for (int y = minHeight; y < Math.min(targetY + 40, maxHeight); y++) {
-                Block b = world.getBlockAt(deathLoc.getBlockX(), y, deathLoc.getBlockZ());
-                if (b.getType().isSolid()) {
-                    highestSolid = y;
-                }
+            Location[] voidSurface = findNearestSolidSurface(world, baseX, baseZ, minHeight, maxHeight, 16, faces);
+            if (voidSurface != null) {
+                return voidSurface;
             }
-            if (highestSolid != -9999) {
-                startY = highestSolid + 1;
-            } else {
-                startY = targetY;
-            }
+            startY = world.getEnvironment() == World.Environment.THE_END
+                    ? Math.min(maxHeight - 2, Math.max(minHeight + 1, 50))
+                    : Math.min(maxHeight - 2, Math.max(minHeight + 1, 0));
         } else if (startY >= maxHeight - 1) {
             startY = maxHeight - 2;
         }
 
-        Location center = new Location(world, deathLoc.getBlockX(), startY, deathLoc.getBlockZ());
-        BlockFace[] faces = new BlockFace[]{BlockFace.EAST, BlockFace.SOUTH, BlockFace.WEST, BlockFace.NORTH};
+        Location center = new Location(world, baseX, startY, baseZ);
 
         for (int r = 0; r <= 8; r++) {
             for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3, 4, -4}) {
@@ -617,15 +723,31 @@ public class DeathChestManager {
             }
         }
 
-        Block fallback1 = center.getBlock();
+        for (int y = startY; y < maxHeight - 1; y++) {
+            Block cand1 = world.getBlockAt(baseX, y, baseZ);
+            if (!Bukkit.isOwnedByCurrentRegion(cand1.getLocation())
+                    || isProtectedBlock(cand1)
+                    || isEndSpawnPlatformZone(world, cand1.getX(), cand1.getY(), cand1.getZ())) {
+                continue;
+            }
+            for (BlockFace face : faces) {
+                Block cand2 = cand1.getRelative(face);
+                if (Bukkit.isOwnedByCurrentRegion(cand2.getLocation())
+                        && !isProtectedBlock(cand2)
+                        && !isEndSpawnPlatformZone(world, cand2.getX(), cand2.getY(), cand2.getZ())) {
+                    return new Location[]{cand1.getLocation(), cand2.getLocation()};
+                }
+            }
+        }
+
+        Block fallback1 = world.getBlockAt(baseX, Math.min(maxHeight - 2, Math.max(minHeight + 1, startY)), baseZ);
         Block fallback2 = fallback1.getRelative(BlockFace.EAST);
         if (!Bukkit.isOwnedByCurrentRegion(fallback2.getLocation())) {
             fallback2 = fallback1.getRelative(BlockFace.WEST);
         }
-        if (fallback1.getType() == Material.BEDROCK || fallback2.getType() == Material.BEDROCK
-                || isDeathChest(fallback1) || isDeathChest(fallback2)) {
+        if (isProtectedBlock(fallback1) || isProtectedBlock(fallback2)) {
             int safeY = Math.min(maxHeight - 2, Math.max(minHeight + 2, startY + 2));
-            fallback1 = world.getBlockAt(center.getBlockX(), safeY, center.getBlockZ());
+            fallback1 = world.getBlockAt(baseX, safeY, baseZ);
             fallback2 = fallback1.getRelative(BlockFace.EAST);
             if (!Bukkit.isOwnedByCurrentRegion(fallback2.getLocation())) {
                 fallback2 = fallback1.getRelative(BlockFace.WEST);
@@ -634,13 +756,88 @@ public class DeathChestManager {
         return new Location[]{fallback1.getLocation(), fallback2.getLocation()};
     }
 
-    private boolean isReplaceable(Block b) {
-        if (b == null || isDeathChest(b)) return false;
+    private Location[] findNearestSolidSurface(World world, int baseX, int baseZ, int minHeight, int maxHeight,
+                                               int maxRadius, BlockFace[] faces) {
+        for (int r = 0; r <= maxRadius; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+
+                    int x = baseX + dx;
+                    int z = baseZ + dz;
+                    if (!Bukkit.isOwnedByCurrentRegion(world, x >> 4, z >> 4)) continue;
+
+                    int highestSolid = findHighestSafeFloor(world, x, z, minHeight, maxHeight);
+                    if (highestSolid == Integer.MIN_VALUE) continue;
+
+                    int y = highestSolid + 1;
+                    if (y >= maxHeight - 1) continue;
+
+                    Block b1 = world.getBlockAt(x, y, z);
+                    if (!isReplaceable(b1)) continue;
+                    for (BlockFace face : faces) {
+                        Block b2 = b1.getRelative(face);
+                        if (Bukkit.isOwnedByCurrentRegion(b2.getLocation()) && isReplaceable(b2)) {
+                            return new Location[]{b1.getLocation(), b2.getLocation()};
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private int findHighestSafeFloor(World world, int x, int z, int minHeight, int maxHeight) {
+        for (int y = maxHeight - 2; y >= minHeight; y--) {
+            Block b = world.getBlockAt(x, y, z);
+            Material m = b.getType();
+            if (m.isSolid() && m != Material.LAVA && !isDeathChest(b)) {
+                return y;
+            }
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    private boolean isEndSpawnPlatformZone(World world, int x, int y, int z) {
+        if (world == null || world.getEnvironment() != World.Environment.THE_END) {
+            return false;
+        }
+        return x >= 98 && x <= 102 && z >= -2 && z <= 2 && y >= 48 && y <= 52;
+    }
+
+    private boolean isProtectedBlock(Block b) {
+        if (b == null || isDeathChest(b)) return true;
         Material m = b.getType();
-        if (m == Material.BEDROCK) return false;
-        if (m.isAir() || m == Material.WATER) return true;
-        if (b.isPassable() && m != Material.LAVA) return true;
+        if (m == Material.BEDROCK
+                || m == Material.END_PORTAL
+                || m == Material.END_PORTAL_FRAME
+                || m == Material.END_GATEWAY
+                || m == Material.NETHER_PORTAL
+                || m == Material.DRAGON_EGG
+                || m == Material.BARRIER
+                || m == Material.COMMAND_BLOCK
+                || m == Material.CHAIN_COMMAND_BLOCK
+                || m == Material.REPEATING_COMMAND_BLOCK
+                || m == Material.STRUCTURE_BLOCK
+                || m == Material.JIGSAW
+                || m == Material.SPAWNER
+                || m == Material.LAVA) {
+            return true;
+        }
+        try {
+            if (b.getState(false) instanceof InventoryHolder) {
+                return true;
+            }
+        } catch (Throwable ignored) {}
         return false;
+    }
+
+    private boolean isReplaceable(Block b) {
+        if (isProtectedBlock(b)) return false;
+        if (isEndSpawnPlatformZone(b.getWorld(), b.getX(), b.getY(), b.getZ())) return false;
+        Material m = b.getType();
+        if (m.isAir() || m == Material.WATER) return true;
+        return b.isPassable();
     }
 
     public boolean isInventoryEmpty(Inventory inv) {
@@ -737,7 +934,7 @@ public class DeathChestManager {
         File folder = new File(plugin.getDataFolder(), "deathchest");
         File file = new File(folder, "chests.yml");
 
-        if (chestsById.isEmpty()) {
+        if (chestsById.isEmpty() && pendingWorldChests.isEmpty()) {
             Runnable deleteAction = () -> {
                 synchronized (fileSaveLock) {
                     if (file.exists()) file.delete();
@@ -800,6 +997,59 @@ public class DeathChestManager {
             index++;
         }
 
+        for (List<PendingChestEntry> entries : pendingWorldChests.values()) {
+            for (PendingChestEntry entry : entries) {
+                if (entry.isExpired() || entry.items().isEmpty()) {
+                    continue;
+                }
+                String path = "chests." + index + ".";
+                yaml.set(path + "id", entry.id().toString());
+                yaml.set(path + "victim-uuid", entry.victimUuid().toString());
+                yaml.set(path + "victim-name", entry.victimName());
+                yaml.set(path + "killer-uuid", entry.killerUuid() != null ? entry.killerUuid().toString() : null);
+                yaml.set(path + "killer-name", entry.killerName());
+                yaml.set(path + "world", entry.worldName());
+                yaml.set(path + "x1", entry.x1());
+                yaml.set(path + "y1", entry.y1());
+                yaml.set(path + "z1", entry.z1());
+                yaml.set(path + "x2", entry.x2());
+                yaml.set(path + "y2", entry.y2());
+                yaml.set(path + "z2", entry.z2());
+                yaml.set(path + "created-at", entry.createdAt());
+                yaml.set(path + "killer-lock-seconds", entry.killerLockSeconds());
+                yaml.set(path + "total-despawn-seconds", entry.totalDespawnSeconds());
+
+                SavedBlockState s1 = entry.state1();
+                if (s1 != null) {
+                    yaml.set(path + "s1.blockdata", s1.getBlockDataString());
+                    yaml.set(path + "s1.tiletype", s1.getTileType());
+                    yaml.set(path + "s1.extradata", s1.getExtraData());
+                }
+                SavedBlockState s2 = entry.state2();
+                if (s2 != null) {
+                    yaml.set(path + "s2.blockdata", s2.getBlockDataString());
+                    yaml.set(path + "s2.tiletype", s2.getTileType());
+                    yaml.set(path + "s2.extradata", s2.getExtraData());
+                }
+                yaml.set(path + "items", entry.items());
+                index++;
+            }
+        }
+
+        if (index == 0) {
+            Runnable deleteAction = () -> {
+                synchronized (fileSaveLock) {
+                    if (file.exists()) file.delete();
+                }
+            };
+            if (!closeViewers && plugin.isEnabled()) {
+                Bukkit.getAsyncScheduler().runNow(plugin, t -> deleteAction.run());
+            } else {
+                deleteAction.run();
+            }
+            return;
+        }
+
         Runnable writeAction = () -> {
             synchronized (fileSaveLock) {
                 if (!folder.exists()) folder.mkdirs();
@@ -843,8 +1093,7 @@ public class DeathChestManager {
                 String killerName = yaml.getString(path + "killer-name");
 
                 String worldName = yaml.getString(path + "world");
-                World world = Bukkit.getWorld(worldName);
-                if (world == null) continue;
+                if (worldName == null || worldName.isBlank()) continue;
 
                 int x1 = yaml.getInt(path + "x1");
                 int y1 = yaml.getInt(path + "y1");
@@ -852,9 +1101,6 @@ public class DeathChestManager {
                 int x2 = yaml.getInt(path + "x2");
                 int y2 = yaml.getInt(path + "y2");
                 int z2 = yaml.getInt(path + "z2");
-
-                Location loc1 = new Location(world, x1, y1, z1);
-                Location loc2 = new Location(world, x2, y2, z2);
 
                 long createdAt = yaml.getLong(path + "created-at");
                 int killerLockSec = yaml.getInt(path + "killer-lock-seconds", config.getKillerLockSeconds());
@@ -865,45 +1111,30 @@ public class DeathChestManager {
                 SavedBlockState s2 = new SavedBlockState(worldName, x2, y2, z2,
                         yaml.getString(path + "s2.blockdata"), yaml.getString(path + "s2.tiletype"), yaml.getString(path + "s2.extradata"));
 
-                DeathChestHolder holder = new DeathChestHolder();
-                Inventory deathInv = Bukkit.createInventory(holder, 54, Text.line("&4Todeskiste &8» &c{victim}", Map.of("victim", victimName)));
-                holder.setInventory(deathInv);
+                List<ItemStack> items = new ArrayList<>();
                 List<?> rawItems = yaml.getList(path + "items");
                 if (rawItems != null) {
                     for (Object obj : rawItems) {
                         if (obj instanceof ItemStack is && !is.getType().isAir()) {
-                            deathInv.addItem(is);
+                            items.add(is);
                         }
                     }
                 }
 
-                DeathChestData chestData = new DeathChestData(id, victimUuid, victimName, killerUuid, killerName,
-                        loc1, loc2, createdAt, killerLockSec, totalDespawnSec, null, s1, s2, deathInv);
-                holder.setChestData(chestData);
+                PendingChestEntry entry = new PendingChestEntry(id, victimUuid, victimName, killerUuid, killerName,
+                        worldName, x1, y1, z1, x2, y2, z2, createdAt, killerLockSec, totalDespawnSec, s1, s2, items);
 
-                if (chestData.isExpired() || isInventoryEmpty(deathInv)) {
-                    Bukkit.getRegionScheduler().execute(plugin, loc1, () -> {
-                        s1.restore();
-                        s2.restore();
-                    });
+                World world = Bukkit.getWorld(worldName);
+                if (world == null) {
+                    if (!entry.isExpired() && !items.isEmpty()) {
+                        pendingWorldChests
+                                .computeIfAbsent(worldName.toLowerCase(Locale.ROOT), k -> new ArrayList<>())
+                                .add(entry);
+                    }
                     continue;
                 }
 
-                chestsById.put(id, chestData);
-                chestsByPos.put(BlockPos.from(loc1), chestData);
-                chestsByPos.put(BlockPos.from(loc2), chestData);
-
-                Bukkit.getRegionScheduler().execute(plugin, loc1, () -> {
-                    if (loc1.isChunkLoaded()) {
-                        Block b1 = loc1.getBlock();
-                        Block b2 = loc2.getBlock();
-                        if (b1.getType() != Material.CHEST) b1.setType(Material.CHEST, false);
-                        if (b2.getType() != Material.CHEST) b2.setType(Material.CHEST, false);
-                        if (b1.getState() instanceof InventoryHolder h) h.getInventory().clear();
-                        if (b2.getState() instanceof InventoryHolder h) h.getInventory().clear();
-                    }
-                    updateHologram(chestData);
-                });
+                activateLoadedChest(world, entry);
             } catch (Exception e) {
                 plugin.getLogger().warning("Fehler beim Laden einer Deathchest: " + e.getMessage());
             }
@@ -911,6 +1142,45 @@ public class DeathChestManager {
 
         cleanOrphanHolograms();
         saveActiveChests();
+    }
+
+    private boolean activateLoadedChest(World world, PendingChestEntry entry) {
+        Location loc1 = new Location(world, entry.x1(), entry.y1(), entry.z1());
+        Location loc2 = new Location(world, entry.x2(), entry.y2(), entry.z2());
+
+        DeathChestHolder holder = new DeathChestHolder();
+        Inventory deathInv = Bukkit.createInventory(holder, 54,
+                Text.line("&4Todeskiste &8» &c{victim}", Map.of("victim", entry.victimName())));
+        holder.setInventory(deathInv);
+        for (ItemStack is : entry.items()) {
+            if (is != null && !is.getType().isAir()) {
+                deathInv.addItem(is);
+            }
+        }
+
+        DeathChestData chestData = new DeathChestData(
+                entry.id(), entry.victimUuid(), entry.victimName(), entry.killerUuid(), entry.killerName(),
+                loc1, loc2, entry.createdAt(), entry.killerLockSeconds(), entry.totalDespawnSeconds(),
+                null, entry.state1(), entry.state2(), deathInv);
+        holder.setChestData(chestData);
+
+        if (chestData.isExpired() || isInventoryEmpty(deathInv)) {
+            Bukkit.getRegionScheduler().execute(plugin, loc1, () -> {
+                entry.state1().restore();
+                entry.state2().restore();
+            });
+            return true;
+        }
+
+        chestsById.put(entry.id(), chestData);
+        chestsByPos.put(BlockPos.from(loc1), chestData);
+        chestsByPos.put(BlockPos.from(loc2), chestData);
+
+        Bukkit.getRegionScheduler().execute(plugin, loc1, () -> {
+            ensureChestBlocks(chestData);
+            updateHologram(chestData);
+        });
+        return true;
     }
 
     public Map<UUID, DeathChestData> getChestsById() { return chestsById; }

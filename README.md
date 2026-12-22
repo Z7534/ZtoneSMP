@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.5.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.5.1).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -25,6 +25,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 17. [Changelog v1.3.2](#changelog-v132)
 18. [Changelog v1.4.0](#changelog-v140)
 19. [Changelog v1.5.0](#changelog-v150)
+20. [Changelog v1.5.1](#changelog-v151)
 
 ---
 
@@ -281,3 +282,16 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * `DeathChestManager` & `DeathChestListener`: Folia-Thread-Safety in `tick()`, `findSafePlacement()`, `cleanOrphanHolograms()` & `clearAll()`, `keepInventory`-Respekt, `persistence`-Check, `?`→`»`-Titel-Fix.
   * `ClearLagManager`: `/clearlag clear` über `GlobalRegionScheduler`, `interval-seconds`-Guard.
   * `PlayRewards`: MariaDB/MySQL-Upsert, `tier_1` (`0.5h`), `isStreakClaimedToday`, ungültige `/staffclaim addclaims`-Zeilen aus `playtime.yml` entfernt, MC-26.2-Sounds, `Text.line()` (keine kursiven GUIs), Prefix & `GitHubUpdateChecker` auf `»`-Standard gebracht.
+
+---
+
+## Changelog v1.5.1
+
+### ⚰️ DeathChest End-Fix & Folia-Audit
+* **Versionierung:** Plugin auf Version `1.5.1` (`+0.0.1` Patch) angehoben.
+* **DeathChest (End-Verschwinden & Komplett-Audit, 100 % Folia-26.2-safe):**
+  * **End-Void-Platzierung gefixt (`DeathChestManager.findSafePlacement`):** Sucht bei Void-Toden (`y < minHeight`) nun über die gesamte Bauhöhe inkl. Folia-region-sicherer Spiral-Suche (Radius 16) nach der nächsten sicheren Insel-Oberfläche; im offenen End-Void wird auf erreichbarer Höhe (`y = 50`) statt bei `y = 1` platziert.
+  * **Automatische Block-Integrität (`ensureChestBlocks`):** `tick()`, `onChunkLoad()` und `loadActiveChests()` stellen zerstörte/überschriebene Kistenblöcke (z. B. durch Enderdrache, End-Portal-/Obsidian-Plattform-Regeneration oder Chunk-Reloads) automatisch wieder als verbundene Doppelkiste her.
+  * **End-Portal-, Plattform- & Container-Schutz:** Schützt `END_PORTAL`, `END_PORTAL_FRAME`, `END_GATEWAY`, `NETHER_PORTAL`, `DRAGON_EGG`, `BEDROCK`, `SPAWNER`, `LAVA` sowie sämtliche Container (`InventoryHolder`); meidet die Vanilla-End-Spawn-Plattform (`x=98..102, y=48..52, z=-2..2`).
+  * **Zusätzlicher Event-Schutz (`DeathChestListener`):** Blockiert `EntityChangeBlockEvent`, `BlockFadeEvent`, `BlockFromToEvent` und `StructureGrowEvent` auf Deathchest-Blöcken.
+  * **Kein Item-Verlust, Persistenz & Shutdown-Hologramm-Fix:** Fallback-Drop bei `createDeathChest`-Fehler; beide Chunks (`loc1`/`loc2`) an Chunk-Grenzen geladen; `removeDeathChest()` persistiert sofort async nach `chests.yml`; `tick()` schließt leere Kisten nicht vor aktiven Viewern; `WorldLoadEvent` + Pending-Queue für spät geladene Welten; `removeAllHolograms()` räumt beim Shutdown nun tatsächlich alle aktiven Deathchest-Hologramme auf.
