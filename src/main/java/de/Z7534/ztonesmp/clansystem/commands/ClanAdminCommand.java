@@ -39,7 +39,8 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
         if (!sender.hasPermission("clansystem.admin")
                 && !sender.hasPermission("clansystem.admin.bank")
                 && !sender.hasPermission("clansystem.admin.kills")
-                && !sender.hasPermission("clansystem.admin.taxes")) {
+                && !sender.hasPermission("clansystem.admin.taxes")
+                && !sender.hasPermission("clansystem.admin.inactivity")) {
             plugin.getMessageManager().send(sender, "general.no-permission");
             return true;
         }
@@ -69,6 +70,7 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             case "demote" -> handleDemote(sender, args);
             case "taxes" -> handleTaxes(sender, args);
             case "bank" -> handleBank(sender, args);
+            case "inactivity" -> handleInactivity(sender, args);
             default -> sendHelp(sender);
         }
 
@@ -992,7 +994,166 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(ColorUtils.colorize("&e/clanadmin demote <spieler> [clan] &8- &7Spieler im Clan degradieren"));
         sender.sendMessage(ColorUtils.colorize("&e/clanadmin taxes [run|info|setbase <betrag>] &8- &7Steuern verwalten"));
         sender.sendMessage(ColorUtils.colorize("&e/clanadmin bank <set|take|give> <clan> <betrag> &8- &7Clankasse verwalten"));
+        sender.sendMessage(ColorUtils.colorize("&e/clanadmin inactivity <exempt|unexempt|list|info|reset|cleanup> &8- &740-Tage-Inaktivitäts-Cleanup & Schutz"));
         sender.sendMessage(ColorUtils.colorize("&8&m---------------------------------"));
+    }
+
+    private void handleInactivity(CommandSender sender, String[] args) {
+        if (!sender.hasPermission("clansystem.admin.inactivity") && !sender.hasPermission("clansystem.admin")) {
+            plugin.getMessageManager().send(sender, "general.no-permission");
+            return;
+        }
+        var mgr = plugin.getClanInactivityManager();
+        if (mgr == null) {
+            return;
+        }
+        String prefix = plugin.getMessageManager().getPrefix();
+        java.util.function.Consumer<String> msg = text -> sender.sendMessage(
+                ColorUtils.colorize(prefix + de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps(text)));
+        java.util.function.Consumer<String> line = text -> sender.sendMessage(
+                ColorUtils.colorize(de.Z7534.ztonesmp.util.SmallCapsUtil.toSmallCaps(text)));
+
+        if (args.length < 2) {
+            msg.accept("&7Verwendung: &e/clanadmin inactivity <exempt|unexempt|list|info|reset|cleanup>");
+            return;
+        }
+
+        String action = args[1].toLowerCase(Locale.ROOT);
+        switch (action) {
+            case "exempt", "unexempt" -> {
+                if (args.length < 3) {
+                    msg.accept("&cVerwendung: &e/clanadmin inactivity " + action + " <clan>" + (action.equals("exempt") ? " [on|off]" : ""));
+                    return;
+                }
+                Clan clan = plugin.getClanManager().getClan(args[2]);
+                if (clan == null) {
+                    plugin.getMessageManager().send(sender, "clan.not-found", MessageManager.of("clan", args[2]));
+                    return;
+                }
+                boolean newState;
+                if (action.equals("unexempt")) {
+                    newState = false;
+                } else if (args.length >= 4) {
+                    if (args[3].equalsIgnoreCase("on") || args[3].equalsIgnoreCase("true")) {
+                        newState = true;
+                    } else if (args[3].equalsIgnoreCase("off") || args[3].equalsIgnoreCase("false")) {
+                        newState = false;
+                    } else {
+                        msg.accept("&cVerwendung: &e/clanadmin inactivity exempt <clan> [on|off]");
+                        return;
+                    }
+                } else {
+                    newState = !clan.isInactivityExempt();
+                }
+
+                clan.setInactivityExempt(newState);
+                plugin.getClanManager().updateClanInDatabase(clan);
+                if (newState) {
+                    msg.accept("&aInaktivitäts-Schutz für Clan &e" + clan.getName()
+                            + " &aaktiviert! Dieser Clan wird bei Inaktivität nicht gelöscht.");
+                } else {
+                    msg.accept("&eInaktivitäts-Schutz für Clan &f" + clan.getName()
+                            + " &edeaktiviert. Es gilt wieder die " + plugin.getConfigManager().getClanInactivityCleanupDays() + "-Tage-Regel.");
+                }
+            }
+            case "list" -> {
+                List<Clan> exempt = mgr.getExemptClans();
+                if (exempt.isEmpty()) {
+                    msg.accept("&7Aktuell sind keine Clans vom Inaktivitäts-Cleanup befreit.");
+                    return;
+                }
+                msg.accept("&6Geschützte Clans (vom Cleanup befreit) &8(&e" + exempt.size() + "&8):");
+                for (Clan c : exempt) {
+                    var status = mgr.evaluateClanActivity(c);
+                    String actStr = status.anyOnline()
+                            ? "&aOnline"
+                            : "&7alle mind. " + status.offlineDays() + " Tag(e) offline";
+                    line.accept("&8 • &f" + c.getName() + " &8| &7Mitglieder: &e" + c.getMemberCount() + " &8| " + actStr);
+                }
+            }
+            case "info" -> {
+                if (args.length < 3) {
+                    msg.accept("&cVerwendung: &e/clanadmin inactivity info <clan>");
+                    return;
+                }
+                Clan clan = plugin.getClanManager().getClan(args[2]);
+                if (clan == null) {
+                    plugin.getMessageManager().send(sender, "clan.not-found", MessageManager.of("clan", args[2]));
+                    return;
+                }
+                var status = mgr.evaluateClanActivity(clan);
+                int limitDays = plugin.getConfigManager().getClanInactivityCleanupDays();
+                long remainingDays = Math.max(0L, limitDays - status.offlineDays());
+
+                msg.accept("&6Inaktivitäts-Status von Clan &e" + clan.getName() + "&6:");
+                line.accept("&8 • &7Mitglieder: &f" + clan.getMemberCount());
+                if (status.anyOnline()) {
+                    line.accept("&8 • &7Aktivität: &aMitglied online (" + status.mostRecentMemberName() + ")");
+                } else {
+                    line.accept("&8 • &7Zuletzt aktiv: &f" + status.mostRecentMemberName()
+                            + " &8(&e" + status.offlineDays() + " Tag(e) offline&8)");
+                }
+                line.accept("&8 • &7Schutz (Abmeldung): " + (clan.isInactivityExempt() ? "&aAktiv (geschützt)" : "&cInaktiv"));
+                if (!status.anyOnline() && !clan.isInactivityExempt()) {
+                    line.accept("&8 • &7Verbleibend bis Löschung: " + (remainingDays > 0 ? "&e" + remainingDays + " Tag(e)" : "&cFällig!"));
+                }
+            }
+            case "reset" -> {
+                if (args.length < 3) {
+                    msg.accept("&cVerwendung: &e/clanadmin inactivity reset <clan>");
+                    return;
+                }
+                Clan clan = plugin.getClanManager().getClan(args[2]);
+                if (clan == null) {
+                    plugin.getMessageManager().send(sender, "clan.not-found", MessageManager.of("clan", args[2]));
+                    return;
+                }
+                mgr.resetClanActivity(clan);
+                msg.accept("&aInaktivitäts-Timer für alle Mitglieder von Clan &e" + clan.getName() + " &awurde zurückgesetzt.");
+            }
+            case "cleanup" -> {
+                int days = plugin.getConfigManager().getClanInactivityCleanupDays();
+                boolean confirm = false;
+                for (int i = 2; i < args.length; i++) {
+                    if (args[i].equalsIgnoreCase("confirm")) {
+                        confirm = true;
+                    } else {
+                        try {
+                            days = Math.max(1, Integer.parseInt(args[i]));
+                        } catch (NumberFormatException ex) {
+                            msg.accept("&cUngültige Tagesanzahl: &f" + args[i]);
+                            return;
+                        }
+                    }
+                }
+                if (!confirm) {
+                    var candidates = mgr.findInactiveClans(days);
+                    if (candidates.isEmpty()) {
+                        msg.accept("&aKeine inaktiven Clans (alle Mitglieder >" + days + " Tage offline) gefunden.");
+                        return;
+                    }
+                    msg.accept("&eVorschau: &f" + candidates.size() + " Clan(s) &e(alle Mitglieder >" + days + " Tage offline):");
+                    int limit = Math.min(10, candidates.size());
+                    for (int i = 0; i < limit; i++) {
+                        var c = candidates.get(i);
+                        line.accept("&8 • &f" + c.clan().getName() + " &8| &7Mitglieder: &e" + c.memberCount()
+                                + " &8| &7zuletzt: &f" + c.lastActiveMemberName() + " &8(&e" + c.offlineDays() + "d&8)");
+                    }
+                    if (candidates.size() > limit) {
+                        line.accept("&8 ... &7und " + (candidates.size() - limit) + " weitere Clans.");
+                    }
+                    msg.accept("&7Zum Ausführen: &e/clanadmin inactivity cleanup " + days + " confirm");
+                    return;
+                }
+                var result = mgr.cleanupInactiveClans(days, sender.getName());
+                if (result.deletedClans() == 0) {
+                    msg.accept("&aKeine inaktiven Clans zum Entfernen gefunden.");
+                } else {
+                    msg.accept("&aCleanup abgeschlossen: &f" + result.deletedClans() + " inaktive(r) Clan(s) &aentfernt.");
+                }
+            }
+            default -> msg.accept("&7Verwendung: &e/clanadmin inactivity <exempt|unexempt|list|info|reset|cleanup>");
+        }
     }
 
     @Override
@@ -1000,7 +1161,8 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
         if (!sender.hasPermission("clansystem.admin")
                 && !sender.hasPermission("clansystem.admin.bank")
                 && !sender.hasPermission("clansystem.admin.kills")
-                && !sender.hasPermission("clansystem.admin.taxes")) {
+                && !sender.hasPermission("clansystem.admin.taxes")
+                && !sender.hasPermission("clansystem.admin.inactivity")) {
             return Collections.emptyList();
         }
 
@@ -1010,7 +1172,7 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             List<String> subCommands = Arrays.asList(
                     "reload", "delete", "setleader", "chest", "kills",
                     "info", "forcejoin", "forceleave", "list", "settings", "bold",
-                    "home", "warp", "promote", "demote", "taxes", "bank", "help"
+                    "home", "warp", "promote", "demote", "taxes", "bank", "inactivity", "help"
             );
             String input = args[0].toLowerCase();
             completions = subCommands.stream()
@@ -1023,6 +1185,11 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             switch (subCommand) {
                 case "taxes" -> {
                     completions = Arrays.asList("run", "info", "setbase").stream()
+                            .filter(s -> s.startsWith(input))
+                            .collect(Collectors.toList());
+                }
+                case "inactivity" -> {
+                    completions = Arrays.asList("exempt", "unexempt", "list", "info", "reset", "cleanup").stream()
                             .filter(s -> s.startsWith(input))
                             .collect(Collectors.toList());
                 }
@@ -1065,6 +1232,19 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                             .map(Clan::getName)
                             .filter(n -> n.toLowerCase().startsWith(input))
                             .collect(Collectors.toList());
+                }
+                case "inactivity" -> {
+                    String act = args[1].toLowerCase();
+                    if (act.equals("exempt") || act.equals("unexempt") || act.equals("info") || act.equals("reset")) {
+                        completions = plugin.getClanManager().getAllClans().stream()
+                                .map(Clan::getName)
+                                .filter(n -> n.toLowerCase().startsWith(input))
+                                .collect(Collectors.toList());
+                    } else if (act.equals("cleanup")) {
+                        completions = Arrays.asList(String.valueOf(plugin.getConfigManager().getClanInactivityCleanupDays()), "confirm").stream()
+                                .filter(s -> s.startsWith(input))
+                                .collect(Collectors.toList());
+                    }
                 }
                 case "setleader" -> {
                     Clan clan = plugin.getClanManager().getClan(args[1]);
@@ -1111,6 +1291,17 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                     completions = options.stream()
                             .filter(n -> n.toLowerCase().startsWith(input))
                             .collect(Collectors.toList());
+                }
+            }
+        } else if (args.length == 4 && args[0].equalsIgnoreCase("inactivity")) {
+            String input = args[3].toLowerCase();
+            if (args[1].equalsIgnoreCase("exempt")) {
+                completions = Arrays.asList("on", "off").stream()
+                        .filter(s -> s.startsWith(input))
+                        .collect(Collectors.toList());
+            } else if (args[1].equalsIgnoreCase("cleanup") && !"confirm".equalsIgnoreCase(args[2])) {
+                if ("confirm".startsWith(input)) {
+                    completions.add("confirm");
                 }
             }
         }

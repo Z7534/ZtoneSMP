@@ -32,6 +32,7 @@ public class Clan {
     private String gradientColorStart;
     private String gradientColorEnd;
     private volatile double balance = 0.0;
+    private volatile boolean inactivityExempt = false;
 
     private Map<UUID, ClanMember> members;
     private Map<Integer, ClanRank> ranks;
@@ -503,5 +504,13 @@ public class Clan {
             return true;
         }
         return false;
+    }
+
+    public boolean isInactivityExempt() {
+        return inactivityExempt;
+    }
+
+    public void setInactivityExempt(boolean inactivityExempt) {
+        this.inactivityExempt = inactivityExempt;
     }
 }

@@ -244,3 +244,15 @@ ping:
 activity-log:
   enabled: true
   max-entries-per-clan: 200
+
+# ==============================================================================
+#                      CLAN-INAKTIVITÄTS-CLEANUP (40 TAGE)
+# ==============================================================================
+# Löscht automatisch Clans, bei denen WIRKLICH ALLE Mitglieder länger als X Tage
+# nicht online waren. Sobald sich ein Mitglied einloggt, wird der Timer resettet.
+# Per /clanadmin inactivity exempt <clan> [on|off] können bestimmte Clans geschützt werden.
+# ==============================================================================
+inactivity-cleanup:
+  enabled: true
+  days: 40
+  check-interval-minutes: 60

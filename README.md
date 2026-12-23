@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.7.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.8.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -28,6 +28,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 20. [Changelog v1.5.1](#changelog-v151)
 21. [Changelog v1.6.0](#changelog-v160)
 22. [Changelog v1.7.0](#changelog-v170)
+23. [Changelog v1.8.0](#changelog-v180)
 
 ---
 
@@ -77,7 +78,7 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 
 ### 🔹 Admin-Befehle (`/clanadmin`)
 *Hauptberechtigung:* `clansystem.admin`  
-`/clanadmin <reload|delete|setleader|chest|kills|info|forcejoin|forceleave|list|settings|bold|home|warp|promote|demote|taxes|bank|help>`
+`/clanadmin <reload|delete|setleader|chest|kills|info|forcejoin|forceleave|list|settings|bold|home|warp|promote|demote|taxes|bank|inactivity|help>`
 
 ---
 
@@ -326,3 +327,19 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * Paginiertes GUI mit Kategorie-Filter (`Alle → Truhe → Mitglieder → Clankasse → Quests`) im `ClanMainGUI` (Slot 15) und per `/clan log`.
 * **Clan-Ping (`/clan ping [Notiz]`, `ClanPingManager`):**
   * Markiert eine Position temporär (Standard: 25 s, 10 s Cooldown) für alle online Clan-Mitglieder mit Live-Actionbar-Richtungspfeil (`⬆ ↗ ➡ ↘ ⬇ ↙ ⬅ ↖`), Distanz in Blöcken, Sound und Partikel-Säule – 100 % Folia-region-safe via `EntityScheduler`.
+
+---
+
+## Changelog v1.8.0
+
+### 🏰 Clansystem: 40-Tage-Inaktivitäts-Cleanup & Admin-Schutz (100 % Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.8.0` (`+0.1.0` Minor) angehoben.
+* **Automatisches Clan-Inaktivitäts-Cleanup (`ClanInactivityManager`, Folia `GlobalRegionScheduler`):**
+  * Überwacht die Aktivität jedes einzelnen Clan-Mitglieds (`members.last_seen`, automatisches Update bei Join & Quit, sichere Initialisierung alter Datensätze).
+  * Erst wenn **wirklich ALLE Mitglieder** eines Clans länger als konfigurierbare **40 Tage** offline sind, wird der Clan automatisch aufgelöst (`inactivity-cleanup:` in `clansystem/config.yml`). Sobald sich auch nur ein einziges Mitglied einloggt, wird der Timer sofort zurückgesetzt.
+* **Admin-Befehl zum Schützen bestimmter Clans (`/clanadmin inactivity ...`, Permission `clansystem.admin.inactivity`):**
+  * `/clanadmin inactivity exempt <clan> [on|off]` & `unexempt <clan>` — schützt abgemeldete Clans dauerhaft vor dem automatischen Cleanup (persistent in `clans.inactivity_exempt`).
+  * `/clanadmin inactivity list` — listet alle geschützten Clans.
+  * `/clanadmin inactivity info <clan>` — zeigt Online-Status, zuletzt aktives Mitglied, Offline-Tage, Resttage & Schutzstatus.
+  * `/clanadmin inactivity reset <clan>` — setzt die Aktivität aller Mitglieder des Clans manuell zurück.
+  * `/clanadmin inactivity cleanup [tage] [confirm]` — Vorschau ohne `confirm`, Ausführung mit `confirm`.

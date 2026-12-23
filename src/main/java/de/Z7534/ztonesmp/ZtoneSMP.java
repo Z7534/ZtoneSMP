@@ -44,6 +44,7 @@ public final class ZtoneSMP extends JavaPlugin {
     private ClanActivityLogManager activityLogManager;
     private ClanQuestManager clanQuestManager;
     private ClanPingManager clanPingManager;
+    private ClanInactivityManager clanInactivityManager;
 
     private ClearLagModule clearLag;
     private Deathchest deathchest;
@@ -124,12 +125,14 @@ public final class ZtoneSMP extends JavaPlugin {
                     this.activityLogManager = new ClanActivityLogManager(this);
                     this.clanQuestManager = new ClanQuestManager(this);
                     this.clanPingManager = new ClanPingManager(this);
+                    this.clanInactivityManager = new ClanInactivityManager(this);
 
                     clanManager.loadAllClans();
                     glowManager.setupAll();
                     taxManager.start();
                     clanQuestManager.start();
                     clanPingManager.start();
+                    clanInactivityManager.start();
 
                     ClanCommand clanCommand = new ClanCommand(this);
                     PluginCommand clanCmd = getCommand("clan");
@@ -300,6 +303,14 @@ public final class ZtoneSMP extends JavaPlugin {
                 }
             }
 
+            if (clanInactivityManager != null) {
+                try {
+                    clanInactivityManager.stop();
+                } catch (Throwable t) {
+                    getLogger().warning("Fehler beim Beenden des ClanInactivityManagers: " + t.getMessage());
+                }
+            }
+
             if (glowManager != null) {
                 try {
                     glowManager.shutdown();
@@ -401,6 +412,9 @@ public final class ZtoneSMP extends JavaPlugin {
             if (clanPingManager != null) {
                 clanPingManager.start();
             }
+            if (clanInactivityManager != null) {
+                clanInactivityManager.start();
+            }
         }
     }
 
@@ -484,6 +498,10 @@ public final class ZtoneSMP extends JavaPlugin {
 
     public ClanPingManager getClanPingManager() {
         return clanPingManager;
+    }
+
+    public ClanInactivityManager getClanInactivityManager() {
+        return clanInactivityManager;
     }
 
     public ClearLagModule getClearLag() {

@@ -12,20 +12,26 @@ public class ClanMember {
     private int clanId;
     private int rankId;
     private long joinedAt;
+    private volatile long lastSeen;
 
     private ClanRank rank;
 
     private boolean leader;
 
     public ClanMember(UUID uuid, int clanId, int rankId, long joinedAt) {
+        this(uuid, clanId, rankId, joinedAt, 0L);
+    }
+
+    public ClanMember(UUID uuid, int clanId, int rankId, long joinedAt, long lastSeen) {
         this.uuid = uuid;
         this.clanId = clanId;
         this.rankId = rankId;
         this.joinedAt = joinedAt;
+        this.lastSeen = lastSeen;
     }
 
     public ClanMember(UUID uuid, int clanId, int rankId) {
-        this(uuid, clanId, rankId, System.currentTimeMillis());
+        this(uuid, clanId, rankId, System.currentTimeMillis(), System.currentTimeMillis());
     }
 
     public UUID getUuid() {
@@ -50,6 +56,14 @@ public class ClanMember {
 
     public long getJoinedAt() {
         return joinedAt;
+    }
+
+    public long getLastSeen() {
+        return lastSeen;
+    }
+
+    public void setLastSeen(long lastSeen) {
+        this.lastSeen = lastSeen;
     }
 
     public ClanRank getRank() {
