@@ -148,9 +148,9 @@ public class Clan {
     public String getColoredName() {
         if (gradientEnabled) {
             String formatting = nameStrikethrough ? "&m" : "";
-            return ColorUtils.applyGradient(name, gradientColorStart, gradientColorEnd, formatting);
+            return ColorUtils.applyGradient(name, gradientColorStart, gradientColorEnd, formatting) + "&r";
         }
-        return nameColor + (nameStrikethrough ? "&m" : "") + name;
+        return nameColor + (nameStrikethrough ? "&m" : "") + name + "&r";
     }
 
     public String getColoredSuffix() {
@@ -160,9 +160,9 @@ public class Clan {
         if (gradientEnabled) {
             String formatting = ColorUtils.extractFormatCodes(suffix) + (nameStrikethrough ? "&m" : "");
             String plainText = ColorUtils.stripColors(suffix);
-            return ColorUtils.applyGradient(plainText, gradientColorStart, gradientColorEnd, formatting);
+            return ColorUtils.applyGradient(plainText, gradientColorStart, gradientColorEnd, formatting) + "&r";
         }
-        return nameColor + (nameStrikethrough ? "&m" : "") + suffix;
+        return nameColor + (nameStrikethrough ? "&m" : "") + suffix + "&r";
     }
 
     public int getKills() {

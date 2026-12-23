@@ -84,14 +84,87 @@ public class MessageManager {
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
             String key = entry.getKey();
             String val = entry.getValue() != null ? entry.getValue() : "";
-            if (text.contains("%" + key + "%")) {
-                text = text.replace("%" + key + "%", val);
-            }
-            if (text.contains("{" + key + "}")) {
-                text = text.replace("{" + key + "}", val);
-            }
+            text = replaceTokenPreservingColor(text, "%" + key + "%", val);
+            text = replaceTokenPreservingColor(text, "{" + key + "}", val);
         }
         return text;
+    }
+
+    private static String replaceTokenPreservingColor(String text, String token, String replacement) {
+        int idx = text.indexOf(token);
+        if (idx < 0) return text;
+        boolean hasColorCodes = replacement.indexOf('&') >= 0 || replacement.indexOf('\u00A7') >= 0;
+        if (!hasColorCodes) {
+            return text.replace(token, replacement);
+        }
+        StringBuilder out = new StringBuilder(text.length() + replacement.length() + 16);
+        int cursor = 0;
+        while (idx >= 0) {
+            out.append(text, cursor, idx);
+            out.append(replacement);
+            int afterIdx = idx + token.length();
+            if (!startsWithColorOrResetAfterSpaces(text, afterIdx)) {
+                String activeBefore = extractActiveLegacyStyle(out.substring(0, out.length() - replacement.length()));
+                if (!replacement.endsWith("&r") && !replacement.endsWith("&R") && !replacement.endsWith("\u00A7r")) {
+                    out.append("&r");
+                }
+                if (!activeBefore.isEmpty()) {
+                    out.append(activeBefore);
+                }
+            } else if (!replacement.endsWith("&r") && !replacement.endsWith("&R") && !replacement.endsWith("\u00A7r")) {
+                out.append("&r");
+            }
+            cursor = afterIdx;
+            idx = text.indexOf(token, cursor);
+        }
+        out.append(text, cursor, text.length());
+        return out.toString();
+    }
+
+    private static boolean startsWithColorOrResetAfterSpaces(String text, int start) {
+        int i = start;
+        while (i < text.length() && text.charAt(i) == ' ') {
+            i++;
+        }
+        if (i + 1 >= text.length()) return false;
+        char c = text.charAt(i);
+        if (c != '&' && c != '\u00A7') return false;
+        char code = Character.toLowerCase(text.charAt(i + 1));
+        return (code >= '0' && code <= '9') || (code >= 'a' && code <= 'f') || code == 'r' || code == 'x' || code == '#';
+    }
+
+    private static String extractActiveLegacyStyle(String prefix) {
+        String lastColor = "";
+        StringBuilder formats = new StringBuilder();
+        for (int i = 0; i < prefix.length() - 1; i++) {
+            char c = prefix.charAt(i);
+            if (c != '&' && c != '\u00A7') continue;
+            char code = Character.toLowerCase(prefix.charAt(i + 1));
+            if (code == '#' && i + 7 < prefix.length()) {
+                lastColor = prefix.substring(i, i + 8);
+                formats.setLength(0);
+                i += 7;
+            } else if (code == 'x' && i + 13 < prefix.length()) {
+                lastColor = prefix.substring(i, i + 14);
+                formats.setLength(0);
+                i += 13;
+            } else if ((code >= '0' && code <= '9') || (code >= 'a' && code <= 'f')) {
+                lastColor = "&" + code;
+                formats.setLength(0);
+                i++;
+            } else if (code == 'r') {
+                lastColor = "";
+                formats.setLength(0);
+                i++;
+            } else if (code == 'k' || code == 'l' || code == 'm' || code == 'n' || code == 'o') {
+                String fmt = "&" + code;
+                if (formats.indexOf(fmt) < 0) {
+                    formats.append(fmt);
+                }
+                i++;
+            }
+        }
+        return lastColor + formats;
     }
 
     public String getRawWithPlaceholders(String path, Map<String, String> placeholders) {

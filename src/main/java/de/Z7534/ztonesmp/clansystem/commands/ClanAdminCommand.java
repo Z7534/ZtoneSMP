@@ -400,7 +400,7 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                 MessageManager.of("clan", clan.getColoredName()));
 
         sender.sendMessage(ColorUtils.colorize(
-                "&a" + target.getName() + " wurde dem Clan " + clan.getColoredName() + " hinzugefügt."));
+                "&a" + target.getName() + " wurde dem Clan " + clan.getColoredName() + " &ahinzugefügt."));
     }
 
     private void handleForceLeave(CommandSender sender, String[] args) {
@@ -442,7 +442,7 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         sender.sendMessage(ColorUtils.colorize(
-                "&a" + targetName + " wurde aus dem Clan " + clanName + " entfernt."));
+                "&a" + targetName + " wurde aus dem Clan " + clanName + " &aentfernt."));
     }
 
     private void handleList(CommandSender sender) {

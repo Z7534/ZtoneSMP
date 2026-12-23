@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.8.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.8.1).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -29,6 +29,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 21. [Changelog v1.6.0](#changelog-v160)
 22. [Changelog v1.7.0](#changelog-v170)
 23. [Changelog v1.8.0](#changelog-v180)
+24. [Changelog v1.8.1](#changelog-v181)
 
 ---
 
@@ -343,3 +344,13 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * `/clanadmin inactivity info <clan>` — zeigt Online-Status, zuletzt aktives Mitglied, Offline-Tage, Resttage & Schutzstatus.
   * `/clanadmin inactivity reset <clan>` — setzt die Aktivität aller Mitglieder des Clans manuell zurück.
   * `/clanadmin inactivity cleanup [tage] [confirm]` — Vorschau ohne `confirm`, Ausführung mit `confirm`.
+
+---
+
+## Changelog v1.8.1
+
+### 🎨 Clansystem Farb- & Format-Isolation (Kein Ausbluten mehr)
+* **Versionierung:** Plugin auf Version `1.8.1` (`+0.0.1` Patch) angehoben.
+* **Clan-Name & Suffix sauber zurückgesetzt (`Clan.getColoredName`, `Clan.getColoredSuffix`):** Hängen nun stets `&r` am Ende an, sodass Gradient-Farben, Fett (`&l`) oder Durchgestrichen (`&m`) aus Clan-Namen/Suffixen niemals in nachfolgenden Text, Chat oder PlaceholderAPI-Ausgaben ausbluten.
+* **Automatische Farbwiederherstellung (`MessageManager.applyPlaceholders`):** Stellt nach farbigen Platzhaltern (`%clan%`, `%suffix%`, etc.) automatisch die zuvor aktive Textfarbe wieder her, falls direkt dahinter kein neuer Farbcode steht.
+* **`/clanadmin forcejoin` & `forceleave`:** Textfarbe (`&a`) nach dem farbigen Clan-Namen explizit wiederhergestellt.
