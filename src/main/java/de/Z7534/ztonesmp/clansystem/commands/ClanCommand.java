@@ -219,6 +219,12 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
             case "chest" -> handleChest(player);
 
+            case "quests", "quest", "aufgaben" -> handleQuests(player);
+
+            case "log", "logs", "activity" -> handleLog(player);
+
+            case "ping" -> handlePing(player, args);
+
             case "ally" -> handleAlly(player, args);
 
             case "rename" -> handleRename(player, args);
@@ -3839,6 +3845,39 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
 
     }
 
+    private void handleQuests(Player player) {
+        Clan clan = plugin.getClanManager().getClanByPlayer(player);
+        if (clan == null) {
+            plugin.getMessageManager().send(player, "clan.not-in-clan");
+            return;
+        }
+        new ClanQuestsGUI(plugin, player, clan).open();
+    }
+
+    private void handleLog(Player player) {
+        Clan clan = plugin.getClanManager().getClanByPlayer(player);
+        if (clan == null) {
+            plugin.getMessageManager().send(player, "clan.not-in-clan");
+            return;
+        }
+        new ClanLogGUI(plugin, player, clan).open();
+    }
+
+    private void handlePing(Player player, String[] args) {
+        Clan clan = plugin.getClanManager().getClanByPlayer(player);
+        if (clan == null) {
+            plugin.getMessageManager().send(player, "clan.not-in-clan");
+            return;
+        }
+        String note = "";
+        if (args.length >= 2) {
+            note = String.join(" ", Arrays.copyOfRange(args, 1, args.length));
+        }
+        if (plugin.getClanPingManager() != null) {
+            plugin.getClanPingManager().triggerPing(clan, player, note);
+        }
+    }
+
 
 
     private void sendHelp(Player player) {
@@ -3853,6 +3892,9 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
         send.accept("&e/clan home &8- &7Zum Home teleportieren");
         send.accept("&e/clan warp <name> &8- &7Zum Warp teleportieren");
         send.accept("&e/clan chest &8- &7Clan-Truhe öffnen");
+        send.accept("&e/clan quests &8- &7Wöchentliche Clan-Quests anzeigen");
+        send.accept("&e/clan log &8- &7Aktivitäts- & Truhen-Log öffnen");
+        send.accept("&e/clan ping [notiz] &8- &7Position für deinen Clan markieren");
         send.accept("&e/clan chat [nachricht] &8- &7Clan-Chat (ohne Text: Umschalten)");
         send.accept("&e/clan ac [nachricht] &8- &7Allianz-Chat (ohne Text: Umschalten)");
         send.accept("&e/clan list &8- &7Clan-Liste anzeigen");
@@ -3880,7 +3922,7 @@ public class ClanCommand implements CommandExecutor, TabCompleter {
                     "create", "rename", "disband", "leave", "kick", "invite", "accept", "deny",
                     "apply", "applyaccept", "applydeny", "join",
                     "sethome", "home", "delhome", "homes", "setwarp", "warp", "delwarp", "warps",
-                    "chest", "ally", "rank", "settings", "list", "info", "chat", "ac", "suffix",
+                    "chest", "quests", "log", "ping", "ally", "rank", "settings", "list", "info", "chat", "ac", "suffix",
                     "promote", "demote", "transfer", "help", "top"
             ));
             if (plugin.getConfigManager().isClankasseEnabled()) {

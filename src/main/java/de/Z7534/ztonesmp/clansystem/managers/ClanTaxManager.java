@@ -101,7 +101,7 @@ public class ClanTaxManager {
                 continue;
             }
 
-            double taxAmount = Math.min(MAX_TAX_LIMIT, plugin.getConfigManager().calculateTotalTax(clan.getBalance()));
+            double taxAmount = calculateClanTax(clan);
             if (taxAmount <= 0) {
                 continue;
             }
@@ -175,6 +175,14 @@ public class ClanTaxManager {
 
     public double calculateClanTax(Clan clan) {
         if (clan == null) return 0.0;
-        return Math.min(MAX_TAX_LIMIT, plugin.getConfigManager().calculateTotalTax(clan.getBalance()));
+        double baseTax = Math.min(MAX_TAX_LIMIT, plugin.getConfigManager().calculateTotalTax(clan.getBalance()));
+        if (plugin.getClanQuestManager() != null) {
+            double discountPercent = plugin.getClanQuestManager().getTaxDiscountPercent(clan.getId());
+            if (discountPercent > 0.0) {
+                baseTax = baseTax * Math.max(0.0, 1.0 - (discountPercent / 100.0));
+                baseTax = Math.round(baseTax * 100.0) / 100.0;
+            }
+        }
+        return Math.max(0.0, baseTax);
     }
 }

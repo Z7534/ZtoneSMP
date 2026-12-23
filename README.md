@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.6.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.7.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -27,6 +27,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 19. [Changelog v1.5.0](#changelog-v150)
 20. [Changelog v1.5.1](#changelog-v151)
 21. [Changelog v1.6.0](#changelog-v160)
+22. [Changelog v1.7.0](#changelog-v170)
 
 ---
 
@@ -60,6 +61,9 @@ Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktiv
 | `/clan sethome` / `/clan home` / `/clan delhome` | Verwaltet das Clan-Home | `clansystem.home` |
 | `/clan setwarp <Name>` / `/clan warp <Name>` / `/clan delwarp <Name>` / `/clan warps` | Verwaltet Clan-Warps | `clansystem.warp` |
 | `/clan chest` | Öffnet die virtuelle Clan-Truhe | `clansystem.chest` |
+| `/clan quests` | Öffnet die wöchentlichen Clan-Quests (mit Kassen-Bonus & Steuer-Rabatt) | `clansystem.use` |
+| `/clan log` | Öffnet das paginierte Clan-Aktivitäts- & Truhen-Log (mit Kategorie-Filter) | `clansystem.use` |
+| `/clan ping [Notiz]` | Markiert deine Position für alle Clan-Mitglieder mit Actionbar-Richtungspfeil & Partikel-Säule | `clansystem.use` |
 | `/clan bank [deposit\|withdraw\|info\|transactions\|top\|taxes]` | Verwaltet die Clankasse (Vault) | `clansystem.use` |
 | `/clan deposit <Betrag>` / `/clan withdraw <Betrag>` | Ein- & Auszahlung direkt über Hauptbefehl | `clansystem.use` |
 | `/clan taxes` | Zeigt anstehende Clan-Steuern & Schonfrist | `clansystem.use` |
@@ -306,3 +310,19 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
 * **Live-Update-Checker (`GitHubUpdateChecker`):**
   * Prüft nun im laufenden Betrieb alle 5 Minuten über den Folia `AsyncScheduler` mit HTTP-`ETag`/`If-None-Match` (`304 Not Modified` schont das GitHub-Rate-Limit) auf neue GitHub Releases.
   * Sobald ein neues Release live erscheint, werden alle aktuell online befindlichen Admins (OP oder `ztonesmp.admin`) sofort über `GlobalRegionScheduler` + `EntityScheduler` per klickbarer SmallCaps-Chatnachricht inkl. Hover-URL informiert (1× pro neuer Version, Join-Hinweis bleibt erhalten).
+
+---
+
+## Changelog v1.7.0
+
+### 🏰 Clansystem: Wöchentliche Quests, Aktivitäts-Log & Clan-Ping (100 % Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.7.0` (`+0.1.0` Minor) angehoben.
+* **Wöchentliche Clan-Quests (`/clan quests`, `ClanQuestManager`, `ClanQuestsGUI`):**
+  * 3 gemeinsame Wochen-Ziele pro Clan (Blöcke abbauen, Monster besiegen, gemeinsame Spielzeit, Erze abbauen, Angeln), persistent in `weekly_quests`, 100 % Folia-nativ (`GlobalRegionScheduler` + `EntityScheduler`).
+  * Belohnungen: Clankassen-Bonus sowie automatischer **Steuer-Rabatt** (Standard: `-10 %` pro fertiger Quest, max. `-30 %`) beim nächsten Steuereinzug (`ClanTaxManager`).
+  * Direkt im `ClanMainGUI` (Slot 11) und per `/clan quests` erreichbar.
+* **Aktivitäts- & Truhen-Log (`/clan log`, `ClanActivityLogManager`, `ClanLogGUI`):**
+  * Protokolliert exakte Item-Diffs beim Schließen der `/clan chest`, Mitglieder-Beitritte/-Austritte/-Transfers, Bank-Ein-/Auszahlungen und abgeschlossene Quests persistent in `activity_logs`.
+  * Paginiertes GUI mit Kategorie-Filter (`Alle → Truhe → Mitglieder → Clankasse → Quests`) im `ClanMainGUI` (Slot 15) und per `/clan log`.
+* **Clan-Ping (`/clan ping [Notiz]`, `ClanPingManager`):**
+  * Markiert eine Position temporär (Standard: 25 s, 10 s Cooldown) für alle online Clan-Mitglieder mit Live-Actionbar-Richtungspfeil (`⬆ ↗ ➡ ↘ ⬇ ↙ ⬅ ↖`), Distanz in Blöcken, Sound und Partikel-Säule – 100 % Folia-region-safe via `EntityScheduler`.

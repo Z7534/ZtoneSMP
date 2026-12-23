@@ -99,6 +99,15 @@ public class ClanManager {
         }
 
         plugin.getGlowManager().disband(clan);
+        if (plugin.getActivityLogManager() != null) {
+            plugin.getActivityLogManager().evictClan(clan.getId());
+        }
+        if (plugin.getClanQuestManager() != null) {
+            plugin.getClanQuestManager().evictClan(clan.getId());
+        }
+        if (plugin.getClanPingManager() != null) {
+            plugin.getClanPingManager().clearPing(clan.getId());
+        }
 
         clansById.remove(clan.getId());
         clansByName.remove(clan.getName().toLowerCase());
@@ -118,6 +127,10 @@ public class ClanManager {
 
         plugin.getGlowManager().applyToPlayer(player);
         plugin.getGlowManager().refreshVisibilityForNewMember(clan, player);
+        if (plugin.getActivityLogManager() != null) {
+            plugin.getActivityLogManager().logMember(clan.getId(), player.getUniqueId(), player.getName(),
+                    "MEMBER_JOIN", player.getName() + " ist dem Clan beigetreten");
+        }
     }
 
     public boolean transferLeadership(Clan clan, UUID newLeaderUuid) {
@@ -142,16 +155,28 @@ public class ClanManager {
 
         updateClanInDatabase(clan);
         plugin.getGlowManager().refresh(clan);
+        if (plugin.getActivityLogManager() != null) {
+            plugin.getActivityLogManager().logMember(clan.getId(), newLeaderUuid, newLeader.getName(),
+                    "LEADER_TRANSFER", "Clan-Leitung übertragen an " + newLeader.getName());
+        }
         return true;
     }
 
     public void removeMember(Clan clan, UUID uuid) {
         // Kills bleiben bewusst dauerhaft auf dem Clan gespeichert!
         Player player = plugin.getServer().getPlayer(uuid);
+        ClanMember existing = clan.getMember(uuid);
+        String removedName = player != null ? player.getName()
+                : (existing != null && existing.getName() != null ? existing.getName() : uuid.toString());
 
         clan.removeMember(uuid);
         playerClans.remove(uuid);
         plugin.getDatabaseManager().removeMember(uuid);
+
+        if (plugin.getActivityLogManager() != null) {
+            plugin.getActivityLogManager().logMember(clan.getId(), uuid, removedName,
+                    "MEMBER_LEAVE", removedName + " hat den Clan verlassen / wurde entfernt");
+        }
 
         if (player != null) {
             plugin.getGlowManager().removeFromPlayer(player);

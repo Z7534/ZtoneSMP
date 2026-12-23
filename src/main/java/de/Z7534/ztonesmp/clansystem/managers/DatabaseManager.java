@@ -213,6 +213,34 @@ public class DatabaseManager {
             );
 
             stmt.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS " + tablePrefix + "activity_logs (" +
+                            "id " + dialect.autoIncrementPrimaryKey() + "," +
+                            "clan_id INT NOT NULL," +
+                            "actor_uuid VARCHAR(36)," +
+                            "actor_name VARCHAR(64) NOT NULL," +
+                            "category VARCHAR(24) NOT NULL," +
+                            "action VARCHAR(32) NOT NULL," +
+                            "details TEXT," +
+                            "timestamp BIGINT NOT NULL," +
+                            "FOREIGN KEY (clan_id) REFERENCES " + tablePrefix + "clans(id) ON DELETE CASCADE" +
+                            ")"
+            );
+
+            stmt.executeUpdate(
+                    "CREATE TABLE IF NOT EXISTS " + tablePrefix + "weekly_quests (" +
+                            "clan_id INT NOT NULL," +
+                            "week_key VARCHAR(16) NOT NULL," +
+                            "quest_type VARCHAR(32) NOT NULL," +
+                            "target BIGINT NOT NULL," +
+                            "progress BIGINT NOT NULL DEFAULT 0," +
+                            "completed INTEGER NOT NULL DEFAULT 0," +
+                            "completed_at BIGINT NOT NULL DEFAULT 0," +
+                            "PRIMARY KEY (clan_id, week_key, quest_type)," +
+                            "FOREIGN KEY (clan_id) REFERENCES " + tablePrefix + "clans(id) ON DELETE CASCADE" +
+                            ")"
+            );
+
+            stmt.executeUpdate(
                     "CREATE TABLE IF NOT EXISTS " + tablePrefix + "alliances (" +
                             "clan_id_a INT NOT NULL," +
                             "clan_id_b INT NOT NULL," +
@@ -980,6 +1008,20 @@ public class DatabaseManager {
     }
 
     public CompletableFuture<Void> logBankTransaction(int clanId, UUID playerUuid, String playerName, ClanBankTransaction.Type type, double amount) {
+        if (plugin.getActivityLogManager() != null
+                && (type == ClanBankTransaction.Type.DEPOSIT || type == ClanBankTransaction.Type.WITHDRAW)
+                && (playerName == null || !playerName.startsWith("Clan-Quest"))) {
+            String amountStr = plugin.getEconomyManager() != null
+                    ? plugin.getEconomyManager().format(amount)
+                    : String.format(java.util.Locale.GERMANY, "%,.2f $", amount);
+            plugin.getActivityLogManager().logBank(
+                    clanId,
+                    playerUuid,
+                    playerName != null ? playerName : "Unbekannt",
+                    type == ClanBankTransaction.Type.DEPOSIT ? "BANK_DEPOSIT" : "BANK_WITHDRAW",
+                    (type == ClanBankTransaction.Type.DEPOSIT ? "+" : "-") + amountStr
+            );
+        }
         return CompletableFuture.runAsync(() -> {
             String sql = "INSERT INTO " + tablePrefix + "bank_transactions (clan_id, player_uuid, player_name, action, amount, timestamp) VALUES (?, ?, ?, ?, ?, ?)";
 
@@ -1187,5 +1229,131 @@ public class DatabaseManager {
 
     public void setLastTaxRun(long timestamp) {
         setMetadata("last_tax_run", String.valueOf(timestamp));
+    }
+
+    public void insertActivityLog(ClanActivityLog entry, int maxEntriesPerClan) {
+        CompletableFuture.runAsync(() -> {
+            String insertSql = "INSERT INTO " + tablePrefix + "activity_logs "
+                    + "(clan_id, actor_uuid, actor_name, category, action, details, timestamp) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(insertSql)) {
+                ps.setInt(1, entry.getClanId());
+                ps.setString(2, entry.getActorUuid() != null ? entry.getActorUuid().toString() : null);
+                ps.setString(3, entry.getActorName());
+                ps.setString(4, entry.getCategory().name());
+                ps.setString(5, entry.getAction());
+                ps.setString(6, entry.getDetails());
+                ps.setLong(7, entry.getTimestamp());
+                ps.executeUpdate();
+
+                if (maxEntriesPerClan > 0) {
+                    String pruneSql = "DELETE FROM " + tablePrefix + "activity_logs WHERE clan_id = ? AND id NOT IN ("
+                            + "SELECT id FROM (SELECT id FROM " + tablePrefix + "activity_logs WHERE clan_id = ? ORDER BY timestamp DESC, id DESC LIMIT ?) tmp)";
+                    try (PreparedStatement prune = conn.prepareStatement(pruneSql)) {
+                        prune.setInt(1, entry.getClanId());
+                        prune.setInt(2, entry.getClanId());
+                        prune.setInt(3, maxEntriesPerClan);
+                        prune.executeUpdate();
+                    } catch (SQLException ignored) {}
+                }
+            } catch (SQLException e) {
+                plugin.getLogger().warning("Fehler beim Speichern von Activity-Log: " + e.getMessage());
+            }
+        }, dbExecutor);
+    }
+
+    public List<ClanActivityLog> loadActivityLogs(int clanId, int limit) {
+        List<ClanActivityLog> result = new ArrayList<>();
+        String sql = "SELECT id, clan_id, actor_uuid, actor_name, category, action, details, timestamp "
+                + "FROM " + tablePrefix + "activity_logs WHERE clan_id = ? ORDER BY timestamp DESC, id DESC LIMIT ?";
+        try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, clanId);
+            ps.setInt(2, Math.max(1, limit));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String uuidStr = rs.getString("actor_uuid");
+                    UUID actorUuid = null;
+                    if (uuidStr != null && !uuidStr.isBlank()) {
+                        try {
+                            actorUuid = UUID.fromString(uuidStr);
+                        } catch (IllegalArgumentException ignored) {}
+                    }
+                    result.add(new ClanActivityLog(
+                            rs.getInt("id"),
+                            rs.getInt("clan_id"),
+                            actorUuid,
+                            rs.getString("actor_name"),
+                            ClanActivityLog.Category.fromString(rs.getString("category")),
+                            rs.getString("action"),
+                            rs.getString("details"),
+                            rs.getLong("timestamp")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Fehler beim Laden von Activity-Logs: " + e.getMessage());
+        }
+        return result;
+    }
+
+    public void saveQuestProgress(ClanQuestProgress quest) {
+        CompletableFuture.runAsync(() -> saveQuestProgressSync(quest), dbExecutor);
+    }
+
+    public void saveQuestProgressSync(ClanQuestProgress quest) {
+        String sql;
+        if (dialect.type() == StorageType.SQLITE) {
+            sql = "INSERT INTO " + tablePrefix + "weekly_quests "
+                    + "(clan_id, week_key, quest_type, target, progress, completed, completed_at) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?) "
+                    + "ON CONFLICT(clan_id, week_key, quest_type) DO UPDATE SET "
+                    + "target = excluded.target, progress = excluded.progress, completed = excluded.completed, completed_at = excluded.completed_at";
+        } else {
+            sql = "INSERT INTO " + tablePrefix + "weekly_quests "
+                    + "(clan_id, week_key, quest_type, target, progress, completed, completed_at) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?) "
+                    + "ON DUPLICATE KEY UPDATE "
+                    + "target = VALUES(target), progress = VALUES(progress), completed = VALUES(completed), completed_at = VALUES(completed_at)";
+        }
+        try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, quest.getClanId());
+            ps.setString(2, quest.getWeekKey());
+            ps.setString(3, quest.getType().name());
+            ps.setLong(4, quest.getTarget());
+            ps.setLong(5, quest.getProgress());
+            ps.setInt(6, quest.isCompleted() ? 1 : 0);
+            ps.setLong(7, quest.getCompletedAt());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Fehler beim Speichern von Clan-Quest: " + e.getMessage());
+        }
+    }
+
+    public List<ClanQuestProgress> loadQuestProgress(int clanId, String weekKey) {
+        List<ClanQuestProgress> result = new ArrayList<>();
+        String sql = "SELECT clan_id, week_key, quest_type, target, progress, completed, completed_at "
+                + "FROM " + tablePrefix + "weekly_quests WHERE clan_id = ? AND week_key = ?";
+        try (Connection conn = getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, clanId);
+            ps.setString(2, weekKey);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ClanQuestProgress.QuestType type = ClanQuestProgress.QuestType.fromString(rs.getString("quest_type"));
+                    if (type == null) continue;
+                    result.add(new ClanQuestProgress(
+                            rs.getInt("clan_id"),
+                            rs.getString("week_key"),
+                            type,
+                            rs.getLong("target"),
+                            rs.getLong("progress"),
+                            rs.getInt("completed") == 1,
+                            rs.getLong("completed_at")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            plugin.getLogger().warning("Fehler beim Laden von Clan-Quests: " + e.getMessage());
+        }
+        return result;
     }
 }

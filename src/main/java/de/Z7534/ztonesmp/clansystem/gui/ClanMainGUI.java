@@ -51,6 +51,41 @@ public class ClanMainGUI extends AbstractGUI {
                 "&8Seit " + new java.text.SimpleDateFormat("dd.MM.yyyy").format(new java.util.Date(member != null ? member.getJoinedAt() : System.currentTimeMillis())) + " im Clan"
         ));
 
+        if (plugin.getConfigManager().isQuestsEnabled() && plugin.getClanQuestManager() != null) {
+            int doneQuests = plugin.getClanQuestManager().getCompletedCountThisWeek(clan.getId());
+            int totalQuests = plugin.getClanQuestManager().getQuestsForClan(clan.getId()).size();
+            double taxDiscount = plugin.getClanQuestManager().getTaxDiscountPercent(clan.getId());
+            setItem(11, new ItemBuilder(Material.WRITABLE_BOOK)
+                    .name("&6&l➔ Clan-Quests")
+                    .lore(
+                            "&7Wöchentliche Aufgaben für",
+                            "&7deinen gesamten Clan.",
+                            "",
+                            "&7Fortschritt: &a" + doneQuests + "&8/&a" + totalQuests + " erledigt",
+                            "&7Steuer-Rabatt: &b-" + (int) Math.round(taxDiscount) + "%",
+                            "",
+                            "&a▶ &7Klicke zum Öffnen"
+                    )
+                    .glow(doneQuests > 0)
+                    .build(), () -> new ClanQuestsGUI(plugin, player, clan).open());
+        }
+
+        if (plugin.getConfigManager().isActivityLogEnabled() && plugin.getActivityLogManager() != null) {
+            int logCount = plugin.getActivityLogManager().getLogs(clan.getId(), null).size();
+            setItem(15, new ItemBuilder(Material.BOOKSHELF)
+                    .name("&b&l➔ Aktivitäts-Log")
+                    .lore(
+                            "&7Zeigt alle Truhen-, Kassen-,",
+                            "&7Quest- & Mitglieder-Aktionen.",
+                            "",
+                            "&7Gespeicherte Einträge: &e" + logCount,
+                            "&8Tipp: &e/clan ping &8markiert deine Position",
+                            "",
+                            "&a▶ &7Klicke zum Öffnen"
+                    )
+                    .build(), () -> new ClanLogGUI(plugin, player, clan).open());
+        }
+
         setItem(20, new ItemBuilder(Material.PAPER)
                 .name("&a&l➔ Mitglieder")
                 .lore(
@@ -217,8 +252,13 @@ public class ClanMainGUI extends AbstractGUI {
                     .addLore("&7Guthaben: &e" + formattedBalance);
 
             if (plugin.getConfigManager().isTaxesEnabled()) {
-                double estimatedTax = plugin.getConfigManager().calculateTotalTax(clan.getBalance());
+                double estimatedTax = plugin.getTaxManager() != null
+                        ? plugin.getTaxManager().calculateClanTax(clan)
+                        : plugin.getConfigManager().calculateTotalTax(clan.getBalance());
+                double discount = plugin.getClanQuestManager() != null
+                        ? plugin.getClanQuestManager().getTaxDiscountPercent(clan.getId()) : 0.0;
                 String formattedTax = plugin.getEconomyManager() != null ? plugin.getEconomyManager().format(estimatedTax) : (estimatedTax + " $");
+                String discountTag = discount > 0.0 ? " &8(&b-" + (int) Math.round(discount) + "% Quest-Rabatt&8)" : "";
                 boolean inGrace = plugin.getTaxManager() != null && plugin.getTaxManager().isClanInGracePeriod(clan);
                 long nextRun = plugin.getTaxManager() != null ? plugin.getTaxManager().getNextTaxRunTimestamp() : 0L;
                 String nextRunStr = nextRun > 0 ? new java.text.SimpleDateFormat("dd.MM.yyyy HH:mm").format(new java.util.Date(nextRun)) : "Demnächst";
@@ -227,12 +267,12 @@ public class ClanMainGUI extends AbstractGUI {
                     long remainingDays = plugin.getTaxManager() != null ? plugin.getTaxManager().getRemainingGraceDays(clan) : 0L;
                     kasseItem.addLore(
                             "&7Steuer-Status: &aSchonfrist &8(&eNoch " + remainingDays + " Tage befreit&8)",
-                            "&7Voraussichtliche Steuer: &e" + formattedTax,
+                            "&7Voraussichtliche Steuer: &e" + formattedTax + discountTag,
                             "&7Nächster Einzug: &7" + nextRunStr
                     );
                 } else {
                     kasseItem.addLore(
-                            "&7Nächste Steuer: &c" + formattedTax,
+                            "&7Nächste Steuer: &c" + formattedTax + discountTag,
                             "&7Fälligkeit: &e" + nextRunStr
                     );
                 }

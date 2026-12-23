@@ -213,3 +213,34 @@ taxes:
       max: -1.0
       multiplier: 0.15
       flat-tax: 0.0
+
+# ==============================================================================
+#                      WÖCHENTLICHE CLAN-QUESTS
+# ==============================================================================
+quests:
+  enabled: true
+  rewards:
+    money: 2500.0
+    tax-discount-percent-per-quest: 10.0
+    max-tax-discount-percent: 30.0
+  targets:
+    break-blocks: 5000
+    kill-mobs: 350
+    playtime-minutes: 600
+    mine-ores: 400
+    fish-items: 75
+
+# ==============================================================================
+#                      CLAN-PING (/clan ping [Notiz])
+# ==============================================================================
+ping:
+  enabled: true
+  duration-seconds: 25
+  cooldown-seconds: 10
+
+# ==============================================================================
+#                      CLAN-AKTIVITÄTS- & TRUHEN-LOG (/clan log)
+# ==============================================================================
+activity-log:
+  enabled: true
+  max-entries-per-clan: 200

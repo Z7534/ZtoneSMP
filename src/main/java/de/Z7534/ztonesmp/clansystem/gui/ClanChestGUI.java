@@ -240,6 +240,9 @@ public class ClanChestGUI implements InventoryHolder {
         long itemsAfter = countItems(contents);
 
         if (!adminView) {
+            if (plugin.getActivityLogManager() != null) {
+                plugin.getActivityLogManager().logChestDiff(clan, closer, baseline, contents);
+            }
             if (itemsAfter > itemsBefore) {
                 clan.broadcastMessage(plugin.getMessageManager().get("chest.deposit",
                         de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("player", closer.getName())));

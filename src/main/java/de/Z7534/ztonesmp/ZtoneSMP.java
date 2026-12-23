@@ -4,6 +4,7 @@ import de.Z7534.ztonesmp.clansystem.commands.ClanAdminCommand;
 import de.Z7534.ztonesmp.clansystem.commands.ClanCommand;
 import de.Z7534.ztonesmp.clansystem.gui.ClanChestGUI;
 import de.Z7534.ztonesmp.clansystem.listeners.ChatListener;
+import de.Z7534.ztonesmp.clansystem.listeners.ClanQuestListener;
 import de.Z7534.ztonesmp.clansystem.listeners.GUIListener;
 import de.Z7534.ztonesmp.clansystem.listeners.PlayerListener;
 import de.Z7534.ztonesmp.clansystem.listeners.PvPListener;
@@ -40,6 +41,9 @@ public final class ZtoneSMP extends JavaPlugin {
     private TeleportManager teleportManager;
     private EconomyManager economyManager;
     private ClanTaxManager taxManager;
+    private ClanActivityLogManager activityLogManager;
+    private ClanQuestManager clanQuestManager;
+    private ClanPingManager clanPingManager;
 
     private ClearLagModule clearLag;
     private Deathchest deathchest;
@@ -117,10 +121,15 @@ public final class ZtoneSMP extends JavaPlugin {
                     this.glowManager = new GlowManager(this);
                     this.teleportManager = new TeleportManager(this);
                     this.taxManager = new ClanTaxManager(this);
+                    this.activityLogManager = new ClanActivityLogManager(this);
+                    this.clanQuestManager = new ClanQuestManager(this);
+                    this.clanPingManager = new ClanPingManager(this);
 
                     clanManager.loadAllClans();
                     glowManager.setupAll();
                     taxManager.start();
+                    clanQuestManager.start();
+                    clanPingManager.start();
 
                     ClanCommand clanCommand = new ClanCommand(this);
                     PluginCommand clanCmd = getCommand("clan");
@@ -140,6 +149,7 @@ public final class ZtoneSMP extends JavaPlugin {
                     Bukkit.getPluginManager().registerEvents(new ChatListener(this), this);
                     Bukkit.getPluginManager().registerEvents(new PvPListener(this), this);
                     Bukkit.getPluginManager().registerEvents(new GUIListener(this), this);
+                    Bukkit.getPluginManager().registerEvents(new ClanQuestListener(this), this);
                     Bukkit.getPluginManager().registerEvents(teleportManager, this);
 
                     if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -274,6 +284,22 @@ public final class ZtoneSMP extends JavaPlugin {
                 }
             }
 
+            if (clanQuestManager != null) {
+                try {
+                    clanQuestManager.stop();
+                } catch (Throwable t) {
+                    getLogger().warning("Fehler beim Beenden des ClanQuestManagers: " + t.getMessage());
+                }
+            }
+
+            if (clanPingManager != null) {
+                try {
+                    clanPingManager.stop();
+                } catch (Throwable t) {
+                    getLogger().warning("Fehler beim Beenden des ClanPingManagers: " + t.getMessage());
+                }
+            }
+
             if (glowManager != null) {
                 try {
                     glowManager.shutdown();
@@ -369,6 +395,12 @@ public final class ZtoneSMP extends JavaPlugin {
             if (taxManager != null) {
                 taxManager.start();
             }
+            if (clanQuestManager != null) {
+                clanQuestManager.start();
+            }
+            if (clanPingManager != null) {
+                clanPingManager.start();
+            }
         }
     }
 
@@ -440,6 +472,18 @@ public final class ZtoneSMP extends JavaPlugin {
 
     public ClanTaxManager getTaxManager() {
         return taxManager;
+    }
+
+    public ClanActivityLogManager getActivityLogManager() {
+        return activityLogManager;
+    }
+
+    public ClanQuestManager getClanQuestManager() {
+        return clanQuestManager;
+    }
+
+    public ClanPingManager getClanPingManager() {
+        return clanPingManager;
     }
 
     public ClearLagModule getClearLag() {
