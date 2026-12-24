@@ -22,6 +22,7 @@ import java.util.List;
 public class ClanInactivityManager {
 
     public static final long MILLIS_PER_DAY = 86_400_000L;
+    private static final long MIN_PLAUSIBLE_EPOCH_MS = 1_577_836_800_000L; // 2020-01-01
 
     private final ZtoneSMP plugin;
     private ScheduledTask task;
@@ -47,7 +48,7 @@ public class ClanInactivityManager {
             return;
         }
         long intervalTicks = plugin.getConfigManager().getClanInactivityCheckIntervalMinutes() * 60L * 20L;
-        this.task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, t -> runAutoCleanup(), 20L * 60L, intervalTicks);
+        this.task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, t -> runAutoCleanup(), intervalTicks, intervalTicks);
     }
 
     public void stop() {
@@ -74,6 +75,12 @@ public class ClanInactivityManager {
         plugin.getDatabaseManager().updateMemberLastSeen(player.getUniqueId(), now);
     }
 
+    public void touchAllOnlineMembers() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            touchMemberActivity(player);
+        }
+    }
+
     public void resetClanActivity(Clan clan) {
         if (clan == null) {
             return;
@@ -88,22 +95,39 @@ public class ClanInactivityManager {
     public long resolveEffectiveMemberLastSeen(ClanMember member) {
         long now = System.currentTimeMillis();
         if (member.isOnline()) {
+            if (now - member.getLastSeen() > 60_000L) {
+                member.setLastSeen(now);
+                plugin.getDatabaseManager().updateMemberLastSeen(member.getUuid(), now);
+            }
             return now;
         }
-        long stored = member.getLastSeen();
-        if (stored > 0L) {
-            return stored;
-        }
+        long stored = normalizeEpochMillis(member.getLastSeen());
         OfflinePlayer offline = Bukkit.getOfflinePlayer(member.getUuid());
-        long bukkitLastSeen = offline.getLastSeen();
-        if (bukkitLastSeen > 0L) {
-            member.setLastSeen(bukkitLastSeen);
-            plugin.getDatabaseManager().updateMemberLastSeen(member.getUuid(), bukkitLastSeen);
-            return bukkitLastSeen;
+        long bukkitLastSeen = normalizeEpochMillis(offline.getLastSeen());
+        long bukkitLastPlayed = normalizeEpochMillis(offline.getLastPlayed());
+
+        long best = Math.max(stored, Math.max(bukkitLastSeen, bukkitLastPlayed));
+        if (best < MIN_PLAUSIBLE_EPOCH_MS) {
+            // Unbekannter oder ungueltiger Altdatensatz: sicher ab jetzt zaehlen, niemals blind loeschen
+            member.setLastSeen(now);
+            plugin.getDatabaseManager().updateMemberLastSeen(member.getUuid(), now);
+            return now;
         }
-        member.setLastSeen(now);
-        plugin.getDatabaseManager().updateMemberLastSeen(member.getUuid(), now);
-        return now;
+        if (best != member.getLastSeen()) {
+            member.setLastSeen(best);
+            plugin.getDatabaseManager().updateMemberLastSeen(member.getUuid(), best);
+        }
+        return best;
+    }
+
+    private static long normalizeEpochMillis(long raw) {
+        if (raw <= 0L) {
+            return 0L;
+        }
+        if (raw < 10_000_000_000L) {
+            return raw * 1000L;
+        }
+        return raw;
     }
 
     public ClanActivityStatus evaluateClanActivity(Clan clan) {

@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.8.1).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.8.2).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -30,6 +30,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 22. [Changelog v1.7.0](#changelog-v170)
 23. [Changelog v1.8.0](#changelog-v180)
 24. [Changelog v1.8.1](#changelog-v181)
+25. [Changelog v1.8.2](#changelog-v182)
 
 ---
 
@@ -354,3 +355,12 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
 * **Clan-Name & Suffix sauber zurückgesetzt (`Clan.getColoredName`, `Clan.getColoredSuffix`):** Hängen nun stets `&r` am Ende an, sodass Gradient-Farben, Fett (`&l`) oder Durchgestrichen (`&m`) aus Clan-Namen/Suffixen niemals in nachfolgenden Text, Chat oder PlaceholderAPI-Ausgaben ausbluten.
 * **Automatische Farbwiederherstellung (`MessageManager.applyPlaceholders`):** Stellt nach farbigen Platzhaltern (`%clan%`, `%suffix%`, etc.) automatisch die zuvor aktive Textfarbe wieder her, falls direkt dahinter kein neuer Farbcode steht.
 * **`/clanadmin forcejoin` & `forceleave`:** Textfarbe (`&a`) nach dem farbigen Clan-Namen explizit wiederhergestellt.
+
+---
+
+## Changelog v1.8.2
+
+### 🛡️ Clansystem Inaktivitäts-Absicherung (`last_seen`-Fix, 100 % Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.8.2` (`+0.0.1` Patch) angehoben.
+* **Präzise `last_seen`-Ermittlung (`ClanInactivityManager`):** Nutzt nun `Math.max(dbLastSeen, offline.getLastSeen(), offline.getLastPlayed())` inkl. Sekunden/Millisekunden-Normalisierung und Plausibilitätsprüfung (`>= 2020-01-01`), sodass aktive Clans niemals wegen veralteter Datenbank-Zeitstempel fälschlich entfernt werden.
+* **Shutdown-Flush & sicherer Start-Delay:** Sichert beim Server-Shutdown (`ZtoneSMP.onDisable()`) automatisch die aktuelle Aktivität aller online befindlichen Clan-Mitglieder (`touchAllOnlineMembers()`) und startet den Folia-`GlobalRegionScheduler`-Cleanup-Task erst nach dem regulären Prüf-Intervall (Standard: 60 Minuten) statt 60 Sekunden nach Boot.
