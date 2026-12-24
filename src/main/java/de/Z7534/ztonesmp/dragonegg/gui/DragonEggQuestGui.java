@@ -52,14 +52,25 @@ public final class DragonEggQuestGui {
         }
 
         String remaining = formatDuration(questManager.getRemainingCycleMillis(p));
-        String statusLine = p.completed ? "<green>✔ Erfüllt</green>" : "<yellow>Aktiv</yellow>";
+        boolean bypassed = questManager.isBypassActive(player);
+        long exemptUntil = questManager.getQuestExemptUntil(player.getUniqueId());
+        java.util.List<Component> statusLore = new java.util.ArrayList<>();
+        if (bypassed) {
+            statusLore.add(Text.line("<gray>Status: <aqua>✔ Bypass aktiv (pausiert)</aqua>"));
+        } else if (exemptUntil > 0L) {
+            String exemptStr = exemptUntil == Long.MAX_VALUE
+                    ? "Dauerhaft"
+                    : formatDuration(exemptUntil - System.currentTimeMillis());
+            statusLore.add(Text.line("<gray>Status: <aqua>✔ Befreit (" + exemptStr + ")</aqua>"));
+        } else {
+            String statusLine = p.completed ? "<green>✔ Erfüllt</green>" : "<yellow>Aktiv</yellow>";
+            statusLore.add(Text.line("<gray>Status: " + statusLine));
+        }
+        statusLore.add(Text.line("<gray>Restzeit: <white>" + remaining + "</white>"));
         inv.setItem(4, createItem(
                 Material.DRAGON_EGG,
                 "<light_purple><bold>Wochen-Status</bold></light_purple>",
-                List.of(
-                        Text.line("<gray>Status: " + statusLine),
-                        Text.line("<gray>Restzeit: <white>" + remaining + "</white>")
-                )
+                statusLore
         ));
 
         long targetSec = config.getQuestPlaytimeHours() * 3600L;

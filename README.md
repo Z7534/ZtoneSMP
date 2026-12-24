@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.8.2).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.9.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -31,6 +31,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 23. [Changelog v1.8.0](#changelog-v180)
 24. [Changelog v1.8.1](#changelog-v181)
 25. [Changelog v1.8.2](#changelog-v182)
+26. [Changelog v1.9.0](#changelog-v190)
 
 ---
 
@@ -364,3 +365,20 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
 * **Versionierung:** Plugin auf Version `1.8.2` (`+0.0.1` Patch) angehoben.
 * **Präzise `last_seen`-Ermittlung (`ClanInactivityManager`):** Nutzt nun `Math.max(dbLastSeen, offline.getLastSeen(), offline.getLastPlayed())` inkl. Sekunden/Millisekunden-Normalisierung und Plausibilitätsprüfung (`>= 2020-01-01`), sodass aktive Clans niemals wegen veralteter Datenbank-Zeitstempel fälschlich entfernt werden.
 * **Shutdown-Flush & sicherer Start-Delay:** Sichert beim Server-Shutdown (`ZtoneSMP.onDisable()`) automatisch die aktuelle Aktivität aller online befindlichen Clan-Mitglieder (`touchAllOnlineMembers()`) und startet den Folia-`GlobalRegionScheduler`-Cleanup-Task erst nach dem regulären Prüf-Intervall (Standard: 60 Minuten) statt 60 Sekunden nach Boot.
+
+---
+
+## Changelog v1.9.0
+
+### 👑 DragonEgg Admin-Commands, Quest-Urlaub & Container-Performance (100 % Folia-nativ)
+* **Versionierung:** Plugin auf Version `1.9.0` (`+0.1.0` Minor) angehoben.
+* **Quest-Urlaub & Befreiung (`/dragonegg quest exempt <spieler> <tage|perm|off>`):**
+  * Befreit Spieler persistent (in `dragonegg/quest-data.yml`) für X Tage (1–365) oder dauerhaft (`perm`) von Wochen-Quest & Offline-Einzug – auch für Offline-Spieler.
+  * Während aktivem Quest-Urlaub oder `/dragonegg bypass` pausieren Zyklus- & Offline-Timer automatisch; `/dragonquest` zeigt den Befreiungsstatus (inkl. Restdauer) in Slot 4 an.
+* **Neue Admin-Commands (`dragonegg.admin`, volle Tab-Completion & Folia-`EntityScheduler`):**
+  * `/dragonegg quest complete <spieler>` – schließt die aktuelle Wochen-Quest sofort ab.
+  * `/dragonegg quest reset <spieler>` – setzt Fortschritt & Zyklus-Timer zurück.
+  * `/dragonegg quest extend <spieler> <tage>` – verlängert die Wochenfrist um X Tage.
+  * `/dragonegg info [spieler]` & `/dragonegg list` – vollständige Status- & Träger-/Urlaubs-/Vault-Übersicht.
+  * `/dragonegg confiscate <spieler>` – zieht das Drachenei manuell (Folia-safe via `EntityScheduler` bzw. beim nächsten Join) in den Admin-Vault ein.
+* **Performance-Fix (`DragonEggManager.isOrContainsEgg`):** Prüft vor `hasItemMeta()`/`getItemMeta()` erst per `isContainerMaterial(...)`, ob das Item ein Container ist, und vermeidet so unnötige `getItemMeta()`-Aufrufe auf Werkzeugen/Rüstungen.

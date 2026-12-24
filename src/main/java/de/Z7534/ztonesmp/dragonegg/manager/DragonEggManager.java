@@ -5,11 +5,13 @@ import de.Z7534.ztonesmp.dragonegg.config.DragonEggConfig;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.block.ShulkerBox;
+import org.bukkit.block.BlockState;
+import org.bukkit.block.Container;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.BundleMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.Collections;
@@ -136,31 +138,54 @@ public class DragonEggManager {
     }
 
     public boolean isOrContainsEgg(ItemStack item) {
-        if (item == null || item.getType() == Material.AIR) return false;
+        if (item == null || item.isEmpty()) return false;
 
-        if (config.isDragonEgg(item)) {
-            return true;
+        Material type = item.getType();
+        if (type == Material.DRAGON_EGG) {
+            return config.isDragonEgg(item);
         }
 
-        if (item.hasItemMeta()) {
-            if (item.getItemMeta() instanceof BlockStateMeta bsm && bsm.getBlockState() instanceof ShulkerBox box) {
-                for (ItemStack content : box.getInventory().getContents()) {
+        if (!isContainerMaterial(type)) {
+            return false;
+        }
+
+        if (!item.hasItemMeta()) {
+            return false;
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta instanceof BlockStateMeta bsm && bsm.hasBlockState()) {
+            BlockState state = bsm.getBlockState();
+            if (state instanceof Container container) {
+                for (ItemStack content : container.getInventory().getContents()) {
                     if (isOrContainsEgg(content)) {
                         return true;
                     }
                 }
             }
-
-            if (item.getItemMeta() instanceof BundleMeta bundleMeta) {
-                for (ItemStack content : bundleMeta.getItems()) {
-                    if (isOrContainsEgg(content)) {
-                        return true;
-                    }
+        } else if (meta instanceof BundleMeta bundleMeta) {
+            for (ItemStack content : bundleMeta.getItems()) {
+                if (isOrContainsEgg(content)) {
+                    return true;
                 }
             }
         }
 
         return false;
+    }
+
+    public static boolean isContainerMaterial(Material type) {
+        if (type == null || type.isAir()) return false;
+        return isContainerMaterialName(type.name());
+    }
+
+    public static boolean isContainerMaterialName(String name) {
+        if (name == null || name.isEmpty() || "AIR".equals(name)) return false;
+        if (name.endsWith("SHULKER_BOX") || name.endsWith("BUNDLE")) return true;
+        return switch (name) {
+            case "CHEST", "TRAPPED_CHEST", "BARREL", "DISPENSER", "DROPPER", "HOPPER" -> true;
+            default -> false;
+        };
     }
 
     public void updatePlayer(Player player) {
