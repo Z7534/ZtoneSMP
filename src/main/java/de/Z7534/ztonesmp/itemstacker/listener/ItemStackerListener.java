@@ -96,15 +96,19 @@ public class ItemStackerListener implements Listener {
             if (actuallyGiven > 0) {
                 float pitch = ((ThreadLocalRandom.current().nextFloat() - ThreadLocalRandom.current().nextFloat()) * 0.7f + 1.0f) * 2.0f;
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.2f, pitch);
-                try {
-                    player.playPickupItemAnimation(item, Math.min(actuallyGiven, Math.max(1, template.getMaxStackSize())));
-                } catch (Throwable ignored) {
-                }
             }
 
             if (remaining <= 0) {
+                if (actuallyGiven > 0) {
+                    try {
+                        player.playPickupItemAnimation(item, Math.min(actuallyGiven, Math.max(1, template.getMaxStackSize())));
+                    } catch (Throwable ignored) {
+                    }
+                }
                 item.remove();
             } else {
+                // Do NOT call playPickupItemAnimation when remaining > 0:
+                // ClientboundTakeItemEntityPacket destroys the entity client-side even though it stays alive server-side!
                 manager.setStackedAmount(item, remaining);
                 item.setPickupDelay(5);
             }
