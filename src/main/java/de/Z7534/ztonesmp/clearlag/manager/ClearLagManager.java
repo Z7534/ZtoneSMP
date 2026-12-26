@@ -6,6 +6,7 @@ import de.Z7534.ztonesmp.util.SmallCapsUtil;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -92,6 +93,9 @@ public class ClearLagManager {
                                     if (item.getTicksLived() < minAge) {
                                         continue;
                                     }
+                                    if (isProtectedItem(item)) {
+                                        continue;
+                                    }
                                     item.remove();
                                     clearedCount.incrementAndGet();
                                 }
@@ -109,6 +113,16 @@ public class ClearLagManager {
     }
 
     private record ChunkRef(World world, int x, int z) {}
+
+    public static boolean isProtectedItem(Item item) {
+        if (item == null || !item.isValid()) {
+            return true;
+        }
+        if (!item.canPlayerPickup() || item.getPickupDelay() >= 32000) {
+            return true;
+        }
+        return item.getItemStack().getType() == Material.DRAGON_EGG;
+    }
 
     public void resetTimer() {
         this.remainingSeconds = Math.max(1, config.getIntervalSeconds());

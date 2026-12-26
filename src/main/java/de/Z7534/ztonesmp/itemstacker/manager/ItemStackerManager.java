@@ -24,6 +24,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.text.NumberFormat;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
@@ -38,12 +39,14 @@ public class ItemStackerManager {
     private final ItemStackerConfig config;
     private final NamespacedKey amountKey;
     private final ThreadLocal<Boolean> spawningRemainder = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private final Set<ChunkKey> activeItemChunks = ConcurrentHashMap.newKeySet();
 
     private ScheduledTask mergeTask;
 
     public record Stats(int entityCount, long totalItems) {}
     public record MergeResult(int mergedEntities, int activeEntities) {}
     private record ChunkRef(World world, int x, int z) {}
+    private record ChunkKey(UUID worldUid, int x, int z) {}
 
     public ItemStackerManager(ZtoneSMP plugin, ItemStackerConfig config) {
         this.plugin = plugin;
@@ -57,7 +60,7 @@ public class ItemStackerManager {
         if (interval > 0) {
             this.mergeTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(
                     plugin,
-                    scheduledTask -> mergeAllWorldsAsync(null),
+                    scheduledTask -> mergeActiveChunksAsync(),
                     interval,
                     interval
             );
@@ -71,6 +74,91 @@ public class ItemStackerManager {
             } catch (Throwable ignored) {
             }
             mergeTask = null;
+        }
+        activeItemChunks.clear();
+    }
+
+    public void trackChunk(Item item) {
+        if (item == null || item.getWorld() == null) return;
+        org.bukkit.Location loc = item.getLocation();
+        trackChunk(item.getWorld(), loc.getBlockX() >> 4, loc.getBlockZ() >> 4);
+    }
+
+    public void trackChunk(World world, int chunkX, int chunkZ) {
+        if (world == null || config.isWorldDisabled(world.getName())) return;
+        activeItemChunks.add(new ChunkKey(world.getUID(), chunkX, chunkZ));
+    }
+
+    public void untrackChunk(World world, int chunkX, int chunkZ) {
+        if (world == null) return;
+        activeItemChunks.remove(new ChunkKey(world.getUID(), chunkX, chunkZ));
+    }
+
+    public void mergeActiveChunksAsync() {
+        if (activeItemChunks.isEmpty()) {
+            return;
+        }
+        double radius = config.getMergeRadius();
+        double radiusSq = radius * radius;
+        List<ChunkKey> snapshot = new ArrayList<>(activeItemChunks);
+
+        for (ChunkKey key : snapshot) {
+            World world = Bukkit.getWorld(key.worldUid());
+            if (world == null || config.isWorldDisabled(world.getName()) || !world.isChunkLoaded(key.x(), key.z())) {
+                activeItemChunks.remove(key);
+                continue;
+            }
+            Bukkit.getRegionScheduler().execute(plugin, world, key.x(), key.z(), () -> {
+                try {
+                    if (!world.isChunkLoaded(key.x(), key.z())) {
+                        activeItemChunks.remove(key);
+                        return;
+                    }
+                    Chunk chunk = world.getChunkAt(key.x(), key.z());
+                    List<Item> chunkItems = new ArrayList<>();
+                    for (Entity entity : chunk.getEntities()) {
+                        if (entity instanceof Item item && isStackableEntity(item)) {
+                            chunkItems.add(item);
+                        }
+                    }
+                    if (chunkItems.isEmpty()) {
+                        activeItemChunks.remove(key);
+                        return;
+                    }
+
+                    for (Item target : chunkItems) {
+                        if (!target.isValid() || target.isDead()) continue;
+                        if (!config.isUnlimited() && getStackedAmount(target) >= config.getMaxStackSize()) {
+                            continue;
+                        }
+                        List<Entity> nearby = target.getNearbyEntities(radius, radius, radius);
+                        for (Entity otherEntity : nearby) {
+                            if (!(otherEntity instanceof Item other)) continue;
+                            if (other == target || !other.isValid() || other.isDead()) continue;
+                            if (!Bukkit.isOwnedByCurrentRegion(other)) continue;
+                            if (target.getLocation().distanceSquared(other.getLocation()) > radiusSq) continue;
+                            if (!canStackTogether(target, other)) continue;
+
+                            mergeInto(target, other);
+                            if (!config.isUnlimited() && getStackedAmount(target) >= config.getMaxStackSize()) {
+                                break;
+                            }
+                        }
+                    }
+
+                    boolean anyAlive = false;
+                    for (Item it : chunkItems) {
+                        if (it.isValid() && !it.isDead()) {
+                            anyAlive = true;
+                            updateDisplay(it);
+                        }
+                    }
+                    if (!anyAlive) {
+                        activeItemChunks.remove(key);
+                    }
+                } catch (Throwable ignored) {
+                }
+            });
         }
     }
 

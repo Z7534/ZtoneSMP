@@ -137,19 +137,14 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        Player target = Bukkit.getPlayer(args[2]);
-        UUID targetUuid;
-        String targetName;
-
-        if (target != null) {
-            targetUuid = target.getUniqueId();
-            targetName = target.getName();
-        } else {
-            targetUuid = Bukkit.getOfflinePlayer(args[2]).getUniqueId();
-            targetName = args[2];
+        Player target = Bukkit.getPlayerExact(args[2]);
+        if (target == null) {
+            target = Bukkit.getPlayer(args[2]);
         }
+        UUID targetUuid = resolveNonBlockingUuid(args[2], target, clan);
+        String targetName = target != null ? target.getName() : args[2];
 
-        ClanMember member = clan.getMember(targetUuid);
+        ClanMember member = targetUuid != null ? clan.getMember(targetUuid) : null;
         if (member == null) {
             plugin.getMessageManager().send(sender, "clan.target-not-in-your-clan",
                     MessageManager.of("player", targetName));
@@ -287,11 +282,14 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                 return;
             }
         } else if (mode.equals("player")) {
-            Player target = Bukkit.getPlayer(args[2]);
-            UUID targetUuid = target != null ? target.getUniqueId() : Bukkit.getOfflinePlayer(args[2]).getUniqueId();
+            Player target = Bukkit.getPlayerExact(args[2]);
+            if (target == null) {
+                target = Bukkit.getPlayer(args[2]);
+            }
+            UUID targetUuid = resolveNonBlockingUuid(args[2], target, null);
             String targetName = target != null ? target.getName() : args[2];
 
-            clan = plugin.getClanManager().getClanByPlayer(targetUuid);
+            clan = targetUuid != null ? plugin.getClanManager().getClanByPlayer(targetUuid) : null;
             if (clan == null) {
                 plugin.getMessageManager().send(sender, "clan.target-not-in-clan",
                         MessageManager.of("player", targetName));
@@ -415,19 +413,14 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             return;
         }
 
-        Player target = Bukkit.getPlayer(args[1]);
-        UUID targetUuid;
-        String targetName;
-
-        if (target != null) {
-            targetUuid = target.getUniqueId();
-            targetName = target.getName();
-        } else {
-            targetUuid = Bukkit.getOfflinePlayer(args[1]).getUniqueId();
-            targetName = args[1];
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            target = Bukkit.getPlayer(args[1]);
         }
+        UUID targetUuid = resolveNonBlockingUuid(args[1], target, null);
+        String targetName = target != null ? target.getName() : args[1];
 
-        Clan clan = plugin.getClanManager().getClanByPlayer(targetUuid);
+        Clan clan = targetUuid != null ? plugin.getClanManager().getClanByPlayer(targetUuid) : null;
         if (clan == null) {
             plugin.getMessageManager().send(sender, "clan.not-in-clan");
             return;
@@ -663,11 +656,14 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         String targetName = args[1];
-        Player targetPlayer = Bukkit.getPlayer(targetName);
-        UUID targetUuid = targetPlayer != null ? targetPlayer.getUniqueId() : Bukkit.getOfflinePlayer(targetName).getUniqueId();
+        Player targetPlayer = Bukkit.getPlayerExact(targetName);
+        if (targetPlayer == null) {
+            targetPlayer = Bukkit.getPlayer(targetName);
+        }
         String resolvedName = targetPlayer != null ? targetPlayer.getName() : targetName;
 
         Clan clan;
+        UUID targetUuid;
         if (args.length >= 3) {
             clan = plugin.getClanManager().getClan(args[2]);
             if (clan == null) {
@@ -675,8 +671,10 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                         MessageManager.of("clan", args[2]));
                 return;
             }
+            targetUuid = resolveNonBlockingUuid(targetName, targetPlayer, clan);
         } else {
-            clan = plugin.getClanManager().getClanByPlayer(targetUuid);
+            targetUuid = resolveNonBlockingUuid(targetName, targetPlayer, null);
+            clan = targetUuid != null ? plugin.getClanManager().getClanByPlayer(targetUuid) : null;
             if (clan == null) {
                 plugin.getMessageManager().send(sender, "clan.target-not-in-clan",
                         MessageManager.of("player", resolvedName));
@@ -684,7 +682,7 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        ClanMember targetMember = clan.getMember(targetUuid);
+        ClanMember targetMember = targetUuid != null ? clan.getMember(targetUuid) : null;
         if (targetMember == null) {
             plugin.getMessageManager().send(sender, "clan.target-not-in-your-clan",
                     MessageManager.of("player", resolvedName));
@@ -738,11 +736,14 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         String targetName = args[1];
-        Player targetPlayer = Bukkit.getPlayer(targetName);
-        UUID targetUuid = targetPlayer != null ? targetPlayer.getUniqueId() : Bukkit.getOfflinePlayer(targetName).getUniqueId();
+        Player targetPlayer = Bukkit.getPlayerExact(targetName);
+        if (targetPlayer == null) {
+            targetPlayer = Bukkit.getPlayer(targetName);
+        }
         String resolvedName = targetPlayer != null ? targetPlayer.getName() : targetName;
 
         Clan clan;
+        UUID targetUuid;
         if (args.length >= 3) {
             clan = plugin.getClanManager().getClan(args[2]);
             if (clan == null) {
@@ -750,8 +751,10 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                         MessageManager.of("clan", args[2]));
                 return;
             }
+            targetUuid = resolveNonBlockingUuid(targetName, targetPlayer, clan);
         } else {
-            clan = plugin.getClanManager().getClanByPlayer(targetUuid);
+            targetUuid = resolveNonBlockingUuid(targetName, targetPlayer, null);
+            clan = targetUuid != null ? plugin.getClanManager().getClanByPlayer(targetUuid) : null;
             if (clan == null) {
                 plugin.getMessageManager().send(sender, "clan.target-not-in-clan",
                         MessageManager.of("player", resolvedName));
@@ -759,7 +762,7 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        ClanMember targetMember = clan.getMember(targetUuid);
+        ClanMember targetMember = targetUuid != null ? clan.getMember(targetUuid) : null;
         if (targetMember == null) {
             plugin.getMessageManager().send(sender, "clan.target-not-in-your-clan",
                     MessageManager.of("player", resolvedName));
@@ -1307,5 +1310,30 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
         }
 
         return completions;
+    }
+
+    private UUID resolveNonBlockingUuid(String name, Player onlinePlayer, Clan preferredClan) {
+        if (onlinePlayer != null) {
+            return onlinePlayer.getUniqueId();
+        }
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        if (preferredClan != null) {
+            for (ClanMember m : preferredClan.getMembers().values()) {
+                if (m.getName() != null && m.getName().equalsIgnoreCase(name)) {
+                    return m.getUuid();
+                }
+            }
+        }
+        for (Clan c : plugin.getClanManager().getAllClans()) {
+            for (ClanMember m : c.getMembers().values()) {
+                if (m.getName() != null && m.getName().equalsIgnoreCase(name)) {
+                    return m.getUuid();
+                }
+            }
+        }
+        org.bukkit.OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(name);
+        return cached != null ? cached.getUniqueId() : null;
     }
 }

@@ -210,19 +210,23 @@ public class ClanChestGUI implements InventoryHolder {
 
         ItemStack[] contents;
         ItemStack[] baseline;
+        boolean changed;
         synchronized (getLock(clan.getId())) {
             contents = new ItemStack[inventory.getSize()];
             for (int i = 0; i < inventory.getSize(); i++) {
                 ItemStack it = inventory.getItem(i);
                 contents[i] = it != null ? it.clone() : null;
             }
-            clan.setChestContents(contents);
 
             baseline = lastClanSnapshots.get(clan.getId());
             if (baseline == null) {
                 baseline = originalContents;
             }
-            lastClanSnapshots.put(clan.getId(), cloneContents(contents));
+            changed = !contentsEqual(baseline, contents);
+            if (changed) {
+                clan.setChestContents(contents);
+                lastClanSnapshots.put(clan.getId(), cloneContents(contents));
+            }
             this.originalContents = cloneContents(contents);
 
             openChests.remove(closer.getUniqueId());
@@ -234,12 +238,14 @@ public class ClanChestGUI implements InventoryHolder {
             }
         }
 
-        plugin.getClanManager().saveClanChest(clan);
+        if (changed) {
+            plugin.getClanManager().saveClanChest(clan);
+        }
 
         long itemsBefore = countItems(baseline);
         long itemsAfter = countItems(contents);
 
-        if (!adminView) {
+        if (!adminView && changed) {
             if (plugin.getActivityLogManager() != null) {
                 plugin.getActivityLogManager().logChestDiff(clan, closer, baseline, contents);
             }
@@ -251,6 +257,69 @@ public class ClanChestGUI implements InventoryHolder {
                         de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("player", closer.getName())));
             }
         }
+    }
+
+    public static void closeForPlayer(ZtoneSMP plugin, UUID playerUuid) {
+        if (playerUuid == null) return;
+        ClanChestGUI gui = openChests.get(playerUuid);
+        if (gui == null) return;
+        Player p = Bukkit.getPlayer(playerUuid);
+        if (p != null && p.isOnline()) {
+            if (Bukkit.isOwnedByCurrentRegion(p)) {
+                returnCursorAndClose(p);
+            } else if (plugin != null && plugin.isEnabled()) {
+                p.getScheduler().run(plugin, task -> returnCursorAndClose(p), null);
+            }
+        } else {
+            openChests.remove(playerUuid);
+        }
+    }
+
+    public static void closeForClan(ZtoneSMP plugin, int clanId) {
+        Inventory inv = activeClanInventories.remove(clanId);
+        lastClanSnapshots.remove(clanId);
+        chestLocks.remove(clanId);
+        if (inv != null) {
+            for (HumanEntity viewer : new ArrayList<>(inv.getViewers())) {
+                openChests.remove(viewer.getUniqueId());
+                try {
+                    if (Bukkit.isOwnedByCurrentRegion(viewer)) {
+                        returnCursorAndClose(viewer);
+                    } else if (plugin != null && plugin.isEnabled() && viewer instanceof Player p) {
+                        p.getScheduler().run(plugin, task -> returnCursorAndClose(p), null);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        openChests.entrySet().removeIf(entry -> {
+            if (entry.getValue().getClan().getId() == clanId) {
+                Player p = Bukkit.getPlayer(entry.getKey());
+                if (p != null && p.isOnline()) {
+                    if (Bukkit.isOwnedByCurrentRegion(p)) {
+                        returnCursorAndClose(p);
+                    } else if (plugin != null && plugin.isEnabled()) {
+                        p.getScheduler().run(plugin, task -> returnCursorAndClose(p), null);
+                    }
+                }
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private static boolean contentsEqual(ItemStack[] a, ItemStack[] b) {
+        int lenA = a == null ? 0 : a.length;
+        int lenB = b == null ? 0 : b.length;
+        int max = Math.max(lenA, lenB);
+        for (int i = 0; i < max; i++) {
+            ItemStack itemA = (i < lenA && a[i] != null && !a[i].getType().isAir()) ? a[i] : null;
+            ItemStack itemB = (i < lenB && b[i] != null && !b[i].getType().isAir()) ? b[i] : null;
+            if (!java.util.Objects.equals(itemA, itemB)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void closeAllOpenChests(ZtoneSMP plugin) {

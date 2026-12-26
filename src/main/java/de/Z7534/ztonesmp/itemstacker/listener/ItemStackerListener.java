@@ -3,6 +3,7 @@ package de.Z7534.ztonesmp.itemstacker.listener;
 import de.Z7534.ztonesmp.itemstacker.config.ItemStackerConfig;
 import de.Z7534.ztonesmp.itemstacker.manager.ItemStackerManager;
 import org.bukkit.Sound;
+import org.bukkit.Statistic;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -14,6 +15,7 @@ import org.bukkit.event.entity.ItemMergeEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -38,6 +40,7 @@ public class ItemStackerListener implements Listener {
         if (!manager.isStackableEntity(item)) {
             return;
         }
+        manager.trackChunk(item);
         if (manager.tryMergeSpawned(item)) {
             event.setCancelled(true);
         }
@@ -59,6 +62,7 @@ public class ItemStackerListener implements Listener {
         }
 
         event.setCancelled(true);
+        manager.trackChunk(target);
         manager.mergeInto(target, source);
     }
 
@@ -94,6 +98,7 @@ public class ItemStackerListener implements Listener {
             int remaining = total - actuallyGiven;
 
             if (actuallyGiven > 0) {
+                player.incrementStatistic(Statistic.PICKUP, template.getType(), actuallyGiven);
                 float pitch = ((ThreadLocalRandom.current().nextFloat() - ThreadLocalRandom.current().nextFloat()) * 0.7f + 1.0f) * 2.0f;
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.2f, pitch);
             }
@@ -179,10 +184,24 @@ public class ItemStackerListener implements Listener {
         if (config.isWorldDisabled(event.getWorld().getName())) {
             return;
         }
+        boolean hasStackableItem = false;
         for (Entity entity : event.getChunk().getEntities()) {
-            if (entity instanceof Item item && manager.hasStackedTag(item)) {
-                manager.updateDisplay(item);
+            if (entity instanceof Item item) {
+                if (manager.hasStackedTag(item)) {
+                    manager.updateDisplay(item);
+                }
+                if (manager.isStackableEntity(item)) {
+                    hasStackableItem = true;
+                }
             }
         }
+        if (hasStackableItem) {
+            manager.trackChunk(event.getWorld(), event.getChunk().getX(), event.getChunk().getZ());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onChunkUnload(ChunkUnloadEvent event) {
+        manager.untrackChunk(event.getWorld(), event.getChunk().getX(), event.getChunk().getZ());
     }
 }

@@ -94,6 +94,7 @@ public class ClanManager {
     }
 
     public void disbandClan(Clan clan) {
+        de.Z7534.ztonesmp.clansystem.gui.ClanChestGUI.closeForClan(plugin, clan.getId());
         for (int allyId : new HashSet<>(clan.getAllies())) {
             plugin.getAllianceManager().breakAlliance(clan.getId(), allyId);
         }
@@ -163,6 +164,7 @@ public class ClanManager {
     }
 
     public void removeMember(Clan clan, UUID uuid) {
+        de.Z7534.ztonesmp.clansystem.gui.ClanChestGUI.closeForPlayer(plugin, uuid);
         // Kills bleiben bewusst dauerhaft auf dem Clan gespeichert!
         Player player = plugin.getServer().getPlayer(uuid);
         ClanMember existing = clan.getMember(uuid);

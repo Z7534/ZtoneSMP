@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.10.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.10.1).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -33,6 +33,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 25. [Changelog v1.8.2](#changelog-v182)
 26. [Changelog v1.9.0](#changelog-v190)
 27. [Changelog v1.10.0](#changelog-v1100)
+28. [Changelog v1.10.1](#changelog-v1101)
 
 ---
 
@@ -398,6 +399,22 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * Respektiert Item-Owner (`item.getOwner()`), Deko-/Shop-Items (`canPlayerPickup()`), konfigurierbare `disabled-worlds` und `blacklist`.
 * **100 % dupe-freie Entnahme & Farm-Kompatibilität:**
   * Spieler-Pickup (`EntityPickupItemEvent`), Trichter/Hopper (`InventoryPickupItemEvent`) sowie Allays/Villager/Mobs entnehmen stets exakt so viele Items wie in das Ziel-Inventar passen und aktualisieren den Rest-Stack am Boden persistent per PDC (`ztonesmp:itemstacker_amount`).
+
+---
+
+## Changelog v1.10.1
+
+### 🛡️ Folia-Performance-, Sicherheits- & Bug-Fixes
+* **Versionierung:** Plugin auf Version `1.10.1` (`+0.0.1` Patch) angehoben.
+* **Clankasse Race-Condition / Dupe-Fix (`ClanCommand`):** `handleWithdraw` zieht den Betrag nun zuerst atomar (`synchronized`) per `clan.withdraw(amount)` ab und führt erst danach `eco.depositPlayer(...)` aus; bei einem Vault-Fehler wird der Betrag sofort per `clan.deposit(amount)` zurückgebucht.
+* **Non-Blocking Offline-Spieler-Auflösung (`ClanCommand`, `ClanAdminCommand`):** Synchron blockierende `Bukkit.getOfflinePlayer(String)`-Aufrufe durch direkte Clan-Member-Suche sowie `Bukkit.getOfflinePlayerIfCached(name)` ersetzt.
+* **ClearLag Schutz (`ClearLagManager`):** Löscht niemals Deko-/Shop-Items (`!canPlayerPickup()` oder `pickupDelay >= 32000`) sowie `DRAGON_EGG`.
+* **ItemStacker Folia-Performance & Fixes (`ItemStackerManager`, `ItemStackerListener`, `itemstacker/config.yml`):**
+  * **Active-Chunk-Tracking:** Periodisches Merging (`merge-interval-ticks: 60`) plant `RegionScheduler`-Tasks nur noch für Chunks, in denen tatsächlich aktive Boden-Items liegen (0 unnötige Tasks für leere Chunks; `/itemstacker merge` scannt weiterhin alle geladenen Chunks).
+  * `DRAGON_EGG` standardmäßig auf der `blacklist`.
+  * Spieler-Pickup gestackter Items zählt `Statistic.PICKUP` korrekt hoch.
+* **ClanChestGUI Sicherheit & Cleanup (`ClanChestGUI`, `ClanManager`):** Offene Clan-Truhen werden bei Kick/Entfernen oder Clan-Auflösung Folia-safe via `EntityScheduler` (inkl. Cursor-Rückgabe) geschlossen, `chestLocks` bei Clan-Auflösung aufgeräumt und DB-Saves beim Schließen nur noch bei Inhaltsänderung ausgelöst.
+* **DragonEgg Memory-Leak-Prüfung (`DragonEggListener`):** `lastStoreWarning.remove(player.getUniqueId())` im `PlayerQuitEvent` verifiziert.
 * **Admin-Command & Modul-Steuerung:**
   * Neuer Befehl `/itemstacker <merge|status|reload>` (Alias `/istack`, Permission `itemstacker.admin`) mit asynchronem Region-Scan, deutscher SmallCaps-Ausgabe und Tab-Completion.
   * Steuerbar über `modules.itemstacker: true` in `config.yml`, eingebunden in `/ztonesmp status`, `/ztonesmp reload` und `ModuleCommandFilterListener`. ClearLag bleibt unverändert erhalten.

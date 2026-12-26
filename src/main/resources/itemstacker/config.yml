@@ -13,9 +13,9 @@ merge-radius: 3.5
 # Maximale Stackgroesse pro Boden-Item (-1 = unbegrenzt)
 max-stack-size: -1
 
-# Intervall in Ticks fuer den periodischen Merge-Check (20 Ticks = 1 Sekunde, 0 = aus)
-# Fasst auch Items zusammen, die erst nachtraeglich (z. B. ueber Wasser/Eis) nebeneinander landen.
-merge-interval-ticks: 20
+# Intervall in Ticks fuer den periodischen Merge-Check (60 Ticks = 3 Sekunden, 0 = aus)
+# Scannt dank Active-Chunk-Tracking nur Chunks mit aktiven Boden-Items (0 Tasks fuer leere Chunks).
+merge-interval-ticks: 60
 
 # Ob der Despawn-Timer (5 Minuten) beim Zusammenfassen zurueckgesetzt werden soll
 # false = empfohlen fuer maximale Performance (Items despawnen weiterhin normal)
@@ -36,7 +36,8 @@ display:
 disabled-worlds: []
 
 # Materialien, die niemals gestackt werden sollen (z. B. SHULKER_BOX, DRAGON_EGG)
-blacklist: []
+blacklist:
+  - DRAGON_EGG
 
 # Nachrichten (Deutsch in SmallCaps, MiniMessage)
 messages:

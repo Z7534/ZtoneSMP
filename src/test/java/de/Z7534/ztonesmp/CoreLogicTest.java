@@ -78,6 +78,10 @@ class CoreLogicTest {
             assertTrue(yml.getBoolean("display.enabled", false),
                     "itemstacker/config.yml must enable display by default");
             assertEquals(2, yml.getInt("display.min-amount", 0));
+            assertTrue(yml.getStringList("blacklist").contains("DRAGON_EGG"),
+                    "itemstacker/config.yml must blacklist DRAGON_EGG by default");
+            assertEquals(60, yml.getInt("merge-interval-ticks", 0),
+                    "itemstacker/config.yml should default to 60 ticks with active-chunk tracking");
         }
 
         assertEquals("1.250",
