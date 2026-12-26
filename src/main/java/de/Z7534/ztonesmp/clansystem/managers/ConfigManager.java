@@ -78,6 +78,7 @@ public class ConfigManager {
     private boolean clearlagEnabled = true;
     private boolean deathchestEnabled = true;
     private boolean dragoneggEnabled = true;
+    private boolean itemstackerEnabled = true;
     private boolean playrewardsEnabled = true;
 
     // Datenbank-Backups (aus globaler config.yml)
@@ -179,6 +180,7 @@ public class ConfigManager {
         this.clearlagEnabled = globalConfig.getBoolean("modules.clearlag", true);
         this.deathchestEnabled = globalConfig.getBoolean("modules.deathchest", true);
         this.dragoneggEnabled = globalConfig.getBoolean("modules.dragonegg", true);
+        this.itemstackerEnabled = globalConfig.getBoolean("modules.itemstacker", true);
         this.playrewardsEnabled = globalConfig.getBoolean("modules.playrewards", true);
 
         this.backupEnabled = globalConfig.getBoolean("database-backup.enabled", true);
@@ -415,6 +417,7 @@ public class ConfigManager {
     public boolean isClearlagEnabled() { return clearlagEnabled; }
     public boolean isDeathchestEnabled() { return deathchestEnabled; }
     public boolean isDragoneggEnabled() { return dragoneggEnabled; }
+    public boolean isItemstackerEnabled() { return itemstackerEnabled; }
     public boolean isPlayrewardsEnabled() { return playrewardsEnabled; }
 
     public boolean isBackupEnabled() { return backupEnabled; }

@@ -67,6 +67,12 @@ public class ModuleCommandFilterListener implements Listener {
             }, "§cDas DragonEgg-Modul ist auf diesem Server deaktiviert.", pluginPrefix);
         }
 
+        if (!cfg.isItemstackerEnabled()) {
+            registerDisabled(new String[]{
+                    "itemstacker", "istack"
+            }, "§cDas ItemStacker-Modul ist auf diesem Server deaktiviert.", pluginPrefix);
+        }
+
         unregisterFromCommandMap();
 
         for (Player online : Bukkit.getOnlinePlayers()) {

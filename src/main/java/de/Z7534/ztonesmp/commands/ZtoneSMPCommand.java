@@ -76,6 +76,7 @@ public class ZtoneSMPCommand implements CommandExecutor, TabCompleter {
             addMod(activeMods, inactiveMods, "ClearLag", cfg.isClearlagEnabled());
             addMod(activeMods, inactiveMods, "Deathchest", cfg.isDeathchestEnabled());
             addMod(activeMods, inactiveMods, "DragonEgg", cfg.isDragoneggEnabled());
+            addMod(activeMods, inactiveMods, "ItemStacker", cfg.isItemstackerEnabled());
             addMod(activeMods, inactiveMods, "PlayRewards", cfg.isPlayrewardsEnabled());
         }
         sender.sendMessage(Text.line(" <gray>Module aktiv (<green>" + activeMods.size() + "</green>): <white>" + (activeMods.isEmpty() ? "-" : String.join(", ", activeMods)) + "</white></gray>"));

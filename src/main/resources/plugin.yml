@@ -47,6 +47,12 @@ commands:
     usage: /dragonquest
     aliases: [ dq, eggquest ]
 
+  itemstacker:
+    description: Verwaltet das ItemStacker-Modul (Merge, Status, Reload)
+    usage: /itemstacker <merge|status|reload>
+    aliases: [ istack ]
+    permission: itemstacker.admin
+
 permissions:
   ztonesmp.admin:
     description: Erlaubt das Neuladen und Sichern aller ZtoneSMP-Konfigurationen (/ztonesmp reload|backup)
@@ -187,6 +193,10 @@ permissions:
 
   clearlag.admin:
     description: Erlaubt Zugriff auf alle /clearlag Admin-Befehle
+    default: op
+
+  itemstacker.admin:
+    description: Erlaubt Zugriff auf alle /itemstacker Admin-Befehle
     default: op
 
   dragonegg.admin:

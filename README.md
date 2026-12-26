@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.9.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.10.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -32,17 +32,19 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 24. [Changelog v1.8.1](#changelog-v181)
 25. [Changelog v1.8.2](#changelog-v182)
 26. [Changelog v1.9.0](#changelog-v190)
+27. [Changelog v1.10.0](#changelog-v1100)
 
 ---
 
 ## 🧩 Übersicht & Module
 
-Alle 5 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktivieren oder deaktivieren. Deaktivierte Module werden über den `ModuleCommandFilterListener` automatisch aus Chat und Tab-Completion ausgeblendet:
+Alle 6 Module lassen sich zentral in `plugins/ZtoneSMP/config.yml` einzeln aktivieren oder deaktivieren. Deaktivierte Module werden über den `ModuleCommandFilterListener` automatisch aus Chat und Tab-Completion ausgeblendet:
 
 * **Clansystem:** Clans, Ränge, Allianzen, Homes, Warps, Clan-Truhe, Clan-Kills, Clankasse/Bank (Vault), automatisches Steuersystem & ProtocolLib-Team-Glow (alle Features ab Erstellung freigeschaltet).
 * **ClearLag:** Folia-konforme Boden-Item-Bereinigung (pro geladenem Chunk per `RegionScheduler`), Countdown-Warnungen und PlaceholderAPI-Support.
 * **DeathChest:** Todesdoppelkisten bei **jedem** Spielertod (ohne PvPManager) – bei PvP-Kill mit zeitlichem Killer-Schutz, bei PvE-Tod sofort für alle offen, inkl. TextDisplay-Hologramm, Restart-Persistenz und Welt-Steuerung.
 * **DragonEgg:** Gilt für **jedes Vanilla-Drachenei** (`Material.DRAGON_EGG`) – permanenter Glow (für alle Spieler sichtbar, gekoppelt mit Clan-Glow), strikte Container-/Bundle-/Shulkerbox-/Hopper-/Entity-Sperre (Droppen, Platzieren & Deathchest erlaubt) sowie wöchentliche `/dragonquest`-Quest mit 7-Tage-Offline-/Ablauf-Einzug in den Admin-Vault (`/dragonegg vault`).
+* **ItemStacker:** 100 % Folia-natives Performance-Modul (`RegionScheduler` + `isOwnedByCurrentRegion`), das identische Boden-Items (auch 1er- und 16er-Stacks) unbegrenzt zu **1 Entity** inkl. CustomName-Display zusammenfasst – dupe-frei für Spieler, Mobs und Hopper sowie voll kompatibel mit ClearLag.
 * **PlayRewards:** Tägliche Belohnungen, Spielzeit-Belohnungen und Login-Streaks mit GUIs, AFK-Erkennung und optionalem Floodgate-Hook.
 * **StoneSit:** *Wurde ab Version 1.2.0 als eigenständiges Folia-26.2-Plugin (`StonesitSMP`) ausgelagert.*
 
@@ -382,3 +384,20 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * `/dragonegg info [spieler]` & `/dragonegg list` – vollständige Status- & Träger-/Urlaubs-/Vault-Übersicht.
   * `/dragonegg confiscate <spieler>` – zieht das Drachenei manuell (Folia-safe via `EntityScheduler` bzw. beim nächsten Join) in den Admin-Vault ein.
 * **Performance-Fix (`DragonEggManager.isOrContainsEgg`):** Prüft vor `hasItemMeta()`/`getItemMeta()` erst per `isContainerMaterial(...)`, ob das Item ein Container ist, und vermeidet so unnötige `getItemMeta()`-Aufrufe auf Werkzeugen/Rüstungen.
+
+---
+
+## Changelog v1.10.0
+
+### 📦 Neues Folia-Performance-Modul: `itemstacker` (Unbegrenztes Boden-Item-Stacking)
+* **Versionierung:** Plugin auf Version `1.10.0` (`+0.1.0` Minor) angehoben.
+* **100 % Folia-nativ (`GlobalRegionScheduler` + `RegionScheduler` + `Bukkit.isOwnedByCurrentRegion`):**
+  * Fasst identische Boden-Items (`ItemStack.isSimilar(...)` inkl. Name, Lore, Verzauberungen, Haltbarkeit, Trank-Effekte, Shulker-Inhalt & PDC) zu einem einzigen `Item`-Entity zusammen – inklusive nicht-stackbarer Items (1er-Stacks wie Schwerter, Rüstungen, Tränke) und 16er-Stacks (z. B. Enderperlen, Schneebälle).
+  * Unbegrenztes Stack-Limit standardmäßig (`max-stack-size: -1` in `itemstacker/config.yml`, optional begrenzbar).
+  * Das schwebende Mengen-Display über dem Item nutzt den nativen CustomName des `Item`-Entities (0 Extra-Entities, automatische Bewegung, keine verwaisten Hologramme bei Despawn oder ClearLag).
+  * Respektiert Item-Owner (`item.getOwner()`), Deko-/Shop-Items (`canPlayerPickup()`), konfigurierbare `disabled-worlds` und `blacklist`.
+* **100 % dupe-freie Entnahme & Farm-Kompatibilität:**
+  * Spieler-Pickup (`EntityPickupItemEvent`), Trichter/Hopper (`InventoryPickupItemEvent`) sowie Allays/Villager/Mobs entnehmen stets exakt so viele Items wie in das Ziel-Inventar passen und aktualisieren den Rest-Stack am Boden persistent per PDC (`ztonesmp:itemstacker_amount`).
+* **Admin-Command & Modul-Steuerung:**
+  * Neuer Befehl `/itemstacker <merge|status|reload>` (Alias `/istack`, Permission `itemstacker.admin`) mit asynchronem Region-Scan, deutscher SmallCaps-Ausgabe und Tab-Completion.
+  * Steuerbar über `modules.itemstacker: true` in `config.yml`, eingebunden in `/ztonesmp status`, `/ztonesmp reload` und `ModuleCommandFilterListener`. ClearLag bleibt unverändert erhalten.

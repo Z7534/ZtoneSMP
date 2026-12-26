@@ -1,0 +1,48 @@
+# ==============================================================================
+#                    ZTONESMP - ITEMSTACKER KONFIGURATION
+# ==============================================================================
+# Fasst identische Items auf dem Boden zu einem einzigen Entity zusammen,
+# inklusive nicht-stackbarer Items (z. B. Schwerter, Ruestungen, Traenke)
+# und 16er-Stacks (z. B. Enderperlen, Schneebaelle).
+# 100% Folia-kompatibel (RegionScheduler) & 0 Extra-Entities fuer das Display!
+# ==============================================================================
+
+# Radius in Bloecken, in dem identische Items zusammengefasst werden
+merge-radius: 3.5
+
+# Maximale Stackgroesse pro Boden-Item (-1 = unbegrenzt)
+max-stack-size: -1
+
+# Intervall in Ticks fuer den periodischen Merge-Check (20 Ticks = 1 Sekunde, 0 = aus)
+# Fasst auch Items zusammen, die erst nachtraeglich (z. B. ueber Wasser/Eis) nebeneinander landen.
+merge-interval-ticks: 20
+
+# Ob der Despawn-Timer (5 Minuten) beim Zusammenfassen zurueckgesetzt werden soll
+# false = empfohlen fuer maximale Performance (Items despawnen weiterhin normal)
+reset-despawn-timer-on-merge: false
+
+# Anzeige ueber dem Item (CustomName des Item-Entities -> zaehlt als 1 Entity!)
+display:
+  enabled: true
+  # Ab welcher Anzahl die Anzeige ueber dem Item sichtbar wird (Standard: 2)
+  min-amount: 2
+  # Format der Anzeige (MiniMessage + Legacy &-Codes)
+  # Platzhalter: {amount}, {item}
+  format: "<gold><bold>{amount}x</bold></gold> <white>{item}</white>"
+  # Ob der Item-Name automatisch in SmallCaps dargestellt werden soll
+  small-caps: true
+
+# Welten, in denen der ItemStacker deaktiviert ist
+disabled-worlds: []
+
+# Materialien, die niemals gestackt werden sollen (z. B. SHULKER_BOX, DRAGON_EGG)
+blacklist: []
+
+# Nachrichten (Deutsch in SmallCaps, MiniMessage)
+messages:
+  prefix: "<gradient:#FFB75E:#ED8F03><bold>ɪᴛᴇᴍꜱᴛᴀᴄᴋᴇʀ</bold></gradient> <dark_gray>»</dark_gray>"
+  no-permission: "{prefix} <red>ᴅᴀᴢᴜ ʜᴀꜱᴛ ᴅᴜ ᴋᴇɪɴᴇ ʙᴇʀᴇᴄʜᴛɪɢᴜɴɢ!</red>"
+  reloaded: "{prefix} <green>ɪᴛᴇᴍꜱᴛᴀᴄᴋᴇʀ-ᴋᴏɴꜰɪɢᴜʀᴀᴛɪᴏɴ ᴡᴜʀᴅᴇ ɴᴇᴜ ɢᴇʟᴀᴅᴇɴ!</green>"
+  merged-now: "{prefix} <green>ᴇꜱ ᴡᴜʀᴅᴇɴ <yellow>{merged}</yellow> ɪᴛᴇᴍ-ᴇɴᴛɪᴛɪᴇꜱ ᴢᴜꜱᴀᴍᴍᴇɴɢᴇꜰᴀꜱꜱᴛ <dark_gray>(<white>{stacks}</white> ɪᴛᴇᴍ-ᴇɴᴛɪᴛɪᴇꜱ ᴀᴋᴛɪᴠ)</dark_gray>.</green>"
+  status: "{prefix} <gray>ꜱᴛᴀᴛᴜꜱ: <green>ᴀᴋᴛɪᴠ</green> <dark_gray>|</dark_gray> <gray>ʀᴀᴅɪᴜꜱ: <yellow>{radius}</yellow></gray> <dark_gray>|</dark_gray> <gray>ʟɪᴍɪᴛ: <yellow>{limit}</yellow></gray> <dark_gray>|</dark_gray> <gray>ᴇɴᴛɪᴛɪᴇꜱ: <white>{entities}</white> <dark_gray>(<yellow>{total}</yellow> ɪᴛᴇᴍꜱ)</dark_gray></gray>"
+  usage: "{prefix} <gray>ᴠᴇʀᴡᴇɴᴅᴜɴɢ: <yellow>/itemstacker <merge|status|reload></yellow></gray>"

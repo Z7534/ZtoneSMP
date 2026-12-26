@@ -13,6 +13,7 @@
 #  - ClearLag:    plugins/ZtoneSMP/clearlag/ (config.yml)
 #  - Deathchest:  plugins/ZtoneSMP/deathchest/ (config.yml)
 #  - DragonEgg:   plugins/ZtoneSMP/dragonegg/ (config.yml)
+#  - ItemStacker: plugins/ZtoneSMP/itemstacker/ (config.yml)
 #  - PlayRewards: plugins/ZtoneSMP/playrewards/ (config.yml, rewards/)
 # ==============================================================================
 
@@ -39,6 +40,11 @@ modules:
   # Befehle: /dragonegg
   # Detaillierte Config: plugins/ZtoneSMP/dragonegg/
   dragonegg: true
+
+  # ItemStacker: Performance-Modul, das identische Boden-Items unbegrenzt zu 1 Entity inkl. Display zusammenfasst
+  # Befehle: /itemstacker
+  # Detaillierte Config: plugins/ZtoneSMP/itemstacker/
+  itemstacker: true
 
   # PlayRewards: Tägliche Belohnungen, Spielzeit-Tracking, Login-Streaks, Belohnungs-GUIs
   # Befehle: /playrewards, /pr, /playreward

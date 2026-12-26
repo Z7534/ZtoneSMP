@@ -15,6 +15,7 @@ import de.Z7534.ztonesmp.clearlag.ClearLagModule;
 import de.Z7534.ztonesmp.commands.ZtoneSMPCommand;
 import de.Z7534.ztonesmp.deathchest.Deathchest;
 import de.Z7534.ztonesmp.dragonegg.DragonEggModule;
+import de.Z7534.ztonesmp.itemstacker.ItemStackerModule;
 import de.Z7534.ztonesmp.listeners.ModuleCommandFilterListener;
 import de.Z7534.ztonesmp.managers.DatabaseBackupManager;
 import de.Z7534.ztonesmp.playrewards.PlayReward;
@@ -49,6 +50,7 @@ public final class ZtoneSMP extends JavaPlugin {
     private ClearLagModule clearLag;
     private Deathchest deathchest;
     private DragonEggModule dragonEgg;
+    private ItemStackerModule itemStacker;
     private PlayReward playReward;
 
     private ModuleCommandFilterListener moduleCommandFilterListener;
@@ -83,6 +85,7 @@ public final class ZtoneSMP extends JavaPlugin {
         boolean clearlagEnabled = configManager.isClearlagEnabled();
         boolean deathchestEnabled = configManager.isDeathchestEnabled();
         boolean dragoneggEnabled = configManager.isDragoneggEnabled();
+        boolean itemstackerEnabled = configManager.isItemstackerEnabled();
         boolean playrewardsEnabled = configManager.isPlayrewardsEnabled();
 
         getLogger().info("----------------------------------------");
@@ -91,6 +94,7 @@ public final class ZtoneSMP extends JavaPlugin {
         getLogger().info("  - ClearLag:    " + (clearlagEnabled ? "Aktiviert" : "Deaktiviert"));
         getLogger().info("  - Deathchest:  " + (deathchestEnabled ? "Aktiviert" : "Deaktiviert"));
         getLogger().info("  - DragonEgg:   " + (dragoneggEnabled ? "Aktiviert" : "Deaktiviert"));
+        getLogger().info("  - ItemStacker: " + (itemstackerEnabled ? "Aktiviert" : "Deaktiviert"));
         getLogger().info("  - PlayRewards: " + (playrewardsEnabled ? "Aktiviert" : "Deaktiviert"));
         getLogger().info("----------------------------------------");
 
@@ -207,6 +211,16 @@ public final class ZtoneSMP extends JavaPlugin {
             }
         }
 
+        if (itemstackerEnabled) {
+            try {
+                this.itemStacker = new ItemStackerModule(this);
+                this.itemStacker.onEnable();
+            } catch (Throwable t) {
+                handleModuleInitError("ItemStacker", t);
+                this.itemStacker = null;
+            }
+        }
+
         if (playrewardsEnabled) {
             try {
                 this.playReward = new PlayReward(this);
@@ -240,6 +254,14 @@ public final class ZtoneSMP extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (itemStacker != null) {
+            try {
+                itemStacker.onDisable();
+            } catch (Throwable t) {
+                getLogger().warning("Fehler beim Deaktivieren von ItemStacker: " + t.getMessage());
+            }
+        }
+
         if (dragonEgg != null) {
             try {
                 dragonEgg.onDisable();
@@ -386,6 +408,9 @@ public final class ZtoneSMP extends JavaPlugin {
         if (dragonEgg != null && configManager.isDragoneggEnabled()) {
             dragonEgg.reload();
         }
+        if (itemStacker != null && configManager.isItemstackerEnabled()) {
+            itemStacker.reload();
+        }
         if (deathchest != null && configManager.isDeathchestEnabled()) {
             deathchest.reload();
         }
@@ -515,6 +540,10 @@ public final class ZtoneSMP extends JavaPlugin {
 
     public DragonEggModule getDragonEgg() {
         return dragonEgg;
+    }
+
+    public ItemStackerModule getItemStacker() {
+        return itemStacker;
     }
 
     public PlayReward getPlayReward() {
