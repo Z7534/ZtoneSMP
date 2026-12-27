@@ -83,7 +83,13 @@ public class EconomyManager {
     }
 
     public boolean deposit(OfflinePlayer player, double amount) {
-        if (!hasEconomy()) return false;
+        if (!hasEconomy() || player == null || !Double.isFinite(amount) || amount <= 0.0) return false;
+        try {
+            if (!economy.hasAccount(player)) {
+                economy.createPlayerAccount(player);
+            }
+        } catch (Throwable ignored) {
+        }
         return economy.depositPlayer(player, amount).transactionSuccess();
     }
 

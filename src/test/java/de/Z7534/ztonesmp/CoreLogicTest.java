@@ -93,4 +93,43 @@ class CoreLogicTest {
         String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(comp);
         assertTrue(plain.contains("250"), "Display must contain formatted amount");
     }
+
+    @Test
+    void clanInactivitySelectsLastOnlineMemberAndComputesPayoutSafely() {
+        var leader = java.util.UUID.randomUUID();
+        var olderMember = java.util.UUID.randomUUID();
+        var latestMember = java.util.UUID.randomUUID();
+
+        var seen = new java.util.LinkedHashMap<java.util.UUID, Long>();
+        seen.put(leader, 1_700_000_000_000L);
+        seen.put(olderMember, 1_699_000_000_000L);
+        seen.put(latestMember, 1_705_000_000_000L);
+
+        var picked = de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.selectMostRecentMember(seen, leader);
+        assertNotNull(picked);
+        assertEquals(latestMember, picked.uuid());
+        assertEquals(1_705_000_000_000L, picked.lastSeen());
+
+        // Tie-breaker prefers leader
+        var tied = new java.util.LinkedHashMap<java.util.UUID, Long>();
+        tied.put(olderMember, 1_705_000_000_000L);
+        tied.put(leader, 1_705_000_000_000L);
+        var tiedPicked = de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.selectMostRecentMember(tied, leader);
+        assertNotNull(tiedPicked);
+        assertEquals(leader, tiedPicked.uuid());
+
+        // Empty member map falls back to leader
+        var fallback = de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.selectMostRecentMember(java.util.Map.of(), leader);
+        assertNotNull(fallback);
+        assertEquals(leader, fallback.uuid());
+
+        // Payout computation handles positive, rounding, zero, debt, NaN/Infinity
+        assertEquals(1234.57, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(1234.567));
+        assertEquals(500.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(500.0));
+        assertEquals(0.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(0.0));
+        assertEquals(0.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(0.001));
+        assertEquals(0.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(-2500.0));
+        assertEquals(0.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(Double.NaN));
+        assertEquals(0.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(Double.POSITIVE_INFINITY));
+    }
 }

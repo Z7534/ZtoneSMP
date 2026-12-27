@@ -1136,11 +1136,17 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                         return;
                     }
                     msg.accept("&eVorschau: &f" + candidates.size() + " Clan(s) &e(alle Mitglieder >" + days + " Tage offline):");
+                    EconomyManager eco = plugin.getEconomyManager();
                     int limit = Math.min(10, candidates.size());
                     for (int i = 0; i < limit; i++) {
                         var c = candidates.get(i);
+                        double payout = de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(c.clan().getBalance());
+                        String bankNote = payout > 0.0
+                                ? " &8| &7Kasse: &a" + (eco != null ? eco.format(payout) : String.format(Locale.GERMANY, "%,.2f $", payout))
+                                        + " &7→ &f" + c.lastActiveMemberName()
+                                : "";
                         line.accept("&8 • &f" + c.clan().getName() + " &8| &7Mitglieder: &e" + c.memberCount()
-                                + " &8| &7zuletzt: &f" + c.lastActiveMemberName() + " &8(&e" + c.offlineDays() + "d&8)");
+                                + " &8| &7zuletzt: &f" + c.lastActiveMemberName() + " &8(&e" + c.offlineDays() + "d&8)" + bankNote);
                     }
                     if (candidates.size() > limit) {
                         line.accept("&8 ... &7und " + (candidates.size() - limit) + " weitere Clans.");
@@ -1149,10 +1155,20 @@ public class ClanAdminCommand implements CommandExecutor, TabCompleter {
                     return;
                 }
                 var result = mgr.cleanupInactiveClans(days, sender.getName());
-                if (result.deletedClans() == 0) {
+                if (result.deletedClans() == 0 && result.skippedPayoutErrors() == 0) {
                     msg.accept("&aKeine inaktiven Clans zum Entfernen gefunden.");
                 } else {
-                    msg.accept("&aCleanup abgeschlossen: &f" + result.deletedClans() + " inaktive(r) Clan(s) &aentfernt.");
+                    EconomyManager eco = plugin.getEconomyManager();
+                    String payoutInfo = result.totalPaidOut() > 0.0
+                            ? " &8(&7Clankassen ausgezahlt: &a"
+                                    + (eco != null ? eco.format(result.totalPaidOut()) : String.format(Locale.GERMANY, "%,.2f $", result.totalPaidOut()))
+                                    + " &7aus &f" + result.paidOutClans() + " Clan(s)&8)"
+                            : "";
+                    msg.accept("&aCleanup abgeschlossen: &f" + result.deletedClans() + " inaktive(r) Clan(s) &aentfernt" + payoutInfo + ".");
+                    if (result.skippedPayoutErrors() > 0) {
+                        msg.accept("&eHinweis: &f" + result.skippedPayoutErrors()
+                                + " Clan(s) &ewurden übersprungen, da die Clankasse nicht per Vault ausgezahlt werden konnte (siehe Konsole).");
+                    }
                 }
             }
             default -> msg.accept("&7Verwendung: &e/clanadmin inactivity <exempt|unexempt|list|info|reset|cleanup>");

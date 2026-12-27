@@ -249,7 +249,9 @@ activity-log:
 #                      CLAN-INAKTIVITÄTS-CLEANUP (40 TAGE)
 # ==============================================================================
 # Löscht automatisch Clans, bei denen WIRKLICH ALLE Mitglieder länger als X Tage
-# nicht online waren. Sobald sich ein Mitglied einloggt, wird der Timer resettet.
+# nicht online waren. Guthaben aus der Clankasse wird dabei automatisch auf das
+# Konto des zuletzt online gewesenen Clan-Mitglieds ausgezahlt.
+# Sobald sich ein Mitglied einloggt, wird der Timer resettet.
 # Per /clanadmin inactivity exempt <clan> [on|off] können bestimmte Clans geschützt werden.
 # ==============================================================================
 inactivity-cleanup:
