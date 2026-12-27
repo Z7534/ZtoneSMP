@@ -94,6 +94,10 @@ public class ClanRankEditGUI extends AbstractGUI {
                             plugin.getMessageManager().send(player, "rank.name-taken",
                                     MessageManager.of("rank", newName));
                         } else {
+                            if (plugin.getActivityLogManager() != null) {
+                                plugin.getActivityLogManager().logRank(clan.getId(), player.getUniqueId(), player.getName(),
+                                        "RANK_RENAME", "Rang umbenannt: '" + oldName + "' → '" + newName + "'");
+                            }
                             plugin.getMessageManager().send(player, "rank.rank-renamed",
                                     MessageManager.of("rank", newName));
                         }
@@ -127,6 +131,11 @@ public class ClanRankEditGUI extends AbstractGUI {
                 }
                 rank.togglePermission(permission);
                 plugin.getDatabaseManager().updateRank(rank);
+                if (plugin.getActivityLogManager() != null) {
+                    boolean nowActive = rank.hasPermission(permission);
+                    plugin.getActivityLogManager().logRank(clan.getId(), player.getUniqueId(), player.getName(),
+                            "RANK_PERMISSION", "Rang '" + rank.getName() + "': Recht '" + permission.getDisplayName() + "' " + (nowActive ? "aktiviert" : "deaktiviert"));
+                }
                 refresh();
                 player.updateInventory();
             });
@@ -153,8 +162,13 @@ public class ClanRankEditGUI extends AbstractGUI {
                 plugin.getMessageManager().send(player, "rank.cannot-set-higher");
                 return;
             }
+            int oldPriority = rank.getPriority();
             rank.setPriority(nextPriority);
             plugin.getDatabaseManager().updateRank(rank);
+            if (plugin.getActivityLogManager() != null) {
+                plugin.getActivityLogManager().logRank(clan.getId(), player.getUniqueId(), player.getName(),
+                        "RANK_PRIORITY", "Rang '" + rank.getName() + "': Priorität " + oldPriority + " → " + nextPriority);
+            }
             refresh();
             player.updateInventory();
         });
@@ -168,8 +182,14 @@ public class ClanRankEditGUI extends AbstractGUI {
                 return;
             }
             if (rank.getPriority() > 0) {
-                rank.setPriority(Math.max(0, rank.getPriority() - 10));
+                int oldPriority = rank.getPriority();
+                int nextPriority = Math.max(0, oldPriority - 10);
+                rank.setPriority(nextPriority);
                 plugin.getDatabaseManager().updateRank(rank);
+                if (plugin.getActivityLogManager() != null) {
+                    plugin.getActivityLogManager().logRank(clan.getId(), player.getUniqueId(), player.getName(),
+                            "RANK_PRIORITY", "Rang '" + rank.getName() + "': Priorität " + oldPriority + " → " + nextPriority);
+                }
                 refresh();
                 player.updateInventory();
             }

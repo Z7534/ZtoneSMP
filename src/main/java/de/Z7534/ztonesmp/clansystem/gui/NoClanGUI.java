@@ -56,9 +56,8 @@ public class NoClanGUI extends AbstractGUI {
         }
 
         if (!player.hasPermission("clansystem.bypass.cooldown")) {
-            long cooldownExpires = plugin.getDatabaseManager().getCooldown(player.getUniqueId(), "CREATE");
-            if (cooldownExpires > System.currentTimeMillis()) {
-                long remaining = (cooldownExpires - System.currentTimeMillis()) / 1000;
+            long remaining = plugin.getClanManager().getLeaveCooldownRemainingSeconds(player.getUniqueId());
+            if (remaining > 0L) {
                 player.closeInventory();
                 plugin.getMessageManager().send(player, "clan.create-cooldown",
                         MessageManager.of("time", MessageManager.formatTime(remaining)));
@@ -76,6 +75,15 @@ public class NoClanGUI extends AbstractGUI {
         if (plugin.getClanManager().isInClan(player)) {
             plugin.getMessageManager().send(player, "clan.already-in-clan");
             return;
+        }
+
+        if (!player.hasPermission("clansystem.bypass.cooldown")) {
+            long remaining = plugin.getClanManager().getLeaveCooldownRemainingSeconds(player.getUniqueId());
+            if (remaining > 0L) {
+                plugin.getMessageManager().send(player, "clan.create-cooldown",
+                        MessageManager.of("time", MessageManager.formatTime(remaining)));
+                return;
+            }
         }
 
         if (!plugin.getClanManager().isValidClanName(name)) {

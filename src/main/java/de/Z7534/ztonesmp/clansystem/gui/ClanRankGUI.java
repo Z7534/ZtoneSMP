@@ -93,9 +93,15 @@ public class ClanRankGUI extends AbstractGUI {
                                         case NOT_FOUND -> plugin.getMessageManager()
                                                 .send(player, "rank.rank-not-found",
                                                         MessageManager.of("rank", clickedRank.getName()));
-                                        case SUCCESS -> plugin.getMessageManager()
-                                                .send(player, "rank.rank-deleted",
-                                                        MessageManager.of("rank", clickedRank.getName()));
+                                        case SUCCESS -> {
+                                            if (plugin.getActivityLogManager() != null) {
+                                                plugin.getActivityLogManager().logRank(clan.getId(), player.getUniqueId(), player.getName(),
+                                                        "RANK_DELETE", "Rang '" + clickedRank.getName() + "' gelöscht");
+                                            }
+                                            plugin.getMessageManager()
+                                                    .send(player, "rank.rank-deleted",
+                                                            MessageManager.of("rank", clickedRank.getName()));
+                                        }
                                     }
                                     new ClanRankGUI(plugin, player, clan, adminView).open();
                                 },
@@ -123,6 +129,10 @@ public class ClanRankGUI extends AbstractGUI {
                         plugin.getMessageManager().send(player, "rank.name-taken",
                                 MessageManager.of("rank", name));
                     } else {
+                        if (plugin.getActivityLogManager() != null) {
+                            plugin.getActivityLogManager().logRank(clan.getId(), player.getUniqueId(), player.getName(),
+                                    "RANK_CREATE", "Rang '" + name + "' erstellt");
+                        }
                         plugin.getMessageManager().send(player, "rank.rank-created",
                                 MessageManager.of("rank", name));
                     }

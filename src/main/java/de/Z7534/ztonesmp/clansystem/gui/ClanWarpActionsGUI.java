@@ -62,9 +62,14 @@ public class ClanWarpActionsGUI extends AbstractGUI {
                     )
                     .glow(shared)
                     .build(), () -> {
-                warp.setVisibleToAllies(!warp.isVisibleToAllies());
+                boolean newShared = !warp.isVisibleToAllies();
+                warp.setVisibleToAllies(newShared);
                 plugin.getDatabaseManager().saveWarp(warp);
-                plugin.getMessageManager().send(player, warp.isVisibleToAllies()
+                if (plugin.getActivityLogManager() != null) {
+                    plugin.getActivityLogManager().logLocation(clan.getId(), player.getUniqueId(), player.getName(),
+                            "WARP_ALLY_TOGGLE", "Clan-Warp '" + warp.getName() + "': Allianz-Freigabe " + (newShared ? "aktiviert" : "deaktiviert"));
+                }
+                plugin.getMessageManager().send(player, newShared
                         ? "warp.now-shared" : "warp.now-unshared",
                         MessageManager.of("name", warp.getName()));
                 new ClanWarpActionsGUI(plugin, player, clan, warp).open();
@@ -83,6 +88,13 @@ public class ClanWarpActionsGUI extends AbstractGUI {
                     .build(), () -> {
                 warp.setLocation(player.getLocation());
                 plugin.getDatabaseManager().saveWarp(warp);
+                if (plugin.getActivityLogManager() != null) {
+                    org.bukkit.Location loc = player.getLocation();
+                    plugin.getActivityLogManager().logLocation(clan.getId(), player.getUniqueId(), player.getName(),
+                            "WARP_SET", "Clan-Warp '" + warp.getName() + "' aktualisiert ("
+                                    + (loc.getWorld() != null ? loc.getWorld().getName() : "?") + " "
+                                    + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ() + ")");
+                }
                 plugin.getMessageManager().send(player, "warp.position-updated",
                         MessageManager.of("name", warp.getName()));
                 new ClanWarpActionsGUI(plugin, player, clan, warp).open();
@@ -98,6 +110,10 @@ public class ClanWarpActionsGUI extends AbstractGUI {
                     () -> {
                         clan.removeWarp(warp.getName());
                         plugin.getDatabaseManager().deleteWarp(clan.getId(), warp.getName());
+                        if (plugin.getActivityLogManager() != null) {
+                            plugin.getActivityLogManager().logLocation(clan.getId(), player.getUniqueId(), player.getName(),
+                                    "WARP_DELETE", "Clan-Warp '" + warp.getName() + "' gelöscht");
+                        }
                         plugin.getMessageManager().send(player, "warp.deleted",
                                 MessageManager.of("name", warp.getName()));
                         new ClanWarpsGUI(plugin, player, clan).open();

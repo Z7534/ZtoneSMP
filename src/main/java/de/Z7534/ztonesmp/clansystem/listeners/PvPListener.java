@@ -4,14 +4,23 @@ import de.Z7534.ztonesmp.ZtoneSMP;
 import de.Z7534.ztonesmp.clansystem.managers.ConfigManager;
 import de.Z7534.ztonesmp.clansystem.managers.MessageManager;
 import de.Z7534.ztonesmp.clansystem.models.Clan;
+import org.bukkit.entity.AreaEffectCloud;
+import org.bukkit.entity.Firework;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.projectiles.ProjectileSource;
+
+import java.util.ArrayList;
 
 public class PvPListener implements Listener {
 
@@ -32,22 +41,64 @@ public class PvPListener implements Listener {
             return;
         }
 
-        Clan victimClan = plugin.getClanManager().getClanByPlayer(victim);
-        Clan attackerClan = plugin.getClanManager().getClanByPlayer(attacker);
+        if (isFriendlyFireBlocked(attacker, victim)) {
+            event.setCancelled(true);
+        }
+    }
 
-        if (victimClan == null || attackerClan == null) {
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPotionSplash(PotionSplashEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player attacker)) {
             return;
         }
-
-        ConfigManager config = plugin.getConfigManager();
-
-        if (victimClan.getId() == attackerClan.getId() && config.isDisableFriendlyFire()) {
-            event.setCancelled(true);
+        boolean hasHarmful = false;
+        for (PotionEffect effect : event.getPotion().getEffects()) {
+            if (isHarmfulPotion(effect.getType())) {
+                hasHarmful = true;
+                break;
+            }
+        }
+        if (!hasHarmful) {
             return;
         }
+        for (LivingEntity entity : event.getAffectedEntities()) {
+            if (entity instanceof Player victim && !victim.getUniqueId().equals(attacker.getUniqueId())) {
+                if (event.getIntensity(victim) > 0.0 && isFriendlyFireBlocked(attacker, victim)) {
+                    event.setIntensity(victim, 0.0);
+                }
+            }
+        }
+    }
 
-        if (config.isDisableAllyFire() && attackerClan.isAlliedWith(victimClan.getId())) {
-            event.setCancelled(true);
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onAreaCloud(AreaEffectCloudApplyEvent event) {
+        if (!(event.getEntity().getSource() instanceof Player attacker)) {
+            return;
+        }
+        boolean hasHarmful = false;
+        for (PotionEffect effect : event.getEntity().getCustomEffects()) {
+            if (isHarmfulPotion(effect.getType())) {
+                hasHarmful = true;
+                break;
+            }
+        }
+        if (!hasHarmful && event.getEntity().getBasePotionType() != null) {
+            for (PotionEffect effect : event.getEntity().getBasePotionType().getPotionEffects()) {
+                if (isHarmfulPotion(effect.getType())) {
+                    hasHarmful = true;
+                    break;
+                }
+            }
+        }
+        if (!hasHarmful) {
+            return;
+        }
+        for (LivingEntity entity : new ArrayList<>(event.getAffectedEntities())) {
+            if (entity instanceof Player victim && !victim.getUniqueId().equals(attacker.getUniqueId())) {
+                if (isFriendlyFireBlocked(attacker, victim)) {
+                    event.getAffectedEntities().remove(victim);
+                }
+            }
         }
     }
 
@@ -79,7 +130,7 @@ public class PvPListener implements Listener {
             if (killerClan.getId() == victimClan.getId()) {
                 return;
             }
-            if (config.isDisableAllyFire() && killerClan.isAlliedWith(victimClan.getId())) {
+            if (killerClan.isAlliedWith(victimClan.getId())) {
                 return;
             }
         }
@@ -90,6 +141,19 @@ public class PvPListener implements Listener {
                 "kills", String.valueOf(killerClan.getKills()),
                 "target", victim.getName()
         ));
+    }
+
+    private boolean isFriendlyFireBlocked(Player attacker, Player victim) {
+        Clan victimClan = plugin.getClanManager().getClanByPlayer(victim);
+        Clan attackerClan = plugin.getClanManager().getClanByPlayer(attacker);
+        if (victimClan == null || attackerClan == null) {
+            return false;
+        }
+        ConfigManager config = plugin.getConfigManager();
+        if (victimClan.getId() == attackerClan.getId()) {
+            return Clan.shouldBlockClanFriendlyFire(config.isDisableFriendlyFire(), victimClan);
+        }
+        return Clan.shouldBlockAllyFriendlyFire(config.isDisableAllyFire(), attackerClan, victimClan);
     }
 
     private Player resolveAttacker(EntityDamageByEntityEvent event) {
@@ -104,6 +168,32 @@ public class PvPListener implements Listener {
             }
         }
 
+        if (event.getDamager() instanceof AreaEffectCloud cloud && cloud.getSource() instanceof Player player) {
+            return player;
+        }
+
+        if (event.getDamager() instanceof Firework firework && firework.getShooter() instanceof Player player) {
+            return player;
+        }
+
         return null;
+    }
+
+    private static boolean isHarmfulPotion(PotionEffectType type) {
+        if (type == null) return false;
+        return type == PotionEffectType.INSTANT_DAMAGE
+                || type == PotionEffectType.POISON
+                || type == PotionEffectType.SLOWNESS
+                || type == PotionEffectType.WEAKNESS
+                || type == PotionEffectType.WITHER
+                || type == PotionEffectType.BLINDNESS
+                || type == PotionEffectType.MINING_FATIGUE
+                || type == PotionEffectType.LEVITATION
+                || type == PotionEffectType.NAUSEA
+                || type == PotionEffectType.DARKNESS
+                || type == PotionEffectType.WIND_CHARGED
+                || type == PotionEffectType.INFESTED
+                || type == PotionEffectType.OOZING
+                || type == PotionEffectType.WEAVING;
     }
 }

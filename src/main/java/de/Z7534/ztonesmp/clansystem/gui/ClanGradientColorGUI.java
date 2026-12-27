@@ -71,6 +71,7 @@ public class ClanGradientColorGUI extends AbstractGUI {
                     .lore(lore)
                     .glow(selected)
                     .build(), () -> {
+                String oldHex = isStart ? clan.getGradientColorStart() : clan.getGradientColorEnd();
                 if (isStart) {
                     clan.setGradientColorStart(hex);
                 } else {
@@ -78,6 +79,10 @@ public class ClanGradientColorGUI extends AbstractGUI {
                 }
 
                 plugin.getClanManager().updateClanInDatabase(clan);
+                if (plugin.getActivityLogManager() != null) {
+                    plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                            "SETTING_GRADIENT_COLOR", "Gradient-" + (isStart ? "Startfarbe" : "Endfarbe") + " geändert: " + oldHex + " → " + hex + " (" + colorName + ")");
+                }
                 plugin.getMessageManager().send(player, "clan-color.gradient-set",
                         MessageManager.of("preview", clan.getColoredName()));
                 new ClanGradientGUI(plugin, player, clan, adminView).open();

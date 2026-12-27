@@ -71,19 +71,31 @@ public class ClanMainGUI extends AbstractGUI {
         }
 
         if (plugin.getConfigManager().isActivityLogEnabled() && plugin.getActivityLogManager() != null) {
-            int logCount = plugin.getActivityLogManager().getLogs(clan.getId(), null).size();
-            setItem(15, new ItemBuilder(Material.BOOKSHELF)
-                    .name("&b&l➔ Aktivitäts-Log")
-                    .lore(
-                            "&7Zeigt alle Truhen-, Kassen-,",
-                            "&7Quest- & Mitglieder-Aktionen.",
-                            "",
-                            "&7Gespeicherte Einträge: &e" + logCount,
-                            "&8Tipp: &e/clan ping &8markiert deine Position",
-                            "",
-                            "&a▶ &7Klicke zum Öffnen"
-                    )
-                    .build(), () -> new ClanLogGUI(plugin, player, clan).open());
+            boolean canViewLogs = clan.isLeader(player.getUniqueId())
+                    || (member != null && member.hasPermission(Permission.VIEW_LOGS));
+            if (canViewLogs) {
+                int logCount = plugin.getActivityLogManager().getLogs(clan.getId(), null).size();
+                setItem(15, new ItemBuilder(Material.BOOKSHELF)
+                        .name("&b&l➔ Aktivitäts-Log")
+                        .lore(
+                                "&7Zeigt alle Truhen-, Kassen-,",
+                                "&7Einstellungs-, Rang- & Mitglieder-Logs.",
+                                "",
+                                "&7Gespeicherte Einträge: &e" + logCount,
+                                "&8Tipp: &e/clan ping &8markiert deine Position",
+                                "",
+                                "&a▶ &7Klicke zum Öffnen"
+                        )
+                        .build(), () -> new ClanLogGUI(plugin, player, clan).open());
+            } else {
+                setItem(15, new ItemBuilder(Material.BOOKSHELF)
+                        .name("&b&l➔ Aktivitäts-Log")
+                        .lore(
+                                "&c✖ Kein Zugriff",
+                                "&8(Erfordert Rangrecht 'Aktivitäts-Log einsehen')"
+                        )
+                        .build());
+            }
         }
 
         setItem(20, new ItemBuilder(Material.PAPER)
@@ -205,6 +217,10 @@ public class ClanMainGUI extends AbstractGUI {
                                 }
                                 clan.removeHome(home.getName());
                                 plugin.getDatabaseManager().deleteHome(clan.getId(), home.getName());
+                                if (plugin.getActivityLogManager() != null) {
+                                    plugin.getActivityLogManager().logLocation(clan.getId(), player.getUniqueId(), player.getName(),
+                                            "HOME_DELETE", "Clan-Home '" + home.getName() + "' gelöscht");
+                                }
                                 plugin.getMessageManager().send(player, "home.deleted",
                                         MessageManager.of("name", home.getName()));
                                 new ClanMainGUI(plugin, player, clan).open();
@@ -218,6 +234,13 @@ public class ClanMainGUI extends AbstractGUI {
                     }
                     home.setLocation(player.getLocation());
                     plugin.getDatabaseManager().saveHome(home);
+                    if (plugin.getActivityLogManager() != null) {
+                        org.bukkit.Location loc = player.getLocation();
+                        plugin.getActivityLogManager().logLocation(clan.getId(), player.getUniqueId(), player.getName(),
+                                "HOME_SET", "Clan-Home '" + home.getName() + "' aktualisiert ("
+                                        + (loc.getWorld() != null ? loc.getWorld().getName() : "?") + " "
+                                        + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ() + ")");
+                    }
                     plugin.getMessageManager().send(player, "home.position-updated",
                             MessageManager.of("name", home.getName()));
                     refresh();
@@ -342,13 +365,17 @@ public class ClanMainGUI extends AbstractGUI {
                 .build(), () -> new ClanListGUI(plugin, player).open());
 
         if (!clan.isLeader(player.getUniqueId())) {
+            long cdSec = plugin.getConfigManager().getLeaveCooldownSeconds();
+            String cdLine = cdSec > 0
+                    ? "&7Danach gilt eine Abklingzeit von &e" + MessageManager.formatTime(cdSec) + "&7,"
+                    : "&7Danach kannst du wieder einem";
             setItem(46, new ItemBuilder(Material.IRON_DOOR)
                     .name("&c&lClan verlassen")
                     .lore(
                             "&7Du verlässt den Clan &e" + clan.getName() + "&7.",
-                            "&7Danach gilt ein kurzer",
-                            "&7Cooldown, bevor du einen",
-                            "&7neuen Clan gründen kannst.",
+                            cdLine,
+                            "&7bevor du einem Clan beitreten",
+                            "&7oder einen erstellen kannst.",
                             "",
                             "&cKlicke zum Verlassen"
                     )

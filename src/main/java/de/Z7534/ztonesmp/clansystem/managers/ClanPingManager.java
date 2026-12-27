@@ -97,6 +97,12 @@ public class ClanPingManager {
         );
         activePings.put(clan.getId(), ping);
 
+        if (plugin.getActivityLogManager() != null) {
+            String noteInfo = note.isEmpty() ? "" : " (" + note + ")";
+            plugin.getActivityLogManager().logOther(clan.getId(), sender.getUniqueId(), sender.getName(),
+                    "CLAN_PING", "Ping bei " + ping.worldName() + " " + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ() + noteInfo);
+        }
+
         String prefix = plugin.getMessageManager().getPrefix();
         String notePart = note.isEmpty() ? "" : " &8(&f" + note + "&8)";
         Component chatMsg = ColorUtils.colorize(prefix + SmallCapsUtil.toSmallCaps(

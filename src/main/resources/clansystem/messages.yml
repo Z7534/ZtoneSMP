@@ -36,6 +36,10 @@ clan:
   name-too-long: "&cDer Clan-Name ist zu lang! (Max. %count% Zeichen)"
   name-invalid: "&cDer Clan-Name enthält ungültige Zeichen!"
   create-cooldown: "&cDu musst noch &e%time% &cwarten, bevor du einen neuen Clan erstellen kannst!"
+  join-cooldown: "&cDu musst noch &e%time% &cwarten, bevor du einem Clan beitreten kannst!"
+  target-join-cooldown: "&c%player% hat noch eine Clan-Abklingzeit von &e%time% &cund kann noch keinem Clan beitreten!"
+  leave-cooldown-applied: "&7Du hast nun eine Abklingzeit von &e%time%&7, bevor du einem Clan beitreten oder einen erstellen kannst."
+  log-no-permission: "&cDu hast keine Berechtigung, das Clan-Aktivitäts-Log einzusehen!"
   create-failed: "&cDer Clan konnte nicht erstellt werden!"
   top-usage: "&cNutzung: &e/clan top [kills|balance]"
 
@@ -263,6 +267,9 @@ admin:
   bank-set: "&aDie Clankasse von &e%clan% &awurde auf &e%balance% &agesetzt."
   bank-give: "&aDer Clankasse von &e%clan% &awurden &e%amount% &ahinzugefügt. &7(Neuer Stand: &e%balance%&7)"
   bank-take: "&aDer Clankasse von &e%clan% &awurden &e%amount% &aabgezogen. &7(Neuer Stand: &e%balance%&7)"
+  cooldown-cleared: "&aDer Clan-Cooldown von &e%player% &awurde zurückgesetzt."
+  cooldown-none: "&7Der Spieler &e%player% &7hat aktuell keinen aktiven Clan-Cooldown."
+  cooldown-info: "&7Clan-Cooldown von &e%player%&7: noch &e%time% &7verbleibend."
   taxes-run-success: "&aSteuereinzug erfolgreich ausgeführt! &7(%count% Clans besteuert, %exempt% in Schonfrist, %total% eingezogen)"
   taxes-disabled: "&cDas Steuersystem ist aktuell in der Konfiguration deaktiviert!"
   taxes-limit-exceeded: "&cDas Steuer-Limit von maximal &e%max% &cdarf nicht überschritten werden!"
@@ -296,3 +303,14 @@ bank:
   taxes-info-next: "&7Nächster Einzug: &e%next_run%"
   taxes-info-grace: "&aSchonfrist aktiv: &7Noch &e%days% &7Tage befreit."
   taxes-info-footer: "&8&m---------------------------------------"
+
+# Einstellungen-Nachrichten
+settings:
+  clan-pvp-enabled: "&aClan-PvP wurde für deinen Clan aktiviert! Mitglieder können sich nun gegenseitig angreifen."
+  clan-pvp-disabled: "&cClan-PvP wurde für deinen Clan deaktiviert!"
+  clan-pvp-broadcast-enabled: "&e%player% &7hat &cClan-PvP &aaktiviert&7! Clan-Mitglieder können sich nun gegenseitig angreifen."
+  clan-pvp-broadcast-disabled: "&e%player% &7hat &cClan-PvP &cdeaktiviert&7."
+  ally-pvp-enabled: "&aAllianz-PvP wurde für deinen Clan aktiviert! PvP mit Allianzen ist aktiv, sobald beide Clans Allianz-PvP anhaben."
+  ally-pvp-disabled: "&cAllianz-PvP wurde für deinen Clan deaktiviert!"
+  ally-pvp-broadcast-enabled: "&e%player% &7hat &eAllianz-PvP &aaktiviert&7! (Nur aktiv bei Allianzen, die es ebenfalls aktiviert haben.)"
+  ally-pvp-broadcast-disabled: "&e%player% &7hat &eAllianz-PvP &cdeaktiviert&7."

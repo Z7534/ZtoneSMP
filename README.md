@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.11.1).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.12.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -36,6 +36,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 28. [Changelog v1.10.1](#changelog-v1101)
 29. [Changelog v1.11.0](#changelog-v1110)
 30. [Changelog v1.11.1](#changelog-v1111)
+31. [Changelog v1.12.0](#changelog-v1120)
 
 ---
 
@@ -443,3 +444,22 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * Mit `auto-clear-enabled: false` werden der automatische Folia-`GlobalRegionScheduler`-Clear-Timer sowie die 5m-/1m-Vorwarnungen vollständig deaktiviert – alle Befehle (`/clearlag clear`, `/clearlag time`, `/clearlag reload`) bleiben jedoch uneingeschränkt aktiv und nutzbar.
   * Live umschaltbar via `/clearlag reload` und `/ztonesmp reload` (inkl. `ClearLagModule.reload()` → `manager.syncWithConfig()`).
   * `/clearlag time` und PlaceholderAPI (`%clearlag_countdown_digital%` → `--:--`, `%clearlag_countdown_smallcaps%` → `ᴅᴇᴀᴋᴛɪᴠɪᴇʀᴛ`, neu `%clearlag_auto_enabled%`) spiegeln den deaktivierten Zustand sauber wider.
+
+---
+
+## Changelog v1.12.0
+
+### 🛡️ Clansystem: Leave-Cooldown (Join & Create), `VIEW_LOGS`-Recht, Vollständiges Audit-Log & Clan-/Allianz-PvP (100 % Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.12.0` (`+0.1.0` Minor) angehoben.
+* **Freiwilliger Leave-Cooldown (`ClanManager`, `ClanCommand`, `NoClanGUI`, `ClanApplicationActionsGUI`, `ClanAdminCommand`):**
+  * Verlässt ein Spieler seinen Clan **selbstständig** (`/clan leave` oder GUI-Button, nicht bei Kick/Auflösung/Admin-`forceleave`), erhält er eine persistente Abklingzeit (`clansystem/config.yml: clan.leave-cooldown`, Standard `"24h"` – unterstützt Sekunden wie `3600`/`86400` sowie Einheiten wie `"24h"`, `"12h"`, `"1.5h"`, `"30m"`, `"1d"` oder optional `leave-cooldown-hours`; `0` = deaktiviert).
+  * Während des aktiven Cooldowns (sofern kein `clansystem.bypass.cooldown`) sind **Beitritt** (`/clan join`), **Einladungs-Annahme** (`/clan accept`), **Einladen durch andere Clans** (`/clan invite`), **Bewerben** (`/clan apply`), **Bewerbungs-Annahme** (`/clan applyaccept` & GUI) sowie **Clan-Erstellung** (`/clan create` & `NoClanGUI`) atomar über In-Memory-Cache + DB-Persistenz gesperrt.
+  * Neuer Admin-Befehl `/clanadmin cooldown <info|clear> <spieler>` zum Prüfen und Zurücksetzen.
+* **Clan-Berechtigung `VIEW_LOGS` & vollständiges Aktivitäts-Log (`Permission`, `ClanActivityLog`, `ClanActivityLogManager`, `ClanLogGUI`, `ClanMainGUI`):**
+  * Neues Rangrecht **`VIEW_LOGS`** (`Aktivitäts-Log einsehen`, Standard für Leader & `Co. Owner`, nicht für `Member`, frei konfigurierbar in der Rang-Verwaltung). `/clan log` und der Log-Button im `ClanMainGUI` prüfen das Recht strikt; Admins können Logs zusätzlich via `/clanadmin log <clan>` einsehen.
+  * **Vollständige Protokollierung** aller Clan-Aktionen inkl. Akteur und Alt→Neu-Werten über 9 filterbare Kategorien (`Truhe`, `Mitglieder`, `Einstellungen`, `Ränge`, `Diplomatie`, `Homes & Warps`, `Clankasse`, `Quests`, `Sonstiges`) mit thread-safem `DateTimeFormatter`: Umbenennen, Farbe, Durchgestrichen, Farbverlauf & Start-/Endfarbe, Icon, Suffix, Glow, Beitrittsart, Clan-PvP, Allianz-PvP, Inaktivitäts-Schutz, Rang-Erstellung/-Löschung/-Umbenennung/-Rechte/-Priorität, Befördern/Degradieren/Rang setzen, Einladungen, Bewerbungen, getrennte Leave- vs. Kick-Logs, Leitungs-Übertragung, Homes, Warps & Allianz-Warp-Freigabe, Allianzen, Steuern, Admin-Bank-Aktionen & Pings.
+* **Separates Clan-PvP & beidseitiges Allianz-PvP (`Clan`, `DatabaseManager`, `ClanSettingsGUI`, `ClanCommand`, `PvPListener`):**
+  * Neue persistente Clan-Einstellungen (`clan_pvp_enabled`, `ally_pvp_enabled`, beide standardmäßig aus), umschaltbar im neuen 54-Slot-`ClanSettingsGUI` sowie per `/clan pvp [on|off]` und `/clan allypvp [on|off]` (inkl. Clan-Broadcast & Log-Eintrag).
+  * **Clan-PvP** erlaubt Friendly Fire innerhalb des eigenen Clans; **Allianz-PvP** erlaubt PvP zwischen verbündeten Clans **ausschließlich dann, wenn BEIDE verbündeten Clans Allianz-PvP aktiviert haben** (inkl. Live-Statusanzeige im `ClanAlliesGUI` & `ClanSettingsGUI`).
+  * `PvPListener` deckt Nahkampf, Projektile, AreaEffectClouds, Feuerwerk sowie schädliche Splash-/Lingering-Tränke ab; Kills an verbündeten Spielern zählen nicht als Clan-Kills.
+* **Tests:** JUnit-5-Suite (`CoreLogicTest`) um Dauer-Parser, Clan-/Allianz-PvP-Regeln, `VIEW_LOGS`-Rechte, Filter-Zyklus & Config-/Message-Validierung erweitert.

@@ -92,6 +92,8 @@ public class ClanInfoGUI extends AbstractGUI {
 
         List<String> diplomacyLore = new ArrayList<>();
         diplomacyLore.add("&7Allianzen: &e" + clan.getAllies().size());
+        diplomacyLore.add("&7Clan-PvP: " + (clan.isClanPvpEnabled() ? "&cAktiv" : "&aAus"));
+        diplomacyLore.add("&7Allianz-PvP: " + (clan.isAllyPvpEnabled() ? "&eAktiv" : "&aAus"));
 
         if (!clan.getAllies().isEmpty()) {
             diplomacyLore.add("");

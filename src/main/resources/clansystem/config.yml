@@ -55,8 +55,9 @@ clan:
     - "END_CRYSTAL"
     - "TRIDENT"
 
-  # Cooldown in Sekunden nach Verlassen eines Clans, bevor ein neuer erstellt/beigetreten werden kann
-  leave-cooldown: 300
+  # Cooldown nach selbstständigem Verlassen eines Clans, bevor ein neuer erstellt, beigetreten oder sich beworben werden kann.
+  # Unterstützt Sekunden (z. B. 300, 3600, 86400) ODER Zeitangaben mit Einheit (z. B. "24h", "12h", "1.5h", "30m", "1d"; 0 = aus).
+  leave-cooldown: "24h"
 
   # Standard-Beitrittsart für neue Clans (OPEN, INVITE, APPLY)
   default-join-type: "INVITE"
@@ -144,6 +145,7 @@ default-ranks:
       - "CHEST_WITHDRAW"
       - "ALLY_MANAGE"
       - "SETTINGS"
+      - "VIEW_LOGS"
       - "RANK_MANAGE"
       - "SET_SUFFIX"
       - "BANK_DEPOSIT"

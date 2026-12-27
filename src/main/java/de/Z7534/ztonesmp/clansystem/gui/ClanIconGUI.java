@@ -42,8 +42,13 @@ public class ClanIconGUI extends AbstractGUI {
                     .lore(selected ? "&7Aktuell ausgewählt" : "&a▶ &7Klicke zum Auswählen")
                     .glow(selected)
                     .build(), () -> {
+                String oldIcon = clan.getIcon();
                 clan.setIcon(material.name());
                 plugin.getClanManager().updateClanInDatabase(clan);
+                if (plugin.getActivityLogManager() != null) {
+                    plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                            "SETTING_ICON", "Clan-Icon geändert: " + oldIcon + " → " + material.name());
+                }
                 refresh();
                 player.updateInventory();
             });

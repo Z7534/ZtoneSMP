@@ -49,6 +49,10 @@ public class AllianceManager {
     }
 
     public void formAlliance(Clan clanA, Clan clanB) {
+        formAlliance(clanA, clanB, null, "System");
+    }
+
+    public void formAlliance(Clan clanA, Clan clanB, UUID actorUuid, String actorName) {
 
         removePendingRequest(clanA, clanB);
         removePendingRequest(clanB, clanA);
@@ -57,6 +61,14 @@ public class AllianceManager {
         clanB.addAlly(clanA.getId());
 
         plugin.getDatabaseManager().createAlliance(clanA.getId(), clanB.getId());
+
+        if (plugin.getActivityLogManager() != null) {
+            String safeActor = actorName != null && !actorName.isBlank() ? actorName : "System";
+            plugin.getActivityLogManager().logDiplomacy(clanA.getId(), actorUuid, safeActor,
+                    "ALLY_ADD", "Allianz mit '" + clanB.getName() + "' geschlossen");
+            plugin.getActivityLogManager().logDiplomacy(clanB.getId(), actorUuid, safeActor,
+                    "ALLY_ADD", "Allianz mit '" + clanA.getName() + "' geschlossen");
+        }
 
         if (plugin.getConfigManager().isBroadcastAllianceFormed()) {
             plugin.getMessageManager().broadcast("broadcast.alliance-formed",
@@ -70,6 +82,10 @@ public class AllianceManager {
     }
 
     public void breakAlliance(int clanIdA, int clanIdB) {
+        breakAlliance(clanIdA, clanIdB, null, "System");
+    }
+
+    public void breakAlliance(int clanIdA, int clanIdB, UUID actorUuid, String actorName) {
         Clan clanA = plugin.getClanManager().getClan(clanIdA);
         Clan clanB = plugin.getClanManager().getClan(clanIdB);
 
@@ -81,6 +97,18 @@ public class AllianceManager {
         }
 
         plugin.getDatabaseManager().deleteAlliance(clanIdA, clanIdB);
+
+        if (plugin.getActivityLogManager() != null) {
+            String safeActor = actorName != null && !actorName.isBlank() ? actorName : "System";
+            if (clanA != null) {
+                plugin.getActivityLogManager().logDiplomacy(clanA.getId(), actorUuid, safeActor,
+                        "ALLY_REMOVE", "Allianz mit '" + (clanB != null ? clanB.getName() : "#" + clanIdB) + "' aufgelöst");
+            }
+            if (clanB != null) {
+                plugin.getActivityLogManager().logDiplomacy(clanB.getId(), actorUuid, safeActor,
+                        "ALLY_REMOVE", "Allianz mit '" + (clanA != null ? clanA.getName() : "#" + clanIdA) + "' aufgelöst");
+            }
+        }
 
         if (plugin.getConfigManager().isBroadcastAllianceBroken()) {
             plugin.getMessageManager().broadcast("broadcast.alliance-broken",

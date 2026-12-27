@@ -111,7 +111,7 @@ public class ConfigManager {
     private int chestRows = 6;
     private String defaultIcon = "SHIELD";
     private List<String> availableIcons = new ArrayList<>(DEFAULT_ICONS);
-    private int leaveCooldown = 300;
+    private long leaveCooldownSeconds = 86400L;
     private Clan.JoinType defaultJoinType = Clan.JoinType.INVITE;
 
     // Suffix
@@ -266,7 +266,16 @@ public class ConfigManager {
                 availableIcons = new ArrayList<>(DEFAULT_ICONS);
             }
 
-            leaveCooldown = clan.getInt("leave-cooldown", 300);
+            if (clan.contains("leave-cooldown-hours")) {
+                double hours = clan.getDouble("leave-cooldown-hours", -1.0);
+                if (hours >= 0.0) {
+                    leaveCooldownSeconds = Math.max(0L, Math.round(hours * 3600.0));
+                } else {
+                    leaveCooldownSeconds = parseDurationSeconds(clan.get("leave-cooldown"), 86400L);
+                }
+            } else {
+                leaveCooldownSeconds = parseDurationSeconds(clan.get("leave-cooldown"), 86400L);
+            }
 
             try {
                 defaultJoinType = Clan.JoinType.valueOf(clan.getString("default-join-type", "INVITE").toUpperCase());
@@ -449,8 +458,63 @@ public class ConfigManager {
     public int getChestSize() { return chestRows * 9; }
     public String getDefaultIcon() { return defaultIcon; }
     public List<String> getAvailableIcons() { return Collections.unmodifiableList(availableIcons); }
-    public int getLeaveCooldown() { return leaveCooldown; }
+    public int getLeaveCooldown() { return (int) Math.min(Integer.MAX_VALUE, leaveCooldownSeconds); }
+    public long getLeaveCooldownSeconds() { return leaveCooldownSeconds; }
     public Clan.JoinType getDefaultJoinType() { return defaultJoinType; }
+
+    /**
+     * Parst eine Cooldown-Dauer in Sekunden. Unterstützt reine Zahlen (Sekunden) sowie
+     * Zeitangaben mit Einheiten wie "24h", "1.5h", "30m", "1d 12h", "300s" (Komma oder Punkt).
+     */
+    public static long parseDurationSeconds(Object raw, long defaultSeconds) {
+        if (raw == null) {
+            return Math.max(0L, defaultSeconds);
+        }
+        if (raw instanceof Number n) {
+            double val = n.doubleValue();
+            if (!Double.isFinite(val)) return Math.max(0L, defaultSeconds);
+            return Math.max(0L, Math.round(val));
+        }
+        String text = String.valueOf(raw).trim().toLowerCase(Locale.ROOT).replace(',', '.');
+        if (text.isEmpty()) {
+            return Math.max(0L, defaultSeconds);
+        }
+        java.util.regex.Matcher singleNum = Pattern.compile("^(\\d+(?:\\.\\d+)?)$").matcher(text);
+        if (singleNum.matches()) {
+            try {
+                return Math.max(0L, Math.round(Double.parseDouble(singleNum.group(1))));
+            } catch (NumberFormatException ignored) {
+                return Math.max(0L, defaultSeconds);
+            }
+        }
+        java.util.regex.Matcher tokenMatcher = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*([dhms])").matcher(text);
+        double totalSeconds = 0.0;
+        int matchedChars = 0;
+        boolean foundAny = false;
+        while (tokenMatcher.find()) {
+            foundAny = true;
+            matchedChars += tokenMatcher.end() - tokenMatcher.start();
+            double amount;
+            try {
+                amount = Double.parseDouble(tokenMatcher.group(1));
+            } catch (NumberFormatException e) {
+                return Math.max(0L, defaultSeconds);
+            }
+            String unit = tokenMatcher.group(2);
+            double factor = switch (unit) {
+                case "d" -> 86400.0;
+                case "h" -> 3600.0;
+                case "m" -> 60.0;
+                default -> 1.0;
+            };
+            totalSeconds += amount * factor;
+        }
+        String strippedSpaces = text.replaceAll("\\s+", "");
+        if (!foundAny || matchedChars < strippedSpaces.length()) {
+            return Math.max(0L, defaultSeconds);
+        }
+        return Math.max(0L, Math.round(totalSeconds));
+    }
 
     public int getSuffixMaxLength() { return suffixMaxLength; }
     public boolean isAllowMagic() { return allowMagic; }

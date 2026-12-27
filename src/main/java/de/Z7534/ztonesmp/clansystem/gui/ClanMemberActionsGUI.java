@@ -94,7 +94,7 @@ public class ClanMemberActionsGUI extends AbstractGUI {
                     .build(), () -> new ConfirmGUI(plugin, player,
                     "Eigentümerschaft an " + target.getName() + " übertragen?",
                     () -> {
-                        plugin.getClanManager().transferLeadership(clan, target.getUuid());
+                        plugin.getClanManager().transferLeadership(clan, target.getUuid(), player.getUniqueId(), player.getName());
                         plugin.getMessageManager().send(player, "clan.ownership-transferred",
                                 de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("player", target.getName()));
                         if (target.isOnline()) {

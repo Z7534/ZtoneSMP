@@ -52,9 +52,14 @@ public class ClanGlowGUI extends AbstractGUI {
                 plugin.getMessageManager().send(player, "glow.protocollib-missing");
                 return;
             }
-            clan.setGlowEnabled(!clan.isGlowEnabled());
+            boolean newState = !clan.isGlowEnabled();
+            clan.setGlowEnabled(newState);
             plugin.getClanManager().updateClanInDatabase(clan);
             plugin.getGlowManager().refresh(clan);
+            if (plugin.getActivityLogManager() != null) {
+                plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                        "SETTING_GLOW", "Glow-Effekt " + (newState ? "aktiviert" : "deaktiviert"));
+            }
             refresh();
             player.updateInventory();
         });

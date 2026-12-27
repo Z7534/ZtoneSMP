@@ -32,11 +32,12 @@ public class ClanActivityLogManager {
         long now = System.currentTimeMillis();
         ClanActivityLog entry = new ClanActivityLog(0, clanId, actorUuid, actorName, category, action, details, now);
 
+        int maxEntries = Math.max(MAX_CACHED_PER_CLAN, plugin.getConfigManager().getActivityLogMaxEntries());
         Deque<ClanActivityLog> deque = cache.get(clanId);
         if (deque != null) {
             synchronized (deque) {
                 deque.addFirst(entry);
-                while (deque.size() > MAX_CACHED_PER_CLAN) {
+                while (deque.size() > maxEntries) {
                     deque.removeLast();
                 }
             }
@@ -49,12 +50,32 @@ public class ClanActivityLogManager {
         log(clanId, actorUuid, actorName, ClanActivityLog.Category.MEMBER, action, details);
     }
 
+    public void logSettings(int clanId, UUID actorUuid, String actorName, String action, String details) {
+        log(clanId, actorUuid, actorName, ClanActivityLog.Category.SETTINGS, action, details);
+    }
+
+    public void logRank(int clanId, UUID actorUuid, String actorName, String action, String details) {
+        log(clanId, actorUuid, actorName, ClanActivityLog.Category.RANKS, action, details);
+    }
+
+    public void logDiplomacy(int clanId, UUID actorUuid, String actorName, String action, String details) {
+        log(clanId, actorUuid, actorName, ClanActivityLog.Category.DIPLOMACY, action, details);
+    }
+
+    public void logLocation(int clanId, UUID actorUuid, String actorName, String action, String details) {
+        log(clanId, actorUuid, actorName, ClanActivityLog.Category.LOCATIONS, action, details);
+    }
+
     public void logBank(int clanId, UUID actorUuid, String actorName, String action, String details) {
         log(clanId, actorUuid, actorName, ClanActivityLog.Category.BANK, action, details);
     }
 
     public void logQuest(int clanId, UUID actorUuid, String actorName, String action, String details) {
         log(clanId, actorUuid, actorName, ClanActivityLog.Category.QUEST, action, details);
+    }
+
+    public void logOther(int clanId, UUID actorUuid, String actorName, String action, String details) {
+        log(clanId, actorUuid, actorName, ClanActivityLog.Category.OTHER, action, details);
     }
 
     public void logChestDiff(Clan clan, Player actor, ItemStack[] before, ItemStack[] after) {
@@ -91,8 +112,9 @@ public class ClanActivityLogManager {
     }
 
     public List<ClanActivityLog> getLogs(int clanId, ClanActivityLog.Category filter) {
+        int maxEntries = Math.max(MAX_CACHED_PER_CLAN, plugin.getConfigManager().getActivityLogMaxEntries());
         Deque<ClanActivityLog> deque = cache.computeIfAbsent(clanId, id -> {
-            List<ClanActivityLog> loaded = plugin.getDatabaseManager().loadActivityLogs(id, MAX_CACHED_PER_CLAN);
+            List<ClanActivityLog> loaded = plugin.getDatabaseManager().loadActivityLogs(id, maxEntries);
             return new ArrayDeque<>(loaded);
         });
 

@@ -54,8 +54,13 @@ public class ClanGradientGUI extends AbstractGUI {
                 )
                 .glow(gradientEnabled)
                 .build(), () -> {
-            clan.setGradientEnabled(!clan.isGradientEnabled());
+            boolean newState = !clan.isGradientEnabled();
+            clan.setGradientEnabled(newState);
             plugin.getClanManager().updateClanInDatabase(clan);
+            if (plugin.getActivityLogManager() != null) {
+                plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                        "SETTING_GRADIENT", "Farbverlauf (Gradient) " + (newState ? "aktiviert" : "deaktiviert"));
+            }
             refresh();
             player.updateInventory();
         });

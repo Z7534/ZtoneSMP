@@ -22,6 +22,7 @@ public enum Permission {
     ALLY_MANAGE("Allianzen verwalten"),
 
     SETTINGS("Einstellungen ändern"),
+    VIEW_LOGS("Aktivitäts-Log einsehen"),
     RANK_MANAGE("Ränge verwalten"),
     SET_SUFFIX("Suffix ändern"),
     DISBAND("Clan auflösen");

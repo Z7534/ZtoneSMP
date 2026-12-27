@@ -58,6 +58,17 @@ public class ClanAlliesGUI extends AbstractGUI {
             lore.add("&7Kills: &c" + ally.getKills());
             lore.add("&7Mitglieder: &e" + ally.getMemberCount());
             lore.add("&7Online: &a" + ally.getOnlineMembers().size());
+            String allyPvpStatus;
+            if (clan.isAllyPvpEnabled() && ally.isAllyPvpEnabled()) {
+                allyPvpStatus = "&cAktiv (beide an)";
+            } else if (ally.isAllyPvpEnabled()) {
+                allyPvpStatus = "&ePartner an (bei euch aus)";
+            } else if (clan.isAllyPvpEnabled()) {
+                allyPvpStatus = "&eBei euch an (Partner aus)";
+            } else {
+                allyPvpStatus = "&aAus";
+            }
+            lore.add("&7Allianz-PvP: " + allyPvpStatus);
 
             if (canManage) {
                 lore.add("");
@@ -74,7 +85,7 @@ public class ClanAlliesGUI extends AbstractGUI {
                     new ConfirmGUI(plugin, player,
                             "Allianz mit " + ally.getName() + " auflösen?",
                             () -> {
-                                plugin.getAllianceManager().breakAlliance(clan.getId(), finalAllyId);
+                                plugin.getAllianceManager().breakAlliance(clan.getId(), finalAllyId, player.getUniqueId(), player.getName());
                                 plugin.getMessageManager().send(player, "alliance.broken",
                                         de.Z7534.ztonesmp.clansystem.managers.MessageManager.of("ally", ally.getColoredName()));
                                 new ClanAlliesGUI(plugin, player, clan).open();

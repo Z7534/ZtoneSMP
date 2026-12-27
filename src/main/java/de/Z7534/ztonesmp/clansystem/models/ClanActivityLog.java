@@ -7,6 +7,10 @@ public class ClanActivityLog {
     public enum Category {
         CHEST("Truhe"),
         MEMBER("Mitglieder"),
+        SETTINGS("Einstellungen"),
+        RANKS("Ränge"),
+        DIPLOMACY("Diplomatie"),
+        LOCATIONS("Homes & Warps"),
         BANK("Clankasse"),
         QUEST("Quests"),
         OTHER("Sonstiges");

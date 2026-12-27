@@ -108,9 +108,14 @@ public class ClanSuffixGUI extends AbstractGUI {
                         return;
                     }
 
+                    String oldSuffix = ColorUtils.stripColors(clan.getSuffix() != null ? clan.getSuffix() : "");
                     this.text = stripped;
                     clan.setSuffix(composeSuffix());
                     plugin.getClanManager().updateClanInDatabase(clan);
+                    if (plugin.getActivityLogManager() != null) {
+                        plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                                "SETTING_SUFFIX", "Clan-Suffix geändert: '" + (oldSuffix.isEmpty() ? "Keiner" : oldSuffix) + "' → '" + stripped + "'");
+                    }
                     plugin.getMessageManager().send(player, "suffix.set", MessageManager.of("suffix", clan.getColoredSuffix()));
                     new ClanSuffixGUI(plugin, player, clan, adminView).open();
                 }));
@@ -119,9 +124,14 @@ public class ClanSuffixGUI extends AbstractGUI {
                 .name("&c&l✘ Suffix entfernen")
                 .lore("&a▶ &7Klicke zum Entfernen")
                 .build(), () -> {
+            String oldSuffix = ColorUtils.stripColors(clan.getSuffix() != null ? clan.getSuffix() : "");
             text = "";
             clan.setSuffix("");
             plugin.getClanManager().updateClanInDatabase(clan);
+            if (plugin.getActivityLogManager() != null) {
+                plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                        "SETTING_SUFFIX", "Clan-Suffix entfernt (vorher: '" + (oldSuffix.isEmpty() ? "Keiner" : oldSuffix) + "')");
+            }
             plugin.getMessageManager().send(player, "suffix.removed");
             refresh();
             player.updateInventory();

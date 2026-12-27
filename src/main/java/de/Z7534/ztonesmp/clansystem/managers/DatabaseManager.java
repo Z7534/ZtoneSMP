@@ -290,6 +290,8 @@ public class DatabaseManager {
             ensureColumn(conn, tablePrefix + "clans", "gradient_color_start", "VARCHAR(9) DEFAULT '#FF0000'");
             ensureColumn(conn, tablePrefix + "clans", "gradient_color_end", "VARCHAR(9) DEFAULT '#0000FF'");
             ensureColumn(conn, tablePrefix + "clans", "balance", "DOUBLE DEFAULT 0.0");
+            ensureColumn(conn, tablePrefix + "clans", "clan_pvp_enabled", "INTEGER DEFAULT 0");
+            ensureColumn(conn, tablePrefix + "clans", "ally_pvp_enabled", "INTEGER DEFAULT 0");
             ensureColumn(conn, tablePrefix + "clans", "inactivity_exempt", "INTEGER DEFAULT 0");
             ensureColumn(conn, tablePrefix + "members", "last_seen", "BIGINT DEFAULT 0");
 
@@ -316,7 +318,7 @@ public class DatabaseManager {
 
     public CompletableFuture<Integer> createClan(Clan clan) {
         return CompletableFuture.supplyAsync(() -> {
-            String sql = "INSERT INTO " + tablePrefix + "clans (name, suffix, kills, leader_uuid, created_at, join_type, icon, glow_enabled, glow_color, name_color, name_strikethrough, gradient_enabled, gradient_color_start, gradient_color_end, balance) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO " + tablePrefix + "clans (name, suffix, kills, leader_uuid, created_at, join_type, icon, glow_enabled, glow_color, name_color, name_strikethrough, gradient_enabled, gradient_color_start, gradient_color_end, balance, clan_pvp_enabled, ally_pvp_enabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             try (Connection conn = getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -336,6 +338,8 @@ public class DatabaseManager {
                 ps.setString(13, clan.getGradientColorStart());
                 ps.setString(14, clan.getGradientColorEnd());
                 ps.setDouble(15, clan.getBalance());
+                ps.setInt(16, clan.isClanPvpEnabled() ? 1 : 0);
+                ps.setInt(17, clan.isAllyPvpEnabled() ? 1 : 0);
 
                 ps.executeUpdate();
 
@@ -354,7 +358,7 @@ public class DatabaseManager {
 
     public CompletableFuture<Void> updateClan(Clan clan) {
         return CompletableFuture.runAsync(() -> {
-            String sql = "UPDATE " + tablePrefix + "clans SET name = ?, suffix = ?, kills = ?, leader_uuid = ?, join_type = ?, icon = ?, glow_enabled = ?, glow_color = ?, name_color = ?, name_strikethrough = ?, gradient_enabled = ?, gradient_color_start = ?, gradient_color_end = ?, balance = ?, inactivity_exempt = ? WHERE id = ?";
+            String sql = "UPDATE " + tablePrefix + "clans SET name = ?, suffix = ?, kills = ?, leader_uuid = ?, join_type = ?, icon = ?, glow_enabled = ?, glow_color = ?, name_color = ?, name_strikethrough = ?, gradient_enabled = ?, gradient_color_start = ?, gradient_color_end = ?, balance = ?, clan_pvp_enabled = ?, ally_pvp_enabled = ?, inactivity_exempt = ? WHERE id = ?";
 
             try (Connection conn = getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -373,8 +377,10 @@ public class DatabaseManager {
                 ps.setString(12, clan.getGradientColorStart());
                 ps.setString(13, clan.getGradientColorEnd());
                 ps.setDouble(14, clan.getBalance());
-                ps.setInt(15, clan.isInactivityExempt() ? 1 : 0);
-                ps.setInt(16, clan.getId());
+                ps.setInt(15, clan.isClanPvpEnabled() ? 1 : 0);
+                ps.setInt(16, clan.isAllyPvpEnabled() ? 1 : 0);
+                ps.setInt(17, clan.isInactivityExempt() ? 1 : 0);
+                ps.setInt(18, clan.getId());
 
                 ps.executeUpdate();
 
@@ -433,6 +439,12 @@ public class DatabaseManager {
                 } catch (Exception e) {
                     clan.setJoinType(Clan.JoinType.INVITE);
                 }
+                try {
+                    clan.setClanPvpEnabled(rs.getInt("clan_pvp_enabled") == 1);
+                } catch (Exception ignored) {}
+                try {
+                    clan.setAllyPvpEnabled(rs.getInt("ally_pvp_enabled") == 1);
+                } catch (Exception ignored) {}
                 try {
                     clan.setInactivityExempt(rs.getInt("inactivity_exempt") == 1);
                 } catch (Exception ignored) {}
@@ -1012,6 +1024,24 @@ public class DatabaseManager {
         return 0;
     }
 
+    public CompletableFuture<Void> clearCooldown(UUID uuid, String type) {
+        return CompletableFuture.runAsync(() -> {
+            String sql = "DELETE FROM " + tablePrefix + "cooldowns WHERE player_uuid = ? AND cooldown_type = ?";
+
+            try (Connection conn = getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+
+                ps.setString(1, uuid.toString());
+                ps.setString(2, type);
+                ps.executeUpdate();
+
+            } catch (SQLException e) {
+                plugin.getLogger().severe("Fehler beim Löschen des Cooldowns: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }, dbExecutor);
+    }
+
     public CompletableFuture<Void> clearExpiredCooldowns() {
         return CompletableFuture.runAsync(() -> {
             String sql = "DELETE FROM " + tablePrefix + "cooldowns WHERE expires_at < ?";
@@ -1035,18 +1065,19 @@ public class DatabaseManager {
 
     public CompletableFuture<Void> logBankTransaction(int clanId, UUID playerUuid, String playerName, ClanBankTransaction.Type type, double amount) {
         if (plugin.getActivityLogManager() != null
-                && (type == ClanBankTransaction.Type.DEPOSIT || type == ClanBankTransaction.Type.WITHDRAW)
                 && (playerName == null || !playerName.startsWith("Clan-Quest"))) {
             String amountStr = plugin.getEconomyManager() != null
-                    ? plugin.getEconomyManager().format(amount)
-                    : String.format(java.util.Locale.GERMANY, "%,.2f $", amount);
-            plugin.getActivityLogManager().logBank(
-                    clanId,
-                    playerUuid,
-                    playerName != null ? playerName : "Unbekannt",
-                    type == ClanBankTransaction.Type.DEPOSIT ? "BANK_DEPOSIT" : "BANK_WITHDRAW",
-                    (type == ClanBankTransaction.Type.DEPOSIT ? "+" : "-") + amountStr
-            );
+                    ? plugin.getEconomyManager().format(Math.abs(amount))
+                    : String.format(java.util.Locale.GERMANY, "%,.2f $", Math.abs(amount));
+            String actor = playerName != null ? playerName : "System";
+            switch (type) {
+                case DEPOSIT -> plugin.getActivityLogManager().logBank(clanId, playerUuid, actor, "BANK_DEPOSIT", "+" + amountStr);
+                case WITHDRAW -> plugin.getActivityLogManager().logBank(clanId, playerUuid, actor, "BANK_WITHDRAW", "-" + amountStr);
+                case TAX -> plugin.getActivityLogManager().logBank(clanId, playerUuid, "Steuern", "BANK_TAX", "Steuerabbuchung: -" + amountStr);
+                case ADMIN_SET -> plugin.getActivityLogManager().logBank(clanId, playerUuid, actor, "BANK_ADMIN", "Admin setzte Kasse auf " + (amount < 0 ? "-" : "") + amountStr);
+                case ADMIN_GIVE -> plugin.getActivityLogManager().logBank(clanId, playerUuid, actor, "BANK_ADMIN", "Admin fügte +" + amountStr + " hinzu");
+                case ADMIN_TAKE -> plugin.getActivityLogManager().logBank(clanId, playerUuid, actor, "BANK_ADMIN", "Admin zog -" + amountStr + " ab");
+            }
         }
         return CompletableFuture.runAsync(() -> {
             String sql = "INSERT INTO " + tablePrefix + "bank_transactions (clan_id, player_uuid, player_name, action, amount, timestamp) VALUES (?, ?, ?, ?, ?, ?)";

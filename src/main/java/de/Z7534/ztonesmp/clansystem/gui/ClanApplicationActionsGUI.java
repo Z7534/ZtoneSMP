@@ -88,6 +88,16 @@ public class ClanApplicationActionsGUI extends AbstractGUI {
             return;
         }
 
+        if (!applicantPlayer.hasPermission("clansystem.bypass.cooldown")) {
+            long remaining = plugin.getClanManager().getLeaveCooldownRemainingSeconds(applicantPlayer.getUniqueId());
+            if (remaining > 0L) {
+                plugin.getMessageManager().send(player, "clan.target-join-cooldown",
+                        MessageManager.of("player", applicantName, "time", MessageManager.formatTime(remaining)));
+                new ClanApplicationsGUI(plugin, player, clan, adminView).open();
+                return;
+            }
+        }
+
         int maxMembers = plugin.getConfigManager().getMaxMembers();
         if (clan.getMemberCount() >= maxMembers) {
             plugin.getMessageManager().send(player, "clan.clan-full",
@@ -97,6 +107,11 @@ public class ClanApplicationActionsGUI extends AbstractGUI {
         }
 
         clan.removeApplication(applicantUuid);
+
+        if (plugin.getActivityLogManager() != null) {
+            plugin.getActivityLogManager().logMember(clan.getId(), player.getUniqueId(), player.getName(),
+                    "APP_ACCEPT", player.getName() + " hat die Bewerbung von " + applicantName + " angenommen");
+        }
 
         ClanRank lowestRank = clan.getLowestRank();
         plugin.getClanManager().addMember(clan, applicantPlayer, lowestRank);
@@ -116,6 +131,11 @@ public class ClanApplicationActionsGUI extends AbstractGUI {
 
     private void decline() {
         clan.removeApplication(applicantUuid);
+
+        if (plugin.getActivityLogManager() != null) {
+            plugin.getActivityLogManager().logMember(clan.getId(), player.getUniqueId(), player.getName(),
+                    "APP_DENY", player.getName() + " hat die Bewerbung von " + applicantName + " abgelehnt");
+        }
 
         Player applicantPlayer = Bukkit.getPlayer(applicantUuid);
         if (applicantPlayer != null) {

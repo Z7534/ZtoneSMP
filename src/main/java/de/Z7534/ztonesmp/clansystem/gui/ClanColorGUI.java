@@ -70,8 +70,14 @@ public class ClanColorGUI extends AbstractGUI {
                     .lore(lore)
                     .glow(selected)
                     .build(), () -> {
+                String oldCode = clan.getNameColor();
+                String oldName = ColorUtils.NAMED_COLORS.getOrDefault(oldCode, oldCode);
                 clan.setNameColor(code);
                 plugin.getClanManager().updateClanInDatabase(clan);
+                if (plugin.getActivityLogManager() != null) {
+                    plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                            "SETTING_COLOR", "Clan-Farbe geändert: " + oldName + " → " + colorName);
+                }
                 refresh();
                 player.updateInventory();
             });
@@ -90,8 +96,13 @@ public class ClanColorGUI extends AbstractGUI {
                 )
                 .glow(strikethrough)
                 .build(), () -> {
-            clan.setNameStrikethrough(!clan.isNameStrikethrough());
+            boolean newState = !clan.isNameStrikethrough();
+            clan.setNameStrikethrough(newState);
             plugin.getClanManager().updateClanInDatabase(clan);
+            if (plugin.getActivityLogManager() != null) {
+                plugin.getActivityLogManager().logSettings(clan.getId(), player.getUniqueId(), player.getName(),
+                        "SETTING_STRIKETHROUGH", "Durchgestrichen " + (newState ? "aktiviert" : "deaktiviert"));
+            }
             refresh();
             player.updateInventory();
         });
