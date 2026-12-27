@@ -75,6 +75,13 @@ class CoreLogicTest {
                     new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
             assertEquals(-1, yml.getInt("max-stack-size", 0),
                     "itemstacker/config.yml must default to unlimited (-1)");
+            assertEquals(de.Z7534.ztonesmp.itemstacker.config.ItemStackerConfig.CURRENT_CONFIG_VERSION,
+                    yml.getInt("config-version", 0),
+                    "itemstacker/config.yml must define current config-version");
+            assertTrue(yml.getBoolean("reset-despawn-timer-on-merge", false),
+                    "itemstacker/config.yml must reset vanilla despawn timer on merge by default");
+            assertTrue(yml.getBoolean("reset-despawn-timer-on-pickup", false),
+                    "itemstacker/config.yml must reset vanilla despawn timer on partial pickup by default");
             assertTrue(yml.getBoolean("display.enabled", false),
                     "itemstacker/config.yml must enable display by default");
             assertEquals(2, yml.getInt("display.min-amount", 0));
@@ -92,6 +99,74 @@ class CoreLogicTest {
                 250, "Ender Pearl", true);
         String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(comp);
         assertTrue(plain.contains("250"), "Display must contain formatted amount");
+    }
+
+    @Test
+    void itemStackerConfigMigrationAndDespawnTimerReset() {
+        var legacy = new org.bukkit.configuration.file.YamlConfiguration();
+        legacy.set("reset-despawn-timer-on-merge", false);
+        assertTrue(de.Z7534.ztonesmp.itemstacker.config.ItemStackerConfig.migrateConfig(legacy));
+        assertTrue(legacy.getBoolean("reset-despawn-timer-on-merge"));
+        assertTrue(legacy.getBoolean("reset-despawn-timer-on-pickup"));
+        assertEquals(de.Z7534.ztonesmp.itemstacker.config.ItemStackerConfig.CURRENT_CONFIG_VERSION,
+                legacy.getInt("config-version"));
+
+        assertFalse(de.Z7534.ztonesmp.itemstacker.config.ItemStackerConfig.migrateConfig(legacy));
+
+        legacy.set("reset-despawn-timer-on-merge", false);
+        assertFalse(de.Z7534.ztonesmp.itemstacker.config.ItemStackerConfig.migrateConfig(legacy));
+        assertFalse(legacy.getBoolean("reset-despawn-timer-on-merge"));
+        assertFalse(de.Z7534.ztonesmp.itemstacker.config.ItemStackerConfig.migrateConfig(null));
+
+        var ticks = new java.util.concurrent.atomic.AtomicInteger(5500);
+        var normalItem = mockItem(true, false, false, true, ticks);
+        assertTrue(de.Z7534.ztonesmp.itemstacker.manager.ItemStackerManager.resetDespawnTimer(normalItem));
+        assertEquals(1, ticks.get());
+
+        var unlimitedTicks = new java.util.concurrent.atomic.AtomicInteger(5500);
+        assertFalse(de.Z7534.ztonesmp.itemstacker.manager.ItemStackerManager.resetDespawnTimer(
+                mockItem(true, false, true, true, unlimitedTicks)));
+        assertEquals(5500, unlimitedTicks.get());
+
+        var nonAgingTicks = new java.util.concurrent.atomic.AtomicInteger(5500);
+        assertFalse(de.Z7534.ztonesmp.itemstacker.manager.ItemStackerManager.resetDespawnTimer(
+                mockItem(true, false, false, false, nonAgingTicks)));
+        assertEquals(5500, nonAgingTicks.get());
+
+        var invalidTicks = new java.util.concurrent.atomic.AtomicInteger(5500);
+        assertFalse(de.Z7534.ztonesmp.itemstacker.manager.ItemStackerManager.resetDespawnTimer(
+                mockItem(false, false, false, true, invalidTicks)));
+        assertFalse(de.Z7534.ztonesmp.itemstacker.manager.ItemStackerManager.resetDespawnTimer(
+                mockItem(true, true, false, true, invalidTicks)));
+        assertFalse(de.Z7534.ztonesmp.itemstacker.manager.ItemStackerManager.resetDespawnTimer(null));
+        assertEquals(5500, invalidTicks.get());
+    }
+
+    private static org.bukkit.entity.Item mockItem(
+            boolean valid,
+            boolean dead,
+            boolean unlimitedLifetime,
+            boolean willAge,
+            java.util.concurrent.atomic.AtomicInteger ticksLived
+    ) {
+        return (org.bukkit.entity.Item) java.lang.reflect.Proxy.newProxyInstance(
+                org.bukkit.entity.Item.class.getClassLoader(),
+                new Class<?>[]{org.bukkit.entity.Item.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "isValid" -> valid;
+                    case "isDead" -> dead;
+                    case "isUnlimitedLifetime" -> unlimitedLifetime;
+                    case "willAge" -> willAge;
+                    case "getTicksLived" -> ticksLived.get();
+                    case "setTicksLived" -> {
+                        if (args != null && args.length == 1 && args[0] instanceof Integer v) {
+                            ticksLived.set(v);
+                        }
+                        yield null;
+                    }
+                    default -> null;
+                }
+        );
     }
 
     @Test

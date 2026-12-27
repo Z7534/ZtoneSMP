@@ -37,10 +37,16 @@ public class ItemStackerListener implements Listener {
             return;
         }
         Item item = event.getEntity();
+        if (item == null || item.getWorld() == null || config.isWorldDisabled(item.getWorld().getName())) {
+            return;
+        }
+        ItemStack stack = item.getItemStack();
+        if (stack != null && !config.isBlacklisted(stack.getType())) {
+            manager.trackChunk(item);
+        }
         if (!manager.isStackableEntity(item)) {
             return;
         }
-        manager.trackChunk(item);
         if (manager.tryMergeSpawned(item)) {
             event.setCancelled(true);
         }
@@ -78,6 +84,9 @@ public class ItemStackerListener implements Listener {
         int vanilla = stack.getAmount();
 
         if (total <= vanilla && !manager.hasStackedTag(item)) {
+            if (event.getRemaining() > 0 && config.isResetDespawnTimerOnPickup() && manager.isStackableEntity(item)) {
+                ItemStackerManager.resetDespawnTimer(item);
+            }
             return;
         }
 
@@ -115,6 +124,9 @@ public class ItemStackerListener implements Listener {
                 // Do NOT call playPickupItemAnimation when remaining > 0:
                 // ClientboundTakeItemEntityPacket destroys the entity client-side even though it stays alive server-side!
                 manager.setStackedAmount(item, remaining);
+                if (actuallyGiven > 0 && config.isResetDespawnTimerOnPickup()) {
+                    ItemStackerManager.resetDespawnTimer(item);
+                }
                 item.setPickupDelay(5);
             }
             return;
@@ -123,6 +135,7 @@ public class ItemStackerListener implements Listener {
         // Non-player entity (Allay, Villager, Zombie, Piglin, Fox, etc.)
         if (total > vanilla) {
             int remaining = total - vanilla;
+            int previousTicksLived = Math.max(1, item.getTicksLived());
             manager.clearStackedData(item);
 
             ItemStack remainderTemplate = stack.clone();
@@ -135,6 +148,12 @@ public class ItemStackerListener implements Listener {
                 spawned.setThrower(item.getThrower());
                 spawned.setPickupDelay(10);
                 manager.setStackedAmount(spawned, remaining);
+                if (!config.isResetDespawnTimerOnPickup()) {
+                    try {
+                        spawned.setTicksLived(previousTicksLived);
+                    } catch (Throwable ignored) {
+                    }
+                }
             });
         } else {
             manager.clearStackedData(item);
@@ -176,6 +195,9 @@ public class ItemStackerListener implements Listener {
             item.remove();
         } else {
             manager.setStackedAmount(item, remaining);
+            if (transferred > 0 && config.isResetDespawnTimerOnPickup()) {
+                ItemStackerManager.resetDespawnTimer(item);
+            }
         }
     }
 

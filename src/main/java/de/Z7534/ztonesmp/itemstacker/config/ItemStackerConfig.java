@@ -12,13 +12,16 @@ import java.util.*;
 
 public class ItemStackerConfig {
 
+    public static final int CURRENT_CONFIG_VERSION = 2;
+
     private final ZtoneSMP plugin;
     private volatile YamlConfiguration cfg;
 
     private volatile double mergeRadius = 3.5;
     private volatile int maxStackSize = -1;
-    private volatile int mergeIntervalTicks = 20;
-    private volatile boolean resetDespawnTimerOnMerge = false;
+    private volatile int mergeIntervalTicks = 60;
+    private volatile boolean resetDespawnTimerOnMerge = true;
+    private volatile boolean resetDespawnTimerOnPickup = true;
 
     private volatile boolean displayEnabled = true;
     private volatile int displayMinAmount = 2;
@@ -34,13 +37,34 @@ public class ItemStackerConfig {
 
     public void load() {
         File file = new File(plugin.getDataFolder(), "itemstacker/config.yml");
+        if (file.exists()) {
+            try {
+                YamlConfiguration existing = YamlConfiguration.loadConfiguration(file);
+                if (migrateConfig(existing)) {
+                    try {
+                        existing.setComments("reset-despawn-timer-on-merge", List.of(
+                                "Ob der Vanilla-Despawn-Timer (5 Minuten) bei jedem Zusammenfassen",
+                                "(Aufsammeln weiterer Items in den Stack) zurueckgesetzt werden soll.",
+                                "true = Empfohlen: Solange neue Items dazukommen, despawnt der Stack nicht."
+                        ));
+                    } catch (Throwable ignored) {
+                    }
+                    existing.save(file);
+                    plugin.getLogger().info("[ItemStacker] Konfiguration auf Version " + CURRENT_CONFIG_VERSION
+                            + " migriert: reset-despawn-timer-on-merge wurde aktiviert.");
+                }
+            } catch (Exception e) {
+                plugin.getLogger().warning("[ItemStacker] Konnte bestehende config.yml nicht migrieren: " + e.getMessage());
+            }
+        }
         YamlConfiguration loaded = ConfigUtil.loadAndSync(plugin, file, "itemstacker/config.yml");
         this.cfg = loaded;
 
         this.mergeRadius = Math.max(0.5, Math.min(32.0, loaded.getDouble("merge-radius", 3.5)));
         this.maxStackSize = loaded.getInt("max-stack-size", -1);
-        this.mergeIntervalTicks = Math.max(0, loaded.getInt("merge-interval-ticks", 20));
-        this.resetDespawnTimerOnMerge = loaded.getBoolean("reset-despawn-timer-on-merge", false);
+        this.mergeIntervalTicks = Math.max(0, loaded.getInt("merge-interval-ticks", 60));
+        this.resetDespawnTimerOnMerge = loaded.getBoolean("reset-despawn-timer-on-merge", true);
+        this.resetDespawnTimerOnPickup = loaded.getBoolean("reset-despawn-timer-on-pickup", true);
 
         this.displayEnabled = loaded.getBoolean("display.enabled", true);
         this.displayMinAmount = Math.max(1, loaded.getInt("display.min-amount", 2));
@@ -84,8 +108,35 @@ public class ItemStackerConfig {
         return mergeIntervalTicks;
     }
 
+    /**
+     * Migrates legacy v1 ItemStacker configs once so existing installations receive
+     * reset-despawn-timer-on-merge: true automatically while preserving later admin changes.
+     */
+    public static boolean migrateConfig(YamlConfiguration config) {
+        if (config == null) {
+            return false;
+        }
+        int version = config.getInt("config-version", 1);
+        if (version >= CURRENT_CONFIG_VERSION) {
+            return false;
+        }
+        if (!config.contains("reset-despawn-timer-on-merge", true)
+                || !config.getBoolean("reset-despawn-timer-on-merge", false)) {
+            config.set("reset-despawn-timer-on-merge", true);
+        }
+        if (!config.contains("reset-despawn-timer-on-pickup", true)) {
+            config.set("reset-despawn-timer-on-pickup", true);
+        }
+        config.set("config-version", CURRENT_CONFIG_VERSION);
+        return true;
+    }
+
     public boolean isResetDespawnTimerOnMerge() {
         return resetDespawnTimerOnMerge;
+    }
+
+    public boolean isResetDespawnTimerOnPickup() {
+        return resetDespawnTimerOnPickup;
     }
 
     public boolean isDisplayEnabled() {

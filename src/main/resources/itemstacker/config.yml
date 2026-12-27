@@ -7,6 +7,9 @@
 # 100% Folia-kompatibel (RegionScheduler) & 0 Extra-Entities fuer das Display!
 # ==============================================================================
 
+# Interne Config-Version (nicht manuell aendern; fuer automatische Migrationen)
+config-version: 2
+
 # Radius in Bloecken, in dem identische Items zusammengefasst werden
 merge-radius: 3.5
 
@@ -17,9 +20,14 @@ max-stack-size: -1
 # Scannt dank Active-Chunk-Tracking nur Chunks mit aktiven Boden-Items (0 Tasks fuer leere Chunks).
 merge-interval-ticks: 60
 
-# Ob der Despawn-Timer (5 Minuten) beim Zusammenfassen zurueckgesetzt werden soll
-# false = empfohlen fuer maximale Performance (Items despawnen weiterhin normal)
-reset-despawn-timer-on-merge: false
+# Ob der Vanilla-Despawn-Timer (5 Minuten) bei jedem Zusammenfassen
+# (Aufsammeln weiterer Items in den Stack) zurueckgesetzt werden soll.
+# true = Empfohlen: Solange neue Items dazukommen, despawnt der Stack nicht.
+reset-despawn-timer-on-merge: true
+
+# Ob der Vanilla-Despawn-Timer (5 Minuten) auch bei Teil-Aufnahme eines Stacks
+# durch Spieler, Hopper oder Mobs fuer den verbleibenden Rest zurueckgesetzt werden soll.
+reset-despawn-timer-on-pickup: true
 
 # Anzeige ueber dem Item (CustomName des Item-Entities -> zaehlt als 1 Entity!)
 display:

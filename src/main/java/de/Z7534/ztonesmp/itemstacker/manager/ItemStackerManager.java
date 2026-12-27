@@ -294,6 +294,31 @@ public class ItemStackerManager {
     }
 
     /**
+     * Resets the vanilla item despawn timer (5 min / server despawn rate) back to tick 1
+     * on the owning Folia region thread without affecting items with unlimited lifetime
+     * or disabled aging.
+     *
+     * @return true if the despawn timer was reset.
+     */
+    public static boolean resetDespawnTimer(Item item) {
+        if (item == null || !item.isValid() || item.isDead()) {
+            return false;
+        }
+        if (Bukkit.getServer() != null && !Bukkit.isOwnedByCurrentRegion(item)) {
+            return false;
+        }
+        try {
+            if (item.isUnlimitedLifetime() || !item.willAge()) {
+                return false;
+            }
+            item.setTicksLived(1);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
      * Merges source into target (must be called on the owning region thread of both entities).
      *
      * @return true if source was completely consumed (and removed).
@@ -322,10 +347,7 @@ public class ItemStackerManager {
 
         setStackedAmount(target, newTargetAmount);
         if (config.isResetDespawnTimerOnMerge()) {
-            try {
-                target.setTicksLived(1);
-            } catch (Throwable ignored) {
-            }
+            resetDespawnTimer(target);
         }
 
         if (remainingSource <= 0) {

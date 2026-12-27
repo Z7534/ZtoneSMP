@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.12.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.12.1).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -37,6 +37,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 29. [Changelog v1.11.0](#changelog-v1110)
 30. [Changelog v1.11.1](#changelog-v1111)
 31. [Changelog v1.12.0](#changelog-v1120)
+32. [Changelog v1.12.1](#changelog-v1121)
 
 ---
 
@@ -463,3 +464,16 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * **Clan-PvP** erlaubt Friendly Fire innerhalb des eigenen Clans; **Allianz-PvP** erlaubt PvP zwischen verbündeten Clans **ausschließlich dann, wenn BEIDE verbündeten Clans Allianz-PvP aktiviert haben** (inkl. Live-Statusanzeige im `ClanAlliesGUI` & `ClanSettingsGUI`).
   * `PvPListener` deckt Nahkampf, Projektile, AreaEffectClouds, Feuerwerk sowie schädliche Splash-/Lingering-Tränke ab; Kills an verbündeten Spielern zählen nicht als Clan-Kills.
 * **Tests:** JUnit-5-Suite (`CoreLogicTest`) um Dauer-Parser, Clan-/Allianz-PvP-Regeln, `VIEW_LOGS`-Rechte, Filter-Zyklus & Config-/Message-Validierung erweitert.
+
+---
+
+## Changelog v1.12.1
+
+### ⏱️ ItemStacker: Vanilla-Despawn-Timer bei jedem Stack-Update aktualisieren (100 % Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.12.1` (`+0.0.1` Patch) angehoben.
+* **Automatisches Despawn-Timer-Reset beim Zusammenfassen & Teil-Aufsammeln (`ItemStackerManager`, `ItemStackerListener`, `ItemStackerConfig`):**
+  * `reset-despawn-timer-on-merge` ist in `itemstacker/config.yml` nun standardmäßig **`true`** und wird für bestehende Server-Configs einmalig über `config-version: 2` automatisch von `false` auf `true` migriert (spätere manuelle Änderungen durch Admins bleiben dauerhaft erhalten).
+  * Immer wenn weitere Items in einen bestehenden Stack zusammengefasst werden (z. B. `120x` → `121x` → …), wird der Vanilla-Item-Despawn-Timer (5 Minuten / `ItemEntity.age` via `setTicksLived(1)`) über `ItemStackerManager.resetDespawnTimer(...)` mit Folia-Region-Guard (`Bukkit.isOwnedByCurrentRegion`) frisch zurückgesetzt, sodass aktiv wachsende Stacks nicht mitten im Betrieb nach 5 Minuten verschwinden.
+  * Neue Option `reset-despawn-timer-on-pickup: true` (Standard: aktiv): Auch bei einer Teil-Aufnahme eines Stacks durch Spieler, Hopper oder Mobs wird der Vanilla-Despawn-Timer des verbleibenden Rest-Stacks zurückgesetzt (bei vollem Inventar/Hopper ohne Entnahme bleibt der Timer unberührt). Items mit `unlimitedLifetime` oder deaktiviertem Aging (`!willAge()`) werden sicher übersprungen.
+* **Folia Active-Chunk-Tracking Fix (`ItemStackerListener.onItemSpawn`):** Chunks neu gespawnter, nicht-geblacklisteter Items werden nun bereits im `ItemSpawnEvent` zuverlässig getrackt (da `item.isValid()` während `ItemSpawnEvent` noch `false` ist), sodass auch einzeln gedroppte Items außerhalb des Vanilla-Merge-Radius sicher im nächsten Region-Sweep zusammengefasst und aktualisiert werden.
+* **Tests:** JUnit-5-Suite (`CoreLogicTest`) um ItemStacker-Config-Defaults, v1→v2-Migration und `resetDespawnTimer(...)`-Guards erweitert.
