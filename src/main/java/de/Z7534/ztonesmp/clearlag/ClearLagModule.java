@@ -58,6 +58,9 @@ public class ClearLagModule {
         if (config != null) {
             config.load();
         }
+        if (manager != null) {
+            manager.syncWithConfig();
+        }
     }
 
     public ClearLagConfig getConfig() {

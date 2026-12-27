@@ -15,6 +15,7 @@ public class ClearLagConfig {
     private File configFile;
     private FileConfiguration config;
 
+    private boolean autoClearEnabled;
     private int intervalSeconds;
     private int warning5mSeconds;
     private int warning1mSeconds;
@@ -33,6 +34,7 @@ public class ClearLagConfig {
     public void load() {
         this.config = ConfigUtil.loadAndSync(plugin, configFile, "clearlag/config.yml");
 
+        this.autoClearEnabled = config.getBoolean("auto-clear-enabled", true);
         this.intervalSeconds = config.getInt("interval-seconds", 600);
         this.warning5mSeconds = config.getInt("warning-5m-seconds", 300);
         this.warning1mSeconds = config.getInt("warning-1m-seconds", 60);
@@ -63,6 +65,7 @@ public class ClearLagConfig {
         return getMessage(key, Map.of());
     }
 
+    public boolean isAutoClearEnabled() { return autoClearEnabled; }
     public int getIntervalSeconds() { return intervalSeconds; }
     public int getWarning5mSeconds() { return warning5mSeconds; }
     public int getWarning1mSeconds() { return warning1mSeconds; }

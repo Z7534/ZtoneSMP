@@ -34,6 +34,9 @@ public class ClearLagManager {
     public void start() {
         stop();
         this.remainingSeconds = Math.max(1, config.getIntervalSeconds());
+        if (!config.isAutoClearEnabled()) {
+            return;
+        }
         this.task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> tick(), 20L, 20L);
     }
 
@@ -48,6 +51,10 @@ public class ClearLagManager {
     }
 
     private void tick() {
+        if (!config.isAutoClearEnabled()) {
+            stop();
+            return;
+        }
         remainingSeconds--;
 
         if (remainingSeconds == config.getWarning5mSeconds()) {
@@ -130,16 +137,34 @@ public class ClearLagManager {
 
     public void syncWithConfig() {
         int interval = Math.max(1, config.getIntervalSeconds());
+        if (!config.isAutoClearEnabled()) {
+            stop();
+            this.remainingSeconds = interval;
+            return;
+        }
         if (this.remainingSeconds > interval || this.remainingSeconds <= 0) {
             this.remainingSeconds = interval;
         }
+        if (this.task == null) {
+            this.task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, scheduledTask -> tick(), 20L, 20L);
+        }
+    }
+
+    public boolean isAutoClearEnabled() {
+        return config.isAutoClearEnabled();
     }
 
     public int getRemainingSeconds() {
+        if (!config.isAutoClearEnabled()) {
+            return 0;
+        }
         return Math.max(0, remainingSeconds);
     }
 
     public String getCountdownSmallCaps() {
+        if (!config.isAutoClearEnabled()) {
+            return SmallCapsUtil.toSmallCaps("Deaktiviert");
+        }
         int sec = getRemainingSeconds();
         int mins = sec / 60;
         int secs = sec % 60;
@@ -148,6 +173,9 @@ public class ClearLagManager {
     }
 
     public String getCountdownDigital() {
+        if (!config.isAutoClearEnabled()) {
+            return "--:--";
+        }
         int sec = getRemainingSeconds();
         int mins = sec / 60;
         int secs = sec % 60;

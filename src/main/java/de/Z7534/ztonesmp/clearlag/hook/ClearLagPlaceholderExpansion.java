@@ -40,6 +40,7 @@ public class ClearLagPlaceholderExpansion extends PlaceholderExpansion {
             case "countdown" -> String.valueOf(manager.getRemainingSeconds());
             case "countdown_formatted", "countdown_digital" -> manager.getCountdownDigital();
             case "countdown_smallcaps" -> manager.getCountdownSmallCaps();
+            case "auto_enabled" -> String.valueOf(manager.isAutoClearEnabled());
             default -> null;
         };
     }

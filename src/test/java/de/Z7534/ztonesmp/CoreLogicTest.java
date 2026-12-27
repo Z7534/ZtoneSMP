@@ -132,4 +132,16 @@ class CoreLogicTest {
         assertEquals(0.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(Double.NaN));
         assertEquals(0.0, de.Z7534.ztonesmp.clansystem.managers.ClanInactivityManager.computePayoutAmount(Double.POSITIVE_INFINITY));
     }
+
+    @Test
+    void clearLagConfigHasAutoClearToggleDefaultTrue() throws Exception {
+        try (var in = getClass().getClassLoader().getResourceAsStream("clearlag/config.yml")) {
+            assertNotNull(in, "clearlag/config.yml missing from resources");
+            var yml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            assertTrue(yml.contains("auto-clear-enabled"), "clearlag/config.yml must define auto-clear-enabled");
+            assertTrue(yml.getBoolean("auto-clear-enabled", false),
+                    "clearlag/config.yml must default auto-clear-enabled to true");
+        }
+    }
 }

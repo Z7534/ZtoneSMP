@@ -44,14 +44,20 @@ public class ClearLagCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             if (args[0].equalsIgnoreCase("time")) {
-                sender.sendMessage(Text.line(config.getPrefix() + " <gray>Nächster Item-Clear in: <yellow><bold>"
-                        + manager.getCountdownDigital() + "</bold></yellow> (<gold>" + manager.getCountdownSmallCaps() + "</gold>)</gray>"));
+                if (!config.isAutoClearEnabled()) {
+                    sender.sendMessage(Text.line(config.getPrefix()
+                            + " <gray>Der automatische Item-Clear ist aktuell <red><bold>deaktiviert</bold></red> <dark_gray>(</dark_gray><gray>Manuell weiterhin per <yellow>/clearlag clear</yellow></gray><dark_gray>)</dark_gray>.</gray>"));
+                } else {
+                    sender.sendMessage(Text.line(config.getPrefix() + " <gray>Nächster Item-Clear in: <yellow><bold>"
+                            + manager.getCountdownDigital() + "</bold></yellow> (<gold>" + manager.getCountdownSmallCaps() + "</gold>)</gray>"));
+                }
                 return true;
             }
             if (args[0].equalsIgnoreCase("reload")) {
                 config.load();
                 manager.syncWithConfig();
-                sender.sendMessage(Text.line(config.getPrefix() + " <green>Konfiguration wurde neu geladen.</green>"));
+                String autoState = config.isAutoClearEnabled() ? "<green>Aktiviert</green>" : "<red>Deaktiviert</red>";
+                sender.sendMessage(Text.line(config.getPrefix() + " <green>Konfiguration wurde neu geladen.</green> <dark_gray>(<gray>Auto-Clear: " + autoState + "</gray>)</dark_gray>"));
                 return true;
             }
         }

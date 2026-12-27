@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.11.0).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.11.1).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -35,6 +35,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 27. [Changelog v1.10.0](#changelog-v1100)
 28. [Changelog v1.10.1](#changelog-v1101)
 29. [Changelog v1.11.0](#changelog-v1110)
+30. [Changelog v1.11.1](#changelog-v1111)
 
 ---
 
@@ -431,3 +432,14 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * `EconomyManager.deposit(...)` erstellt bei Bedarf automatisch ein fehlendes Offline-Spielerkonto in Vault und ignoriert ungültige/nicht-positive Beträge (Schulden werden niemals abgebucht).
   * Atomare Auszahlungsschutz-Logik: Schlägt Vault fehl oder ist keine Economy verfügbar, wird der Kontostand zurückgesetzt und die Clan-Löschung übersprungen, damit niemals Guthaben verloren geht.
   * `/clanadmin inactivity cleanup` zeigt in der Vorschau und Abschlussmeldung den auszuzahlenden Kassenbetrag sowie den Empfänger an.
+
+---
+
+## Changelog v1.11.1
+
+### 🧹 ClearLag: Config-Option zum Deaktivieren der Auto-Clears (`auto-clear-enabled`, 100 % Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.11.1` (`+0.0.1` Patch) angehoben.
+* **Auto-Clear abschaltbar (`clearlag/config.yml: auto-clear-enabled: true`):**
+  * Mit `auto-clear-enabled: false` werden der automatische Folia-`GlobalRegionScheduler`-Clear-Timer sowie die 5m-/1m-Vorwarnungen vollständig deaktiviert – alle Befehle (`/clearlag clear`, `/clearlag time`, `/clearlag reload`) bleiben jedoch uneingeschränkt aktiv und nutzbar.
+  * Live umschaltbar via `/clearlag reload` und `/ztonesmp reload` (inkl. `ClearLagModule.reload()` → `manager.syncWithConfig()`).
+  * `/clearlag time` und PlaceholderAPI (`%clearlag_countdown_digital%` → `--:--`, `%clearlag_countdown_smallcaps%` → `ᴅᴇᴀᴋᴛɪᴠɪᴇʀᴛ`, neu `%clearlag_auto_enabled%`) spiegeln den deaktivierten Zustand sauber wider.

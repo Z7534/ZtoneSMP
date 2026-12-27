@@ -2,6 +2,11 @@
 #                  CLEARLAG CONFIGURATION
 # ========================================================
 
+# Automatische periodische Item-Löschung (inkl. 5m/1m Vorwarnungen) aktivieren/deaktivieren.
+# Bei false laufen keine automatischen Clears/Warnungen mehr; alle /clearlag-Befehle
+# (/clearlag clear, /clearlag time, /clearlag reload) bleiben weiterhin voll nutzbar.
+auto-clear-enabled: true
+
 # Zeitintervall in Sekunden zwischen den Löschvorgängen (600 Sekunden = 10 Minuten)
 interval-seconds: 600
 
