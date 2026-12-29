@@ -17,57 +17,171 @@ title: "<gradient:#AA55FF:#FF55FF><bold>Wöchentliche Rang-Belohnungen</bold></g
 frame_glass: "PURPLE_STAINED_GLASS_PANE"
 
 rewards:
-  vip:
+  twinkle:
     slot: -1
-    luckperms_group: "vip"
-    name: "<gold><bold>VIP Wochen-Belohnung</bold></gold>"
+    luckperms_group: "twinkle"
+    name: "<yellow><bold>Twinkle Wochen-Belohnung</bold></yellow>"
     material: "PLAYER_HEAD"
     custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
     lore_preview:
-      - "<gray>Wöchentliche Belohnung für den <gold>VIP</gold>-Rang."
+      - "<gray>Wöchentliche Belohnung für den <yellow>Twinkle</yellow>-Rang <dark_gray>(100h)</dark_gray>."
       - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
       - ""
       - "<yellow>Belohnungen:</yellow>"
-      - " <gold>+ 5.000 Steine"
-      - " <aqua>+ diamond 4"
+      - " <gold>+ 15.000 Steine"
+      - " <aqua>+ 16x Diamond"
+      - " <aqua>+ 4x Golden Apple"
+      - " <aqua>+ 32x Exp Bottle"
     commands:
-      - "steine give %player% 5000"
-      - "give %player% diamond 4"
+      - "steine give %player% 15000"
+      - "give %player% diamond 16"
+      - "give %player% golden_apple 4"
+      - "give %player% experience_bottle 32"
 
-  mvp:
+  asteroid:
     slot: -1
-    luckperms_group: "mvp"
-    name: "<aqua><bold>MVP Wochen-Belohnung</bold></aqua>"
+    luckperms_group: "asteroid"
+    name: "<aqua><bold>Asteroid Wochen-Belohnung</bold></aqua>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Wöchentliche Belohnung für den <aqua>Asteroid</aqua>-Rang <dark_gray>(200h)</dark_gray>."
+      - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 25.000 Steine"
+      - " <aqua>+ 4x Diamond Block"
+      - " <aqua>+ 8x Golden Apple"
+      - " <aqua>+ 1x Totem of Undying"
+    commands:
+      - "steine give %player% 25000"
+      - "give %player% diamond_block 4"
+      - "give %player% golden_apple 8"
+      - "give %player% totem_of_undying 1"
+
+  meteor:
+    slot: -1
+    luckperms_group: "meteor"
+    name: "<gold><bold>Meteor Wochen-Belohnung</bold></gold>"
     material: "PLAYER_HEAD"
     custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
     lore_preview:
-      - "<gray>Wöchentliche Belohnung für den <aqua>MVP</aqua>-Rang."
+      - "<gray>Wöchentliche Belohnung für den <gold>Meteor</gold>-Rang <dark_gray>(300h)</dark_gray>."
       - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
       - ""
       - "<yellow>Belohnungen:</yellow>"
-      - " <gold>+ 10.000 Steine"
-      - " <aqua>+ diamond 8"
-      - " <aqua>+ golden_apple 4"
+      - " <gold>+ 40.000 Steine"
+      - " <aqua>+ 8x Diamond Block"
+      - " <aqua>+ 2x Ancient Debris"
+      - " <light_purple>+ 1x Enchanted Golden Apple"
+      - " <aqua>+ 1 Stunde 3% Skill Boost: Alle Skills"
     commands:
-      - "steine give %player% 10000"
-      - "give %player% diamond 8"
-      - "give %player% golden_apple 4"
+      - "steine give %player% 40000"
+      - "give %player% diamond_block 8"
+      - "give %player% ancient_debris 2"
+      - "give %player% enchanted_golden_apple 1"
+      - "lp user %player% permission settemp auraskills.multiplier.3 true 1h"
 
-  legend:
+  pulsar:
     slot: -1
-    luckperms_group: "legend"
-    name: "<light_purple><bold>Legend Wochen-Belohnung</bold></light_purple>"
+    luckperms_group: "pulsar"
+    name: "<light_purple><bold>Pulsar Wochen-Belohnung</bold></light_purple>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<gray>Wöchentliche Belohnung für den <light_purple>Pulsar</light_purple>-Rang <dark_gray>(400h)</dark_gray>."
+      - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 60.000 Steine"
+      - " <aqua>+ 12x Diamond Block"
+      - " <aqua>+ 1x Netherite Ingot"
+      - " <aqua>+ 2x Totem of Undying"
+      - " <light_purple>+ 1x Enchanted Golden Apple"
+      - " <aqua>+ 2 Stunden 3% Skill Boost: Alle Skills"
+    commands:
+      - "steine give %player% 60000"
+      - "give %player% diamond_block 12"
+      - "give %player% netherite_ingot 1"
+      - "give %player% totem_of_undying 2"
+      - "give %player% enchanted_golden_apple 1"
+      - "lp user %player% permission settemp auraskills.multiplier.3 true 2h"
+
+  vip:
+    slot: -1
+    luckperms_group: "vip"
+    name: "<green><bold>VIP Wochen-Belohnung</bold></green>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<gray>Wöchentliche Belohnung für den <green>VIP</green>-Rang."
+      - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 50.000 Steine"
+      - " <aqua>+ 10x Diamond Block"
+      - " <aqua>+ 1x Netherite Ingot"
+      - " <aqua>+ 2x Totem of Undying"
+      - " <light_purple>+ 2x Enchanted Golden Apple"
+      - " <aqua>+ 2 Stunden 5% Skill Boost: Alle Skills"
+    commands:
+      - "steine give %player% 50000"
+      - "give %player% diamond_block 10"
+      - "give %player% netherite_ingot 1"
+      - "give %player% totem_of_undying 2"
+      - "give %player% enchanted_golden_apple 2"
+      - "lp user %player% permission settemp auraskills.multiplier.5 true 2h"
+
+  nova:
+    slot: -1
+    luckperms_group: "nova"
+    name: "<gradient:#FF55FF:#55FFFF><bold>Nova Wochen-Belohnung</bold></gradient>"
     material: "PLAYER_HEAD"
     custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
     lore_preview:
-      - "<gray>Wöchentliche Belohnung für den <light_purple>Legend</light_purple>-Rang."
+      - "<gray>Wöchentliche Belohnung für den <light_purple>Nova</light_purple>-Rang."
       - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
       - ""
       - "<yellow>Belohnungen:</yellow>"
-      - " <gold>+ 20.000 Steine"
-      - " <aqua>+ diamond_block 2"
-      - " <aqua>+ netherite_scrap 1"
+      - " <gold>+ 100.000 Steine"
+      - " <green>+ 2 Stunden Flugzeit <dark_gray>(TempFly)</dark_gray>"
+      - " <aqua>+ 16x Diamond Block"
+      - " <aqua>+ 2x Netherite Ingot"
+      - " <aqua>+ 2x Totem of Undying"
+      - " <light_purple>+ 2x Enchanted Golden Apple"
+      - " <aqua>+ 3 Stunden 5% Skill Boost: Alle Skills"
     commands:
-      - "steine give %player% 20000"
-      - "give %player% diamond_block 2"
-      - "give %player% netherite_scrap 1"
+      - "steine give %player% 100000"
+      - "tf give %player% 2h"
+      - "give %player% diamond_block 16"
+      - "give %player% netherite_ingot 2"
+      - "give %player% totem_of_undying 2"
+      - "give %player% enchanted_golden_apple 2"
+      - "lp user %player% permission settemp auraskills.multiplier.5 true 3h"
+
+  media:
+    slot: -1
+    luckperms_group: "media"
+    name: "<gradient:#FF5555:#FFAA00><bold>Media Wochen-Belohnung</bold></gradient>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gray>Wöchentliche Belohnung für unsere <red>Media</red>-Creator."
+      - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 75.000 Steine"
+      - " <green>+ 3 Stunden Flugzeit <dark_gray>(TempFly)</dark_gray>"
+      - " <aqua>+ 12x Diamond Block"
+      - " <aqua>+ 1x Netherite Ingot"
+      - " <aqua>+ 2x Totem of Undying"
+      - " <light_purple>+ 2x Enchanted Golden Apple"
+      - " <aqua>+ 2 Stunden 5% Skill Boost: Alle Skills"
+    commands:
+      - "steine give %player% 75000"
+      - "tf give %player% 3h"
+      - "give %player% diamond_block 12"
+      - "give %player% netherite_ingot 1"
+      - "give %player% totem_of_undying 2"
+      - "give %player% enchanted_golden_apple 2"
+      - "lp user %player% permission settemp auraskills.multiplier.5 true 2h"
