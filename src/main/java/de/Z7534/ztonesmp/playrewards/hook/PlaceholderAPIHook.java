@@ -108,8 +108,17 @@ public class PlaceholderAPIHook extends PlaceholderExpansion {
                 return String.valueOf(availableCount);
             }
 
+            case "rank_available": {
+                if (data == null) return "0";
+                int availableCount = plugin.getRewardClaimService().getAvailableRankRewardsCount(player.getUniqueId());
+                return String.valueOf(availableCount);
+            }
+
             case "next_reward_time":
                 return TimeUtil.getTimeUntilMidnight();
+
+            case "next_weekly_reset":
+                return TimeUtil.getTimeUntilNextMondayMidnight();
 
             case "streak_saver_points":
                 return String.valueOf(data != null ? data.getProtectionPointsLeft() : 0);

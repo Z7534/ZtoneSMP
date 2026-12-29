@@ -6,6 +6,7 @@ import de.Z7534.ztonesmp.playrewards.command.PlayRewardsTabCompleter;
 import de.Z7534.ztonesmp.playrewards.config.ConfigManager;
 import de.Z7534.ztonesmp.playrewards.database.DatabaseManager;
 import de.Z7534.ztonesmp.playrewards.hook.GeyserHook;
+import de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook;
 import de.Z7534.ztonesmp.playrewards.hook.PlaceholderAPIHook;
 import de.Z7534.ztonesmp.playrewards.listener.AfkDetectionListener;
 import de.Z7534.ztonesmp.playrewards.listener.InventoryClickListener;
@@ -43,6 +44,7 @@ public final class PlayReward {
     private DatabaseManager databaseManager;
 
     private GeyserHook geyserHook;
+    private LuckPermsHook luckPermsHook;
     private PlaceholderAPIHook placeholderAPIHook;
 
     private PlaytimeService playtimeService;
@@ -63,6 +65,10 @@ public final class PlayReward {
         this.databaseManager.initialize();
 
         this.geyserHook = new GeyserHook();
+        this.luckPermsHook = new LuckPermsHook();
+        if (this.luckPermsHook.isAvailable()) {
+            getLogger().info("PlayRewards: LuckPerms erfolgreich für wöchentliche Rang-Belohnungen angebunden!");
+        }
 
         if (Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             this.placeholderAPIHook = new PlaceholderAPIHook(this);
@@ -199,6 +205,10 @@ public final class PlayReward {
 
     public GeyserHook getGeyserHook() {
         return geyserHook;
+    }
+
+    public LuckPermsHook getLuckPermsHook() {
+        return luckPermsHook;
     }
 
     public PlaytimeService getPlaytimeService() {

@@ -13,9 +13,11 @@ public class PlayerData {
     private volatile boolean streakClaimedToday;
     private volatile int protectionPointsLeft;
     private volatile LocalDate lastDailyDate;
+    private volatile LocalDate lastRankWeekStart;
     private final Set<String> claimedDailyTiers;
     private final Set<String> claimedPlaytimeTiers;
     private final Set<Integer> claimedStreakMilestones;
+    private final Set<String> claimedRankTiers;
     private volatile long localPlaytimeSeconds;
     private volatile long dailyPlaytimeSeconds;
     private volatile long sessionStartTime;
@@ -30,9 +32,11 @@ public class PlayerData {
         this.streakClaimedToday = false;
         this.protectionPointsLeft = 1;
         this.lastDailyDate = null;
+        this.lastRankWeekStart = null;
         this.claimedDailyTiers = ConcurrentHashMap.newKeySet();
         this.claimedPlaytimeTiers = ConcurrentHashMap.newKeySet();
         this.claimedStreakMilestones = ConcurrentHashMap.newKeySet();
+        this.claimedRankTiers = ConcurrentHashMap.newKeySet();
         this.localPlaytimeSeconds = 0;
         this.dailyPlaytimeSeconds = 0;
         this.sessionStartTime = System.currentTimeMillis();
@@ -85,6 +89,14 @@ public class PlayerData {
         this.lastDailyDate = lastDailyDate;
     }
 
+    public LocalDate getLastRankWeekStart() {
+        return lastRankWeekStart;
+    }
+
+    public void setLastRankWeekStart(LocalDate lastRankWeekStart) {
+        this.lastRankWeekStart = lastRankWeekStart;
+    }
+
     public Set<String> getClaimedDailyTiers() {
         return claimedDailyTiers;
     }
@@ -95,6 +107,10 @@ public class PlayerData {
 
     public Set<Integer> getClaimedStreakMilestones() {
         return claimedStreakMilestones;
+    }
+
+    public Set<String> getClaimedRankTiers() {
+        return claimedRankTiers;
     }
 
     public long getLocalPlaytimeSeconds() {

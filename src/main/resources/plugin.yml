@@ -8,7 +8,7 @@ folia-supported: true
 load: POSTWORLD
 
 authors: [ Z7534 ]
-softdepend: [ Vault, PlaceholderAPI, ProtocolLib, floodgate, StoneSMPCore, Multiverse-Core ]
+softdepend: [ Vault, PlaceholderAPI, LuckPerms, ProtocolLib, floodgate, StoneSMPCore, Multiverse-Core ]
 
 commands:
   ztonesmp:

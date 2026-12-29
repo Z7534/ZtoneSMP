@@ -10,6 +10,8 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/")
     // PlaceholderAPI
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
+    // LuckPerms
+    maven("https://repo.lucko.me/")
     // JitPack (VaultAPI etc.)
     maven("https://jitpack.io")
     // CodeMC
@@ -25,6 +27,7 @@ dependencies {
 
     // Optionale Abhängigkeiten (softdepend in plugin.yml)
     compileOnly("me.clip:placeholderapi:2.11.6")
+    compileOnly("net.luckperms:api:5.4")
     compileOnly("com.github.MilkBowl:VaultAPI:1.7") {
         exclude(group = "org.bukkit", module = "bukkit")
     }

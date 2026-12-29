@@ -4,6 +4,7 @@ import de.Z7534.ztonesmp.playrewards.PlayReward;
 import de.Z7534.ztonesmp.playrewards.menu.DailyRewardMenu;
 import de.Z7534.ztonesmp.playrewards.menu.MainRewardMenu;
 import de.Z7534.ztonesmp.playrewards.menu.PlaytimeRewardMenu;
+import de.Z7534.ztonesmp.playrewards.menu.RankRewardMenu;
 import de.Z7534.ztonesmp.playrewards.menu.StreakRewardMenu;
 import de.Z7534.ztonesmp.playrewards.model.RewardItem;
 import org.bukkit.entity.Player;
@@ -27,7 +28,8 @@ public class InventoryClickListener implements Listener {
         if (!(holder instanceof MainRewardMenu ||
               holder instanceof DailyRewardMenu ||
               holder instanceof StreakRewardMenu ||
-              holder instanceof PlaytimeRewardMenu)) {
+              holder instanceof PlaytimeRewardMenu ||
+              holder instanceof RankRewardMenu)) {
             return;
         }
 
@@ -130,6 +132,33 @@ public class InventoryClickListener implements Listener {
                     new PlaytimeRewardMenu(plugin, player, menu.getPage()).open();
                 }
             }
+            return;
+        }
+
+        if (holder instanceof RankRewardMenu) {
+            RankRewardMenu menu = (RankRewardMenu) holder;
+            if (slot == 48 && menu.getPage() > 1) {
+                plugin.getRewardClaimService().playClickSound(player);
+                new RankRewardMenu(plugin, player, menu.getPage() - 1).open();
+                return;
+            }
+            if (slot == 49) {
+                plugin.getRewardClaimService().playClickSound(player);
+                new MainRewardMenu(plugin, player).open();
+                return;
+            }
+            if (slot == 50 && menu.getPage() < menu.getMaxPage()) {
+                plugin.getRewardClaimService().playClickSound(player);
+                new RankRewardMenu(plugin, player, menu.getPage() + 1).open();
+                return;
+            }
+
+            RewardItem item = menu.getRewardAtSlot(slot);
+            if (item != null) {
+                if (plugin.getRewardClaimService().claimRankReward(player, item)) {
+                    new RankRewardMenu(plugin, player, menu.getPage()).open();
+                }
+            }
         }
     }
 
@@ -141,9 +170,12 @@ public class InventoryClickListener implements Listener {
             if (plugin.getRewardClaimService().claimAllRewards(player)) {
                 new MainRewardMenu(plugin, player).open();
             }
-        } else if (slot == 22) {
+        } else if (slot == 21) {
             plugin.getRewardClaimService().playClickSound(player);
             new StreakRewardMenu(plugin, player).open();
+        } else if (slot == 23) {
+            plugin.getRewardClaimService().playClickSound(player);
+            new RankRewardMenu(plugin, player).open();
         } else if (slot == 15) {
             plugin.getRewardClaimService().playClickSound(player);
             new PlaytimeRewardMenu(plugin, player, 1).open();

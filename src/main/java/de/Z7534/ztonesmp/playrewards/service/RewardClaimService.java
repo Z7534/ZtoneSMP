@@ -5,6 +5,7 @@ import de.Z7534.ztonesmp.playrewards.model.PlayerData;
 import de.Z7534.ztonesmp.playrewards.model.RewardItem;
 import de.Z7534.ztonesmp.playrewards.model.RewardStatus;
 import de.Z7534.ztonesmp.playrewards.util.MessageUtil;
+import de.Z7534.ztonesmp.playrewards.util.TimeUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -85,6 +86,32 @@ public class RewardClaimService {
         return RewardStatus.LOCKED;
     }
 
+    public void ensureRankWeekCurrent(PlayerData data) {
+        if (data == null) return;
+        java.time.LocalDate currentWeekStart = TimeUtil.getCurrentWeekStartMonday();
+        if (data.getLastRankWeekStart() == null || !data.getLastRankWeekStart().equals(currentWeekStart)) {
+            data.setLastRankWeekStart(currentWeekStart);
+            data.getClaimedRankTiers().clear();
+        }
+    }
+
+    public RewardStatus getRankStatus(Player player, RewardItem item) {
+        PlayerData data = plugin.getDatabaseManager().getCachedData(player.getUniqueId());
+        if (data == null) return RewardStatus.LOCKED;
+
+        ensureRankWeekCurrent(data);
+
+        if (data.getClaimedRankTiers().contains(item.getId())) {
+            return RewardStatus.CLAIMED;
+        }
+        if (item.hasRequiredLuckPermsGroup()
+                && plugin.getLuckPermsHook() != null
+                && plugin.getLuckPermsHook().hasExactDirectGroup(player, item.getRequiredLuckPermsGroup())) {
+            return RewardStatus.AVAILABLE;
+        }
+        return RewardStatus.LOCKED;
+    }
+
     public int getAvailableDailyRewardsCount(UUID uuid) {
         Player player = Bukkit.getPlayer(uuid);
         if (player == null) return 0;
@@ -121,10 +148,23 @@ public class RewardClaimService {
         return count;
     }
 
+    public int getAvailableRankRewardsCount(UUID uuid) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) return 0;
+        int count = 0;
+        for (RewardItem item : plugin.getConfigManager().getRankConfig().getRewards().values()) {
+            if (getRankStatus(player, item) == RewardStatus.AVAILABLE) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     public int getTotalAvailableRewardsCount(UUID uuid) {
         return getAvailableDailyRewardsCount(uuid)
                 + getAvailableStreakRewardsCount(uuid)
-                + getAvailablePlaytimeRewardsCount(uuid);
+                + getAvailablePlaytimeRewardsCount(uuid)
+                + getAvailableRankRewardsCount(uuid);
     }
 
     public boolean claimAllRewards(Player player) {
@@ -156,7 +196,14 @@ public class RewardClaimService {
             }
         }
 
-        int totalAvailable = availableDaily.size() + availableStreak.size() + availablePlaytime.size();
+        List<RewardItem> availableRank = new ArrayList<>();
+        for (RewardItem item : plugin.getConfigManager().getRankConfig().getRewards().values()) {
+            if (getRankStatus(player, item) == RewardStatus.AVAILABLE) {
+                availableRank.add(item);
+            }
+        }
+
+        int totalAvailable = availableDaily.size() + availableStreak.size() + availablePlaytime.size() + availableRank.size();
         if (totalAvailable == 0) {
             playLockedSound(player);
             MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Du hast aktuell keine abholbereiten Belohnungen!");
@@ -202,9 +249,25 @@ public class RewardClaimService {
                 if (blockOnFull && freeSlots <= 0) {
                     MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
                     playLockedSound(player);
+                    inventoryBlocked = true;
                     break;
                 }
                 data.getClaimedPlaytimeTiers().add(item.getId());
+                executeRewardCommands(player, item);
+                claimedCount++;
+                freeSlots--;
+            }
+        }
+
+        if (!inventoryBlocked) {
+            ensureRankWeekCurrent(data);
+            for (RewardItem item : availableRank) {
+                if (blockOnFull && freeSlots <= 0) {
+                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                    playLockedSound(player);
+                    break;
+                }
+                data.getClaimedRankTiers().add(item.getId());
                 executeRewardCommands(player, item);
                 claimedCount++;
                 freeSlots--;
@@ -304,6 +367,36 @@ public class RewardClaimService {
         executeRewardCommands(player, item);
         playSuccessSound(player);
         MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Spielzeit-Belohnung erfolgreich freigeschaltet: " + item.getName());
+        return true;
+    }
+
+    public boolean claimRankReward(Player player, RewardItem item) {
+        RewardStatus status = getRankStatus(player, item);
+        if (status != RewardStatus.AVAILABLE) {
+            playLockedSound(player);
+            if (status == RewardStatus.CLAIMED) {
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Du hast diese wöchentliche Rang-Belohnung diese Woche bereits abgeholt! (Reset: Montag 00:00 Uhr)");
+            } else {
+                String group = item.hasRequiredLuckPermsGroup() ? item.getRequiredLuckPermsGroup() : "Unbekannt";
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Für diese Belohnung benötigst du fest die LuckPerms-Gruppe <yellow>" + group + "</yellow>!");
+            }
+            return false;
+        }
+
+        if (!handleInventoryCheck(player)) {
+            return false;
+        }
+
+        PlayerData data = plugin.getDatabaseManager().getCachedData(player.getUniqueId());
+        if (data != null) {
+            ensureRankWeekCurrent(data);
+            data.getClaimedRankTiers().add(item.getId());
+            plugin.getDatabaseManager().savePlayerDataAsync(data);
+        }
+
+        executeRewardCommands(player, item);
+        playSuccessSound(player);
+        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Wöchentliche Rang-Belohnung erfolgreich abgeholt: " + item.getName());
         return true;
     }
 

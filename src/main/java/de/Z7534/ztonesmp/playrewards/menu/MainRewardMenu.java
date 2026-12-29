@@ -28,6 +28,7 @@ public class MainRewardMenu implements InventoryHolder {
     public static final String HEAD_STREAK = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzFiNzUzNjhkYjlhNzYzMzJkYzZkOWU1YzAwZTIzMmZkNDIzOGNhMWEzMDE5ZTdiNTIxZjE0ZmZjODMzMGU3YiJ9fX0=";
     public static final String HEAD_PLAYTIME = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzgxZGNkYjVhMDE3MzhiN2JjYzc0YTNjNWU3ZWQwMThhYjgyMTFkYTJhNTBlMWI2ZWRkNGQwYzgwNzUyNDJkMSJ9fX0=";
     public static final String HEAD_CLAIM_ALL = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0=";
+    public static final String HEAD_RANK = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0=";
 
     private final PlayReward plugin;
     private final Player player;
@@ -52,7 +53,8 @@ public class MainRewardMenu implements InventoryHolder {
         int availableDaily = plugin.getRewardClaimService().getAvailableDailyRewardsCount(player.getUniqueId());
         int availableStreak = plugin.getRewardClaimService().getAvailableStreakRewardsCount(player.getUniqueId());
         int availablePlaytime = plugin.getRewardClaimService().getAvailablePlaytimeRewardsCount(player.getUniqueId());
-        int totalAvailable = availableDaily + availableStreak + availablePlaytime;
+        int availableRank = plugin.getRewardClaimService().getAvailableRankRewardsCount(player.getUniqueId());
+        int totalAvailable = availableDaily + availableStreak + availablePlaytime + availableRank;
         int streak = data != null ? data.getCurrentStreak() : 0;
         long hours = TimeUtil.getHours(playtime);
         String formattedDays = TimeUtil.formatDaysAndHours(playtime);
@@ -114,6 +116,7 @@ public class MainRewardMenu implements InventoryHolder {
             lore.add(MessageUtil.parse("<gray>Tägliche Belohnungen: " + (availableDaily > 0 ? "<green><bold>" + availableDaily + "</bold></green>" : "<dark_gray>0</dark_gray>")));
             lore.add(MessageUtil.parse("<gray>Tägliche Streak: " + (availableStreak > 0 ? "<green><bold>" + availableStreak + "</bold></green>" : "<dark_gray>0</dark_gray>")));
             lore.add(MessageUtil.parse("<gray>Spielzeit-Belohnungen: " + (availablePlaytime > 0 ? "<green><bold>" + availablePlaytime + "</bold></green>" : "<dark_gray>0</dark_gray>")));
+            lore.add(MessageUtil.parse("<gray>Rang-Belohnungen: " + (availableRank > 0 ? "<green><bold>" + availableRank + "</bold></green>" : "<dark_gray>0</dark_gray>")));
             lore.add(Component.empty());
             if (totalAvailable > 0) {
                 lore.add(MessageUtil.parse("<green><bold>✔ " + totalAvailable + " Belohnung(en) abholbereit!</bold></green>"));
@@ -175,7 +178,29 @@ public class MainRewardMenu implements InventoryHolder {
             streakMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             streakItem.setItemMeta(streakMeta);
         }
-        inventory.setItem(22, streakItem);
+        inventory.setItem(21, streakItem);
+
+        ItemStack rankItem = HeadUtil.createHeadFromBase64(HEAD_RANK);
+        ItemMeta rankMeta = rankItem.getItemMeta();
+        if (rankMeta != null) {
+            rankMeta.displayName(MessageUtil.parse("<gradient:#AA55FF:#FF55FF><bold>Wöchentliche Rang-Belohnungen</bold></gradient>"));
+            List<Component> lore = new ArrayList<>();
+            lore.add(MessageUtil.parse("<gray>Hole dir jede Woche die Belohnung"));
+            lore.add(MessageUtil.parse("<gray>für deinen aktuellen Rang ab!"));
+            lore.add(MessageUtil.parse("<gray>Automatischer Reset: <yellow>Montag 00:00 Uhr</yellow>"));
+            lore.add(Component.empty());
+            if (availableRank > 0) {
+                lore.add(MessageUtil.parse("<green><bold>" + availableRank + " Belohnung(en) abholbereit!</bold></green>"));
+            } else {
+                lore.add(MessageUtil.parse("<gray>Nächster Reset in: <yellow>" + TimeUtil.getTimeUntilNextMondayMidnight() + "</yellow>"));
+            }
+            lore.add(Component.empty());
+            lore.add(MessageUtil.parse("<yellow>➔ Klicke zum Öffnen"));
+            rankMeta.lore(lore);
+            rankMeta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            rankItem.setItemMeta(rankMeta);
+        }
+        inventory.setItem(23, rankItem);
     }
 
     public void open() {

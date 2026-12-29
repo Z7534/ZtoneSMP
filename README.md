@@ -1,6 +1,6 @@
 # 🛡️ ZtoneSMP – Modulares Folia-26.2 SMP-System
 
-Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.12.1).  
+Willkommen in der offiziellen Dokumentation für **ZtoneSMP** (Version 1.13.0).  
 ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Ztone (Java 25, `folia-supported: true`).
 
 ---
@@ -38,6 +38,7 @@ ZtoneSMP ist die modulare, vollständig **Folia-26.2-native** SMP-Edition von Zt
 30. [Changelog v1.11.1](#changelog-v1111)
 31. [Changelog v1.12.0](#changelog-v1120)
 32. [Changelog v1.12.1](#changelog-v1121)
+33. [Changelog v1.13.0](#changelog-v1130)
 
 ---
 
@@ -477,3 +478,19 @@ Die fertige Fat-JAR liegt unter `build/libs/ZtoneSMP-1.3.2.jar`.
   * Neue Option `reset-despawn-timer-on-pickup: true` (Standard: aktiv): Auch bei einer Teil-Aufnahme eines Stacks durch Spieler, Hopper oder Mobs wird der Vanilla-Despawn-Timer des verbleibenden Rest-Stacks zurückgesetzt (bei vollem Inventar/Hopper ohne Entnahme bleibt der Timer unberührt). Items mit `unlimitedLifetime` oder deaktiviertem Aging (`!willAge()`) werden sicher übersprungen.
 * **Folia Active-Chunk-Tracking Fix (`ItemStackerListener.onItemSpawn`):** Chunks neu gespawnter, nicht-geblacklisteter Items werden nun bereits im `ItemSpawnEvent` zuverlässig getrackt (da `item.isValid()` während `ItemSpawnEvent` noch `false` ist), sodass auch einzeln gedroppte Items außerhalb des Vanilla-Merge-Radius sicher im nächsten Region-Sweep zusammengefasst und aktualisiert werden.
 * **Tests:** JUnit-5-Suite (`CoreLogicTest`) um ItemStacker-Config-Defaults, v1→v2-Migration und `resetDespawnTimer(...)`-Guards erweitert.
+
+---
+
+## Changelog v1.13.0
+
+### 👑 PlayRewards: Wöchentliche Rang-Belohnungen (`rewards/ranks.yml`, direkte LuckPerms-Gruppe ohne Hierarchie, 100 % Folia 26.2)
+* **Versionierung:** Plugin auf Version `1.13.0` (`+0.1.0` Minor) angehoben.
+* **Separate Rang-Konfiguration (`playrewards/rewards/ranks.yml` & `RankConfig`):**
+  * Wöchentliche Rang-Belohnungen werden wie gewohnt in einer eigenen YAML-Datei (`rewards/ranks.yml`) mit `slot`, `luckperms_group`, `name`, `material`, `custom_head_texture`, `lore_preview` und `commands` gepflegt.
+* **Exakte LuckPerms-Gruppenprüfung ohne Hierarchie (`LuckPermsHook`, `softdepend: [..., LuckPerms, ...]`):**
+  * Prüft ausschließlich die **direkte** Gruppenzugehörigkeit (Primary Group oder direkt zugewiesene, aktive, nicht abgelaufene und kontextgültige `InheritanceNode`). Geerbte Gruppen aus der Rang-Hierarchie schalten bewusst keine anderen Rang-Belohnungen frei.
+* **Automatischer wöchentlicher Reset jeden Montag um 00:00 Uhr (`Europe/Berlin`):**
+  * Persistiert über `last_rank_week_start` und `claimed_rank_tiers` in `playrewards_player_data` (automatische Spalten-Migration). Funktioniert zuverlässig sowohl für online befindliche Spieler um Montag 00:00 Uhr (`GlobalRegionScheduler`) als auch beim späteren Login nach einem Wochenwechsel oder Server-Neustart.
+* **GUI, Join-Reminder, Admin-Command & PlaceholderAPI:**
+  * Neues `RankRewardMenu` (erreichbar über Slot 23 im `MainRewardMenu`; Streak auf Slot 21), volle Integration in „Alle Belohnungen abholen" (Slot 13, inkl. Folia-sicherer `freeSlots`-Prüfung), neuer Join-Reminder (`join_reminder.message_rank`), neuer Admin-Befehl `/playrewards resetrank <spieler>` sowie neue Placeholder `%playrewards_rank_available%` und `%playrewards_next_weekly_reset%`.
+* **Tests:** JUnit-5-Suite (`CoreLogicTest`) um direkte LuckPerms-Gruppenprüfung ohne Hierarchie, Montags-00:00-Wochenstart-Berechnung und `ranks.yml`-Parsing erweitert.

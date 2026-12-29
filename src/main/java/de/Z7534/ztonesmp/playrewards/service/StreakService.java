@@ -25,12 +25,21 @@ public class StreakService {
         if (data == null) return;
 
         LocalDate today = TimeUtil.getTodayInBerlin();
+        LocalDate currentWeekStart = TimeUtil.getCurrentWeekStartMonday(today);
         LocalDate lastLogin = data.getLastStreakDate();
 
+        boolean modified = false;
         if (data.getLastDailyDate() == null || !data.getLastDailyDate().equals(today)) {
             data.setLastDailyDate(today);
             data.getClaimedDailyTiers().clear();
             data.setDailyPlaytimeSeconds(0L);
+            modified = true;
+        }
+
+        if (data.getLastRankWeekStart() == null || !data.getLastRankWeekStart().equals(currentWeekStart)) {
+            data.setLastRankWeekStart(currentWeekStart);
+            data.getClaimedRankTiers().clear();
+            modified = true;
         }
 
         if (lastLogin == null) {
@@ -43,6 +52,9 @@ public class StreakService {
 
         long daysBetween = ChronoUnit.DAYS.between(lastLogin, today);
         if (daysBetween == 0) {
+            if (modified) {
+                plugin.getDatabaseManager().savePlayerDataAsync(data);
+            }
             return;
         }
 
@@ -99,11 +111,14 @@ public class StreakService {
 
             if (TimeUtil.isMondayToday()) {
                 int maxPoints = plugin.getConfig().getInt("streak_saver.max_protection_points", 2);
+                LocalDate currentWeekStart = TimeUtil.getCurrentWeekStartMonday(today);
                 for (PlayerData data : plugin.getDatabaseManager().getAllCachedData().values()) {
                     data.setProtectionPointsLeft(maxPoints);
+                    data.setLastRankWeekStart(currentWeekStart);
+                    data.getClaimedRankTiers().clear();
                     plugin.getDatabaseManager().savePlayerDataAsync(data);
                 }
-                plugin.getLogger().info("Wöchentlicher Streak-Saver Reset durchgeführt (Montag 00:00 Uhr).");
+                plugin.getLogger().info("Wöchentlicher Streak-Saver & Rang-Belohnungs-Reset durchgeführt (Montag 00:00 Uhr).");
             }
         }
     }
@@ -115,6 +130,17 @@ public class StreakService {
             data.setLastStreakDate(null);
             data.setStreakClaimedToday(false);
             data.getClaimedStreakMilestones().clear();
+            plugin.getDatabaseManager().savePlayerDataAsync(data);
+            return true;
+        }
+        return false;
+    }
+
+    public boolean resetRankRewards(UUID uuid) {
+        PlayerData data = plugin.getDatabaseManager().getCachedData(uuid);
+        if (data != null) {
+            data.setLastRankWeekStart(TimeUtil.getCurrentWeekStartMonday());
+            data.getClaimedRankTiers().clear();
             plugin.getDatabaseManager().savePlayerDataAsync(data);
             return true;
         }

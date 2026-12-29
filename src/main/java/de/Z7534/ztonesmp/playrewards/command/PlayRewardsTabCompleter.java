@@ -24,7 +24,7 @@ public class PlayRewardsTabCompleter implements TabCompleter {
 
         if (args.length == 1) {
             String input = args[0].toLowerCase();
-            for (String sub : new String[]{"sync", "reload", "setplaytime", "resetstreak"}) {
+            for (String sub : new String[]{"sync", "reload", "setplaytime", "resetstreak", "resetrank"}) {
                 if (sub.startsWith(input)) {
                     completions.add(sub);
                 }
@@ -32,7 +32,7 @@ public class PlayRewardsTabCompleter implements TabCompleter {
             return completions;
         }
 
-        if (args.length == 2 && (args[0].equalsIgnoreCase("resetstreak") || args[0].equalsIgnoreCase("sync") || args[0].equalsIgnoreCase("setplaytime"))) {
+        if (args.length == 2 && (args[0].equalsIgnoreCase("resetstreak") || args[0].equalsIgnoreCase("resetrank") || args[0].equalsIgnoreCase("sync") || args[0].equalsIgnoreCase("setplaytime"))) {
             String input = args[1].toLowerCase();
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (player.getName().toLowerCase().startsWith(input)) {

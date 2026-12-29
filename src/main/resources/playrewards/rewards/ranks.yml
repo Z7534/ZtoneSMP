@@ -1,0 +1,73 @@
+# ==============================================================================
+# PlayReward - Wöchentliche Rang-Belohnungen (Rank Rewards)
+# Reset: Jeden Montag automatisch um 00:00 Uhr (Europe/Berlin)
+#
+# WICHTIG (LuckPerms-Gruppe ohne Hierarchie):
+# Jeder Eintrag prüft über `luckperms_group` ausschließlich die EXAKTE direkte
+# LuckPerms-Gruppe (Primary Group oder direkt zugewiesene Gruppen-Node).
+# Geerbte Gruppen aus der Rang-Hierarchie schalten KEINE anderen Ränge frei!
+#
+# Schlangenlinien-Weg (19 Slots pro Seite, bei slot: -1):
+# Start oben links -> ganz runter -> 2 nach rechts -> ganz hoch -> ...
+# Oder eigenen Slot (0-53) angeben.
+# Bereits eingelöste Belohnungen erhalten automatisch den grünen Haken-Kopf!
+# ==============================================================================
+
+title: "<gradient:#AA55FF:#FF55FF><bold>Wöchentliche Rang-Belohnungen</bold></gradient>"
+frame_glass: "PURPLE_STAINED_GLASS_PANE"
+
+rewards:
+  vip:
+    slot: -1
+    luckperms_group: "vip"
+    name: "<gold><bold>VIP Wochen-Belohnung</bold></gold>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNTcyNmQ5ZDA2MzJlNDBiZGE1YmNmNjU4MzliYTJjYzk4YTg3YmQ2MTljNTNhZGYwMDMxMGQ2ZmM3MWYwNDJiNSJ9fX0="
+    lore_preview:
+      - "<gray>Wöchentliche Belohnung für den <gold>VIP</gold>-Rang."
+      - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 5.000 Steine"
+      - " <aqua>+ diamond 4"
+    commands:
+      - "steine give %player% 5000"
+      - "give %player% diamond 4"
+
+  mvp:
+    slot: -1
+    luckperms_group: "mvp"
+    name: "<aqua><bold>MVP Wochen-Belohnung</bold></aqua>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjk3ZTJjOGI4Mjc2Mjc2ZTM4ZGVjYTg4NTA4NzJkNTllY2M5YzFmMzhmMmFkY2U0MDg1OGVkYjllNjM0ZDdiYSJ9fX0="
+    lore_preview:
+      - "<gray>Wöchentliche Belohnung für den <aqua>MVP</aqua>-Rang."
+      - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 10.000 Steine"
+      - " <aqua>+ diamond 8"
+      - " <aqua>+ golden_apple 4"
+    commands:
+      - "steine give %player% 10000"
+      - "give %player% diamond 8"
+      - "give %player% golden_apple 4"
+
+  legend:
+    slot: -1
+    luckperms_group: "legend"
+    name: "<light_purple><bold>Legend Wochen-Belohnung</bold></light_purple>"
+    material: "PLAYER_HEAD"
+    custom_head_texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjI2ZTM4ZDhjMWRhOGQ0NTFkNzE5NGYzYTdmYWQ5MGExNDFkZmU2MTY1YjY2NjdmN2E4Y2JhMDkxOTEzOSJ9fX0="
+    lore_preview:
+      - "<gray>Wöchentliche Belohnung für den <light_purple>Legend</light_purple>-Rang."
+      - "<gray>Reset: <yellow>Jeden Montag um 00:00 Uhr</yellow>"
+      - ""
+      - "<yellow>Belohnungen:</yellow>"
+      - " <gold>+ 20.000 Steine"
+      - " <aqua>+ diamond_block 2"
+      - " <aqua>+ netherite_scrap 1"
+    commands:
+      - "steine give %player% 20000"
+      - "give %player% diamond_block 2"
+      - "give %player% netherite_scrap 1"

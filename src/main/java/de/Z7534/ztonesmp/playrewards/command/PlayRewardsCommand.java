@@ -153,7 +153,31 @@ public class PlayRewardsCommand implements CommandExecutor {
             return true;
         }
 
-        MessageUtil.sendMessage(sender, plugin.getPrefix(), "<yellow>Verwendung: /" + label + " [reload | sync [Spieler] | setplaytime <Spieler> <Zeit> | resetstreak <Spieler>]");
+        if (subCommand.equals("resetrank")) {
+            if (!sender.hasPermission("playrewards.admin")) {
+                MessageUtil.sendMessage(sender, plugin.getPrefix(), "<red>Keine Rechte für diesen Befehl!");
+                return true;
+            }
+            if (args.length < 2) {
+                MessageUtil.sendMessage(sender, plugin.getPrefix(), "<yellow>Verwendung: /" + label + " resetrank <Spieler>");
+                return true;
+            }
+            Player target = Bukkit.getPlayer(args[1]);
+            if (target == null) {
+                MessageUtil.sendMessage(sender, plugin.getPrefix(), "<red>Der Spieler '" + args[1] + "' ist aktuell nicht online!");
+                return true;
+            }
+            boolean success = plugin.getStreakService().resetRankRewards(target.getUniqueId());
+            if (success) {
+                MessageUtil.sendMessage(sender, plugin.getPrefix(), "<green>Die wöchentlichen Rang-Belohnungen von <yellow>" + target.getName() + "</yellow> wurden erfolgreich zurückgesetzt.");
+                MessageUtil.sendMessage(target, plugin.getPrefix(), "<green>Deine wöchentlichen Rang-Belohnungen wurden von einem Administrator zurückgesetzt.");
+            } else {
+                MessageUtil.sendMessage(sender, plugin.getPrefix(), "<red>Fehler beim Zurücksetzen der Rang-Belohnungen.");
+            }
+            return true;
+        }
+
+        MessageUtil.sendMessage(sender, plugin.getPrefix(), "<yellow>Verwendung: /" + label + " [reload | sync [Spieler] | setplaytime <Spieler> <Zeit> | resetstreak <Spieler> | resetrank <Spieler>]");
         return true;
     }
 }

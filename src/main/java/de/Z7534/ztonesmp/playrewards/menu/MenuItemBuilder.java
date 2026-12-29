@@ -115,16 +115,26 @@ public final class MenuItemBuilder {
                     meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
                     break;
                 case CLAIMED:
-                    lore.add(MessageUtil.parse("<gray><bold>✔ BEREITS EINGESAMMELT</bold></gray>"));
-                    lore.add(MessageUtil.parse("<dark_gray>Du hast diese Belohnung bereits erhalten."));
+                    if (item.hasRequiredLuckPermsGroup()) {
+                        lore.add(MessageUtil.parse("<gray><bold>✔ DIESE WOCHE EINGESAMMELT</bold></gray>"));
+                        lore.add(MessageUtil.parse("<dark_gray>Nächster Reset: Montag 00:00 Uhr"));
+                    } else {
+                        lore.add(MessageUtil.parse("<gray><bold>✔ BEREITS EINGESAMMELT</bold></gray>"));
+                        lore.add(MessageUtil.parse("<dark_gray>Du hast diese Belohnung bereits erhalten."));
+                    }
                     break;
                 case LOCKED:
                 default:
-                    lore.add(MessageUtil.parse("<red><bold>✖ NOCH NICHT ERREICHT</bold></red>"));
-                    if (item.getRequiredStreakDays() > 0) {
-                        lore.add(MessageUtil.parse("<gray>Halte deine Login-Streak aufrecht!"));
+                    if (item.hasRequiredLuckPermsGroup()) {
+                        lore.add(MessageUtil.parse("<red><bold>✖ RANG ERFORDERLICH</bold></red>"));
+                        lore.add(MessageUtil.parse("<gray>Benötigte Gruppe: <light_purple>" + item.getRequiredLuckPermsGroup() + "</light_purple>"));
                     } else {
-                        lore.add(MessageUtil.parse("<gray>Sammle mehr aktive Spielzeit!"));
+                        lore.add(MessageUtil.parse("<red><bold>✖ NOCH NICHT ERREICHT</bold></red>"));
+                        if (item.getRequiredStreakDays() > 0) {
+                            lore.add(MessageUtil.parse("<gray>Halte deine Login-Streak aufrecht!"));
+                        } else {
+                            lore.add(MessageUtil.parse("<gray>Sammle mehr aktive Spielzeit!"));
+                        }
                     }
                     break;
             }

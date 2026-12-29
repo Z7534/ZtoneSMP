@@ -41,7 +41,9 @@ public class SQLiteStorage {
                             "claimed_playtime_tiers TEXT, " +
                             "claimed_streak_milestones TEXT, " +
                             "local_playtime_seconds BIGINT DEFAULT 0, " +
-                            "daily_playtime_seconds BIGINT DEFAULT 0" +
+                            "daily_playtime_seconds BIGINT DEFAULT 0, " +
+                            "last_rank_week_start VARCHAR(30), " +
+                            "claimed_rank_tiers TEXT" +
                             ");");
                 }
 
@@ -53,22 +55,28 @@ public class SQLiteStorage {
     }
 
     private void ensureColumns(Connection conn) {
+        ensureColumn(conn, "daily_playtime_seconds", "BIGINT DEFAULT 0");
+        ensureColumn(conn, "last_rank_week_start", "VARCHAR(30)");
+        ensureColumn(conn, "claimed_rank_tiers", "TEXT");
+    }
+
+    private void ensureColumn(Connection conn, String columnName, String columnType) {
         try {
             DatabaseMetaData meta = conn.getMetaData();
-            boolean hasDaily = false;
-            try (ResultSet rs = meta.getColumns(null, null, "playrewards_player_data", "daily_playtime_seconds")) {
+            boolean exists = false;
+            try (ResultSet rs = meta.getColumns(null, null, "playrewards_player_data", columnName)) {
                 if (rs.next()) {
-                    hasDaily = true;
+                    exists = true;
                 }
             }
-            if (!hasDaily) {
+            if (!exists) {
                 try (Statement st = conn.createStatement()) {
-                    st.executeUpdate("ALTER TABLE playrewards_player_data ADD COLUMN daily_playtime_seconds BIGINT DEFAULT 0;");
-                    logger.info("Spalte 'daily_playtime_seconds' zu playrewards_player_data hinzugefuegt.");
+                    st.executeUpdate("ALTER TABLE playrewards_player_data ADD COLUMN " + columnName + " " + columnType + ";");
+                    logger.info("Spalte '" + columnName + "' zu playrewards_player_data hinzugefuegt.");
                 }
             }
         } catch (Exception e) {
-            logger.warning("Hinweis beim Pruefen der daily_playtime_seconds Spalte: " + e.getMessage());
+            logger.warning("Hinweis beim Pruefen der Spalte '" + columnName + "': " + e.getMessage());
         }
     }
 
@@ -142,6 +150,24 @@ public class SQLiteStorage {
                     try {
                         data.setDailyPlaytimeSeconds(rs.getLong("daily_playtime_seconds"));
                     } catch (Throwable ignored) {}
+
+                    try {
+                        String rankWeekStr = rs.getString("last_rank_week_start");
+                        if (rankWeekStr != null && !rankWeekStr.isEmpty()) {
+                            data.setLastRankWeekStart(LocalDate.parse(rankWeekStr));
+                        }
+                    } catch (Throwable ignored) {}
+
+                    try {
+                        String rankTiers = rs.getString("claimed_rank_tiers");
+                        if (rankTiers != null && !rankTiers.isEmpty()) {
+                            for (String s : rankTiers.split(",")) {
+                                if (!s.isBlank()) {
+                                    data.getClaimedRankTiers().add(s.trim());
+                                }
+                            }
+                        }
+                    } catch (Throwable ignored) {}
                 }
             }
         } catch (Exception e) {
@@ -155,15 +181,16 @@ public class SQLiteStorage {
         String baseInsert = "INSERT INTO playrewards_player_data (" +
                 "uuid, current_streak, last_streak_date, streak_claimed_today, protection_points, " +
                 "last_daily_date, claimed_daily_tiers, claimed_playtime_tiers, claimed_streak_milestones, " +
-                "local_playtime_seconds, daily_playtime_seconds" +
-                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                "local_playtime_seconds, daily_playtime_seconds, last_rank_week_start, claimed_rank_tiers" +
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         String sql = dbManager.getDialect().upsert(
                 baseInsert,
                 new String[]{"uuid"},
                 new String[]{
                         "current_streak", "last_streak_date", "streak_claimed_today", "protection_points",
                         "last_daily_date", "claimed_daily_tiers", "claimed_playtime_tiers",
-                        "claimed_streak_milestones", "local_playtime_seconds", "daily_playtime_seconds"
+                        "claimed_streak_milestones", "local_playtime_seconds", "daily_playtime_seconds",
+                        "last_rank_week_start", "claimed_rank_tiers"
                 }
         );
 
@@ -186,6 +213,8 @@ public class SQLiteStorage {
             ps.setString(9, sbMilestones.toString());
             ps.setLong(10, data.getLocalPlaytimeSeconds());
             ps.setLong(11, data.getDailyPlaytimeSeconds());
+            ps.setString(12, data.getLastRankWeekStart() != null ? data.getLastRankWeekStart().toString() : null);
+            ps.setString(13, String.join(",", data.getClaimedRankTiers()));
 
             ps.executeUpdate();
         } catch (Exception e) {

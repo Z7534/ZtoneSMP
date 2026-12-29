@@ -336,4 +336,52 @@ class CoreLogicTest {
             }
         }
     }
+
+    @Test
+    void testPlayRewardsRankDirectGroupMatchingNoHierarchy() {
+        assertTrue(de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook.matchesDirectGroup("vip", "vip", java.util.List.of()));
+        assertTrue(de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook.matchesDirectGroup("VIP", "vip", java.util.List.of()));
+        assertTrue(de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook.matchesDirectGroup("mvp", "default", java.util.List.of("mvp")));
+        // Keine Hierarchie: admin hat nicht direkt vip
+        assertFalse(de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook.matchesDirectGroup("vip", "admin", java.util.List.of("admin")));
+        assertFalse(de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook.matchesDirectGroup("default", "vip", java.util.List.of("vip")));
+        assertFalse(de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook.matchesDirectGroup("", "vip", java.util.List.of("vip")));
+        assertFalse(de.Z7534.ztonesmp.playrewards.hook.LuckPermsHook.matchesDirectGroup(null, "vip", java.util.List.of("vip")));
+    }
+
+    @Test
+    void testPlayRewardsWeeklyResetMondayCalculation() {
+        java.time.LocalDate monday = java.time.LocalDate.of(2026, 12, 28);
+        java.time.LocalDate tuesday = java.time.LocalDate.of(2026, 12, 29);
+        java.time.LocalDate sunday = java.time.LocalDate.of(2027, 1, 3);
+        java.time.LocalDate nextMonday = java.time.LocalDate.of(2027, 1, 4);
+
+        assertEquals(monday, de.Z7534.ztonesmp.playrewards.util.TimeUtil.getCurrentWeekStartMonday(monday));
+        assertEquals(monday, de.Z7534.ztonesmp.playrewards.util.TimeUtil.getCurrentWeekStartMonday(tuesday));
+        assertEquals(monday, de.Z7534.ztonesmp.playrewards.util.TimeUtil.getCurrentWeekStartMonday(sunday));
+        assertEquals(nextMonday, de.Z7534.ztonesmp.playrewards.util.TimeUtil.getCurrentWeekStartMonday(nextMonday));
+        assertNotEquals(
+                de.Z7534.ztonesmp.playrewards.util.TimeUtil.getCurrentWeekStartMonday(sunday),
+                de.Z7534.ztonesmp.playrewards.util.TimeUtil.getCurrentWeekStartMonday(nextMonday)
+        );
+    }
+
+    @Test
+    void testPlayRewardsRanksYmlAndConfigParsing(@org.junit.jupiter.api.io.TempDir java.nio.file.Path tempDir) throws Exception {
+        try (var in = getClass().getClassLoader().getResourceAsStream("playrewards/rewards/ranks.yml")) {
+            assertNotNull(in, "playrewards/rewards/ranks.yml missing");
+            java.nio.file.Path rewardsDir = tempDir.resolve("rewards");
+            java.nio.file.Files.createDirectories(rewardsDir);
+            java.nio.file.Files.copy(in, rewardsDir.resolve("ranks.yml"));
+        }
+
+        var rankConfig = new de.Z7534.ztonesmp.playrewards.config.RankConfig(tempDir.toFile());
+        rankConfig.load();
+        assertFalse(rankConfig.getRewards().isEmpty(), "ranks.yml should define default rank rewards");
+        var vip = rankConfig.getReward("vip");
+        assertNotNull(vip, "vip reward should exist");
+        assertEquals("vip", vip.getRequiredLuckPermsGroup());
+        assertTrue(vip.hasRequiredLuckPermsGroup());
+        assertFalse(vip.getCommands().isEmpty());
+    }
 }

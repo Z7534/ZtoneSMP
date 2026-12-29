@@ -4,6 +4,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.concurrent.TimeUnit;
 
 public final class TimeUtil {
@@ -18,6 +19,14 @@ public final class TimeUtil {
 
     public static boolean isMondayToday() {
         return LocalDate.now(BERLIN_ZONE).getDayOfWeek() == DayOfWeek.MONDAY;
+    }
+
+    public static LocalDate getCurrentWeekStartMonday() {
+        return getCurrentWeekStartMonday(getTodayInBerlin());
+    }
+
+    public static LocalDate getCurrentWeekStartMonday(LocalDate date) {
+        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
     public static long getHours(long totalSeconds) {
@@ -99,6 +108,15 @@ public final class TimeUtil {
         ZonedDateTime now = ZonedDateTime.now(BERLIN_ZONE);
         ZonedDateTime nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(BERLIN_ZONE);
         long diffSeconds = nextMidnight.toEpochSecond() - now.toEpochSecond();
+        return formatDuration(diffSeconds);
+    }
+
+    public static String getTimeUntilNextMondayMidnight() {
+        ZonedDateTime now = ZonedDateTime.now(BERLIN_ZONE);
+        ZonedDateTime nextMonday = now.toLocalDate()
+                .with(TemporalAdjusters.next(DayOfWeek.MONDAY))
+                .atStartOfDay(BERLIN_ZONE);
+        long diffSeconds = nextMonday.toEpochSecond() - now.toEpochSecond();
         return formatDuration(diffSeconds);
     }
 }
