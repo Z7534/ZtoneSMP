@@ -116,10 +116,10 @@ public final class MenuItemBuilder {
                     break;
                 case CLAIMED:
                     if (item.hasRequiredLuckPermsGroup()) {
-                        lore.add(MessageUtil.parse("<gray><bold>✔ DIESE WOCHE EINGESAMMELT</bold></gray>"));
+                        lore.add(MessageUtil.parse("<gray><bold>✔ DIESE WOCHE ABGEHOLT</bold></gray>"));
                         lore.add(MessageUtil.parse("<dark_gray>Nächster Reset: Montag 00:00 Uhr"));
                     } else {
-                        lore.add(MessageUtil.parse("<gray><bold>✔ BEREITS EINGESAMMELT</bold></gray>"));
+                        lore.add(MessageUtil.parse("<gray><bold>✔ BEREITS ABGEHOLT</bold></gray>"));
                         lore.add(MessageUtil.parse("<dark_gray>Du hast diese Belohnung bereits erhalten."));
                     }
                     break;
@@ -127,7 +127,7 @@ public final class MenuItemBuilder {
                 default:
                     if (item.hasRequiredLuckPermsGroup()) {
                         lore.add(MessageUtil.parse("<red><bold>✖ RANG ERFORDERLICH</bold></red>"));
-                        lore.add(MessageUtil.parse("<gray>Benötigte Gruppe: <light_purple>" + item.getRequiredLuckPermsGroup() + "</light_purple>"));
+                        lore.add(MessageUtil.parse("<gray>Benötigter Rang: <light_purple>" + MessageUtil.formatRankName(item.getRequiredLuckPermsGroup()) + "</light_purple>"));
                     } else {
                         lore.add(MessageUtil.parse("<red><bold>✖ NOCH NICHT ERREICHT</bold></red>"));
                         if (item.getRequiredStreakDays() > 0) {

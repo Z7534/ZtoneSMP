@@ -171,7 +171,7 @@ public class RewardClaimService {
         PlayerData data = plugin.getDatabaseManager().getCachedData(player.getUniqueId());
         if (data == null) {
             playLockedSound(player);
-            MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Deine Spielerdaten werden noch geladen. Bitte versuche es gleich erneut!");
+            MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Deine Daten werden noch geladen – versuche es gleich nochmal!");
             return false;
         }
 
@@ -206,7 +206,7 @@ public class RewardClaimService {
         int totalAvailable = availableDaily.size() + availableStreak.size() + availablePlaytime.size() + availableRank.size();
         if (totalAvailable == 0) {
             playLockedSound(player);
-            MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Du hast aktuell keine abholbereiten Belohnungen!");
+            MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Aktuell hast du keine offenen Belohnungen zum Abholen.");
             return false;
         }
 
@@ -217,7 +217,7 @@ public class RewardClaimService {
 
         for (RewardItem item : availableDaily) {
             if (blockOnFull && freeSlots <= 0) {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Bitte mache zuerst Platz frei.");
                 playLockedSound(player);
                 inventoryBlocked = true;
                 break;
@@ -231,7 +231,7 @@ public class RewardClaimService {
         if (!inventoryBlocked) {
             for (RewardItem item : availableStreak) {
                 if (blockOnFull && freeSlots <= 0) {
-                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Bitte mache zuerst Platz frei.");
                     playLockedSound(player);
                     inventoryBlocked = true;
                     break;
@@ -247,7 +247,7 @@ public class RewardClaimService {
         if (!inventoryBlocked) {
             for (RewardItem item : availablePlaytime) {
                 if (blockOnFull && freeSlots <= 0) {
-                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Bitte mache zuerst Platz frei.");
                     playLockedSound(player);
                     inventoryBlocked = true;
                     break;
@@ -263,7 +263,7 @@ public class RewardClaimService {
             ensureRankWeekCurrent(data);
             for (RewardItem item : availableRank) {
                 if (blockOnFull && freeSlots <= 0) {
-                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                    MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Bitte mache zuerst Platz frei.");
                     playLockedSound(player);
                     break;
                 }
@@ -278,7 +278,7 @@ public class RewardClaimService {
             plugin.getDatabaseManager().savePlayerDataAsync(data);
             playSuccessSound(player);
             MessageUtil.sendMessage(player, plugin.getPrefix(),
-                    "<green>Du hast erfolgreich <yellow><bold>" + claimedCount + "</bold></yellow> Belohnung(en) auf einmal abgeholt!");
+                    "<green>Du hast <yellow><bold>" + claimedCount + "</bold></yellow> Belohnung(en) abgeholt!");
             return true;
         }
 
@@ -290,9 +290,9 @@ public class RewardClaimService {
         if (status != RewardStatus.AVAILABLE) {
             playLockedSound(player);
             if (status == RewardStatus.CLAIMED) {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Du hast diese tägliche Belohnung heute bereits abgeholt!");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Diese Tages-Belohnung hast du heute schon abgeholt!");
             } else {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Diese Belohnung ist noch gesperrt. Sammle heute mehr aktive Online-Spielzeit!");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Noch gesperrt! Spiele heute noch etwas länger, um sie freizuschalten.");
             }
             return false;
         }
@@ -309,7 +309,7 @@ public class RewardClaimService {
 
         executeRewardCommands(player, item);
         playSuccessSound(player);
-        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Tägliche Belohnung erfolgreich abgeholt: " + item.getName());
+        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Tages-Belohnung abgeholt: " + item.getName());
         return true;
     }
 
@@ -318,9 +318,9 @@ public class RewardClaimService {
         if (status != RewardStatus.AVAILABLE) {
             playLockedSound(player);
             if (status == RewardStatus.CLAIMED) {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Diesen Streak-Meilenstein hast du bereits eingelöst!");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Diese Streak-Belohnung hast du bereits abgeholt!");
             } else {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dieser Meilenstein ist noch nicht erreicht! Halte deine Serie aufrecht.");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Noch nicht erreicht! Logge dich weiter täglich ein, um deine Streak auszubauen.");
             }
             return false;
         }
@@ -338,7 +338,7 @@ public class RewardClaimService {
 
         executeRewardCommands(player, item);
         playSuccessSound(player);
-        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Streak-Meilenstein erfolgreich abgeholt: " + item.getName());
+        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Streak-Belohnung abgeholt: " + item.getName());
         return true;
     }
 
@@ -347,9 +347,9 @@ public class RewardClaimService {
         if (status != RewardStatus.AVAILABLE) {
             playLockedSound(player);
             if (status == RewardStatus.CLAIMED) {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Diese Spielzeit-Belohnung hast du bereits beansprucht!");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Diese Spielzeit-Belohnung hast du bereits abgeholt!");
             } else {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Du hast die erforderliche Spielzeit für diese Stufe noch nicht erreicht!");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Noch nicht erreicht! Sammle noch mehr Spielzeit für diese Belohnung.");
             }
             return false;
         }
@@ -366,7 +366,7 @@ public class RewardClaimService {
 
         executeRewardCommands(player, item);
         playSuccessSound(player);
-        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Spielzeit-Belohnung erfolgreich freigeschaltet: " + item.getName());
+        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Spielzeit-Belohnung abgeholt: " + item.getName());
         return true;
     }
 
@@ -375,10 +375,10 @@ public class RewardClaimService {
         if (status != RewardStatus.AVAILABLE) {
             playLockedSound(player);
             if (status == RewardStatus.CLAIMED) {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Du hast diese wöchentliche Rang-Belohnung diese Woche bereits abgeholt! (Reset: Montag 00:00 Uhr)");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Diese Rang-Belohnung hast du diese Woche schon abgeholt! Nächster Reset: Montag 00:00 Uhr.");
             } else {
-                String group = item.hasRequiredLuckPermsGroup() ? item.getRequiredLuckPermsGroup() : "Unbekannt";
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Für diese Belohnung benötigst du fest die LuckPerms-Gruppe <yellow>" + group + "</yellow>!");
+                String rankName = MessageUtil.formatRankName(item.getRequiredLuckPermsGroup());
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Für diese Belohnung benötigst du den Rang <yellow>" + rankName + "</yellow>!");
             }
             return false;
         }
@@ -396,7 +396,7 @@ public class RewardClaimService {
 
         executeRewardCommands(player, item);
         playSuccessSound(player);
-        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Wöchentliche Rang-Belohnung erfolgreich abgeholt: " + item.getName());
+        MessageUtil.sendMessage(player, plugin.getPrefix(), "<green>Rang-Belohnung abgeholt: " + item.getName());
         return true;
     }
 
@@ -404,7 +404,7 @@ public class RewardClaimService {
         if (player.getInventory().firstEmpty() == -1) {
             String handling = plugin.getConfig().getString("gui.full_inventory_handling", "BLOCK");
             if ("BLOCK".equalsIgnoreCase(handling)) {
-                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Schaffe Platz, um deine Belohnung abzuholen.");
+                MessageUtil.sendMessage(player, plugin.getPrefix(), "<red>Dein Inventar ist voll! Bitte mache zuerst Platz frei.");
                 playLockedSound(player);
                 return false;
             }

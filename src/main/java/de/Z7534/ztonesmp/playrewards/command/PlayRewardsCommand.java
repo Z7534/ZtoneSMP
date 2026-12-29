@@ -170,7 +170,7 @@ public class PlayRewardsCommand implements CommandExecutor {
             boolean success = plugin.getStreakService().resetRankRewards(target.getUniqueId());
             if (success) {
                 MessageUtil.sendMessage(sender, plugin.getPrefix(), "<green>Die wöchentlichen Rang-Belohnungen von <yellow>" + target.getName() + "</yellow> wurden erfolgreich zurückgesetzt.");
-                MessageUtil.sendMessage(target, plugin.getPrefix(), "<green>Deine wöchentlichen Rang-Belohnungen wurden von einem Administrator zurückgesetzt.");
+                MessageUtil.sendMessage(target, plugin.getPrefix(), "<green>Deine wöchentlichen Rang-Belohnungen wurden zurückgesetzt – du kannst sie erneut abholen!");
             } else {
                 MessageUtil.sendMessage(sender, plugin.getPrefix(), "<red>Fehler beim Zurücksetzen der Rang-Belohnungen.");
             }

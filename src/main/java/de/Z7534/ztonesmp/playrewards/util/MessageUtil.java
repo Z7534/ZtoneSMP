@@ -61,4 +61,15 @@ public final class MessageUtil {
             player.sendActionBar(parse(combined));
         }
     }
+
+    public static String formatRankName(String group) {
+        if (group == null || group.isBlank()) {
+            return "Unbekannt";
+        }
+        String trimmed = group.trim();
+        if (trimmed.length() <= 3) {
+            return trimmed.toUpperCase(java.util.Locale.ROOT);
+        }
+        return Character.toUpperCase(trimmed.charAt(0)) + trimmed.substring(1);
+    }
 }

@@ -88,7 +88,7 @@ join_reminder:
   # Benachrichtigungstyp: 'CHAT', 'ACTIONBAR' oder 'BOTH'
   type: "ACTIONBAR"
   # Nachrichtentexte
-  message_daily: "<gold>★ ᴅᴜ ʜᴀꜱᴛ ʜᴇᴜᴛᴇ ɴᴏᴄʜ ᴜɴʙᴇᴀɴꜱᴘʀᴜᴄʜᴛᴇ <yellow>ᴛᴀɢᴇꜱ-ʙᴇʟᴏʜɴᴜɴɢᴇɴ</yellow>! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)"
+  message_daily: "<gold>★ ᴅᴜ ʜᴀꜱᴛ ʜᴇᴜᴛᴇ ɴᴏᴄʜ ᴏꜰꜰᴇɴᴇ <yellow>ᴛᴀɢᴇꜱ-ʙᴇʟᴏʜɴᴜɴɢᴇɴ</yellow>! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)"
   message_streak: "<green>🔥 ᴅᴇɪɴᴇ ᴛäɢʟɪᴄʜᴇ <yellow>ꜱᴛʀᴇᴀᴋ</yellow> ɪꜱᴛ ʙᴇʀᴇɪᴛ ᴢᴜᴍ ᴀʙʜᴏʟᴇɴ! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)"
   message_rank: "<light_purple>♛ ᴅᴇɪɴᴇ ᴡöᴄʜᴇɴᴛʟɪᴄʜᴇ <yellow>ʀᴀɴɢ-ʙᴇʟᴏʜɴᴜɴɢ</yellow> ɪꜱᴛ ʙᴇʀᴇɪᴛ ᴢᴜᴍ ᴀʙʜᴏʟᴇɴ! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)"
 

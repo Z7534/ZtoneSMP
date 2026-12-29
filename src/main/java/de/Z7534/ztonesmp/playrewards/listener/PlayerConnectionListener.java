@@ -83,7 +83,7 @@ public class PlayerConnectionListener implements Listener {
 
             if (availableDaily > 0 || availableRank > 0 || streakAvailable) {
                 String type = plugin.getConfig().getString("join_reminder.type", "ACTIONBAR");
-                String dailyMsg = plugin.getConfig().getString("join_reminder.message_daily", "<gold>★ ᴅᴜ ʜᴀꜱᴛ ʜᴇᴜᴛᴇ ɴᴏᴄʜ ᴜɴʙᴇᴀɴꜱᴘʀᴜᴄʜᴛᴇ <yellow>ᴛᴀɢᴇꜱ-ʙᴇʟᴏʜɴᴜɴɢᴇɴ</yellow>! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)");
+                String dailyMsg = plugin.getConfig().getString("join_reminder.message_daily", "<gold>★ ᴅᴜ ʜᴀꜱᴛ ʜᴇᴜᴛᴇ ɴᴏᴄʜ ᴏꜰꜰᴇɴᴇ <yellow>ᴛᴀɢᴇꜱ-ʙᴇʟᴏʜɴᴜɴɢᴇɴ</yellow>! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)");
                 String streakMsg = plugin.getConfig().getString("join_reminder.message_streak", "<green>🔥 ᴅᴇɪɴᴇ ᴛäɢʟɪᴄʜᴇ <yellow>ꜱᴛʀᴇᴀᴋ</yellow> ɪꜱᴛ ʙᴇʀᴇɪᴛ ᴢᴜᴍ ᴀʙʜᴏʟᴇɴ! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)");
                 String rankMsg = plugin.getConfig().getString("join_reminder.message_rank", "<light_purple>♛ ᴅᴇɪɴᴇ ᴡöᴄʜᴇɴᴛʟɪᴄʜᴇ <yellow>ʀᴀɴɢ-ʙᴇʟᴏʜɴᴜɴɢ</yellow> ɪꜱᴛ ʙᴇʀᴇɪᴛ ᴢᴜᴍ ᴀʙʜᴏʟᴇɴ! <gray>(/ᴘʟᴀʏʀᴇᴡᴀʀᴅꜱ)");
 
